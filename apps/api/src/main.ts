@@ -23,6 +23,14 @@ const main = async () => {
       logger.info({ url: request.url, method: request.method }, "Request");
     })
     .get("/", () => "Hello World");
+
+  process.on("exit", async () => {
+    await Promise.all(
+      providers.map((provider) => {
+        return provider.destroy();
+      })
+    );
+  });
 };
 
 main();

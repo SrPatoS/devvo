@@ -4,4 +4,7 @@ export const environment = {
   mongoURI: process.env.MONGO_URI ?? "mongodb://localhost",
   dbName: process.env.DB_NAME ?? "test",
   isProduction: process.env.NODE_ENV === "production",
+  dragonflyHost: process.env.DRAGONFLY_HOST ?? "localhost",
+  dragonflyPort: parseInt(process.env.DRAGONFLY_PORT ?? "6379"),
+  dragonflyPassword: process.env.DRAGONFLY_PASSWORD ?? undefined,
 };
