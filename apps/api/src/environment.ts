@@ -1,3 +1,5 @@
+import { uuid } from "./application/helper/uuid.helper.ts";
+
 export const environment = {
   port: parseInt(process.env.PORT ?? "3000"),
   host: process.env.HOST ?? "localhost",
@@ -7,4 +9,5 @@ export const environment = {
   dragonflyHost: process.env.DRAGONFLY_HOST ?? "localhost",
   dragonflyPort: parseInt(process.env.DRAGONFLY_PORT ?? "6379"),
   dragonflyPassword: process.env.DRAGONFLY_PASSWORD ?? undefined,
+  apiKey: process.env.API_KEY ?? uuid(),
 };

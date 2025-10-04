@@ -4,10 +4,12 @@ import { providers } from "./providers/provider.ts";
 import { logger } from "./logger.ts";
 import { route } from "./route.ts";
 import { Hono } from "hono";
+import { apiKeyMiddleware } from "./application/middlewares/api-key.middleware.ts";
 
 const main = async () => {
   const server = new Hono();
   errorMiddleware(server);
+  server.use(apiKeyMiddleware);
 
   await Promise.all(
     providers.map((provider) => {
@@ -16,10 +18,6 @@ const main = async () => {
   );
 
   server.route("/", route);
-
-  server.routes.forEach((route) => {
-    logger.info(`Route registered: [${route.method}] ${route.path}`);
-  });
 
   process.on("exit", async () => {
     await Promise.all(

@@ -6,6 +6,7 @@ import { Hono } from "hono";
 const controller = new UserModuleController();
 
 export const userModuleRoute = new Hono();
+
 userModuleRoute.post(
   "/",
   validationMiddleware(CreateUserValidationSchema),
