@@ -18,6 +18,7 @@
     "up:cache:dev": "bun run --env-file=.env.develop cache"
   },
   "dependencies": {
+    "argon2": "^0.44.0",
     "hono": "^4.9.9",
     "ioredis": "^5.8.0",
     "mongoose": "^8.19.0",

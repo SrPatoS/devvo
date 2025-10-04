@@ -1,12 +1,15 @@
+import { apiKeyMiddleware } from "./application/middlewares/api-key.middleware.ts";
 import { errorMiddleware } from "./application/middlewares/error.middleware.ts";
 import { environment } from "./environment.ts";
 import { providers } from "./providers/provider.ts";
 import { logger } from "./logger.ts";
 import { route } from "./route.ts";
 import { Hono } from "hono";
-import { apiKeyMiddleware } from "./application/middlewares/api-key.middleware.ts";
+import { pt } from "zod/v4/locales";
+import z from "zod";
 
 const main = async () => {
+  z.config(pt());
   const server = new Hono();
   errorMiddleware(server);
   server.use(apiKeyMiddleware);

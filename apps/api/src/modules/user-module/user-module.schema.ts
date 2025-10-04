@@ -1,4 +1,5 @@
 import type { SchemaDefinition, SchemaDefinitionType } from "mongoose";
+import { applicationModel } from "../../application/model/application.model.ts";
 
 export const UserModuleSchema: SchemaDefinition = {
   name: { type: String, required: true },
@@ -9,3 +10,8 @@ export const UserModuleSchema: SchemaDefinition = {
 };
 
 export type UserModule = SchemaDefinitionType<typeof UserModuleSchema>;
+
+export const UserModuleModel = applicationModel<UserModule>(
+  "user",
+  UserModuleSchema
+);
