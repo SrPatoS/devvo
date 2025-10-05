@@ -8,4 +8,10 @@ export const CreateUserValidationSchema = z.object({
   device: z.string().optional(),
 });
 
+export const UpdateUserValidationSchema = z.object({
+  name: z.string(),
+  email: z.email(),
+});
+
 export type CreateUserInput = z.infer<typeof CreateUserValidationSchema>;
+export type UpdateUserInput = z.infer<typeof UpdateUserValidationSchema>;

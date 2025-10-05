@@ -18,9 +18,11 @@
     "up:cache:dev": "bun run --env-file=.env.develop cache"
   },
   "dependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
     "argon2": "^0.44.0",
     "hono": "^4.9.9",
     "ioredis": "^5.8.0",
+    "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.19.0",
     "pino": "^10.0.0",
     "pino-pretty": "^13.1.1",

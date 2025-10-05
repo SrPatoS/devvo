@@ -1,5 +1,8 @@
-import type { SchemaDefinition, SchemaDefinitionType } from "mongoose";
-import { applicationModel } from "../../application/model/application.model.ts";
+import { type SchemaDefinition } from "mongoose";
+import {
+  applicationModel,
+  type BaseProperties,
+} from "../../application/model/application.model.ts";
 
 export const UserModuleSchema: SchemaDefinition = {
   name: { type: String, required: true },
@@ -9,7 +12,14 @@ export const UserModuleSchema: SchemaDefinition = {
   device: { type: String, required: false, default: null },
 };
 
-export type UserModule = SchemaDefinitionType<typeof UserModuleSchema>;
+export type UserModule = {
+  name: string;
+  email: string;
+  password: string;
+  profilePicture?: string | null;
+  device?: string | null;
+  isActive: boolean;
+} & BaseProperties;
 
 export const UserModuleModel = applicationModel<UserModule>(
   "user",

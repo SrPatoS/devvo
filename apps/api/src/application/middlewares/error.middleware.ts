@@ -2,10 +2,12 @@ import type { Context } from "hono";
 import { AppError } from "../error/application.error.ts";
 import type { ApiResponse } from "../api/application.api.ts";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
+import { logger } from "../../logger.ts";
 
 export const errorMiddleware = (app: any) => {
   app.onError((err: unknown, c: Context) => {
     const baseMeta = { timestamp: new Date().toISOString() };
+    logger.error(err);
 
     if (err instanceof AppError) {
       const response: ApiResponse = {

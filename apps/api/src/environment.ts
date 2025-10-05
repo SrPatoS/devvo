@@ -10,4 +10,14 @@ export const environment = {
   dragonflyPort: parseInt(process.env.DRAGONFLY_PORT ?? "6379"),
   dragonflyPassword: process.env.DRAGONFLY_PASSWORD ?? undefined,
   apiKey: process.env.API_KEY ?? uuid(),
+  jwtSecret: process.env.JWT_SECRET ?? "",
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN,
+  refreshTokenExpiresIn: new Date(
+    Date.now() +
+      Number(process.env.REFRESH_TOKEN_EXPIRES_IN_DAYS ?? "7") *
+        24 *
+        60 *
+        60 *
+        1000
+  ),
 };

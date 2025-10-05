@@ -1,9 +1,11 @@
 import { model, type Model, Schema, type SchemaDefinition } from "mongoose";
 import { uuid } from "../helper/uuid.helper.ts";
 
-type BaseProperties = {
+export type BaseProperties = {
   _id: string;
   isActive: boolean;
+  updatedAt: Date;
+  createdAt: Date;
 };
 
 export const applicationModel = <T>(
