@@ -29,33 +29,10 @@ export default function LoginScreen({ navigation }: any) {
 
   const onSubmit = async (data: LoginFormValues) => {
     await login(data);
-    // navegue para módulos depois do login
   };
-
-  // Floating animations
-  const floatY1 = useSharedValue(0);
-  const floatY2 = useSharedValue(0);
-  const rotate1 = useSharedValue(0);
-  const rotate2 = useSharedValue(0);
-
-  React.useEffect(() => {
-    floatY1.value = withRepeat(withSequence(withTiming(-20, { duration: 2000 }), withTiming(0, { duration: 2000 })), -1, true);
-    floatY2.value = withRepeat(withSequence(withTiming(20, { duration: 2500 }), withTiming(0, { duration: 2500 })), -1, true);
-    rotate1.value = withRepeat(withSequence(withTiming(10, { duration: 2000 }), withTiming(0, { duration: 2000 })), -1, true);
-    rotate2.value = withRepeat(withSequence(withTiming(-10, { duration: 2500 }), withTiming(0, { duration: 2500 })), -1, true);
-  }, []);
-
-  const floatIcon1 = useAnimatedStyle(() => ({
-    transform: [{ translateY: floatY1.value }, { rotate: `${rotate1.value}deg` }],
-  }));
-
-  const floatIcon2 = useAnimatedStyle(() => ({
-    transform: [{ translateY: floatY2.value }, { rotate: `${rotate2.value}deg` }],
-  }));
 
   return (
     <FloatingBackgroundComponent>
-
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
@@ -66,13 +43,13 @@ export default function LoginScreen({ navigation }: any) {
         showsVerticalScrollIndicator={false}
       >
         <TransparentCardComponent>
-          {/* Logo */}
           <View style={styles.logoContainer}>
             <LogoComponent/>
             <Text style={styles.title}>Bem-vindo de volta!</Text>
             <Text style={styles.subtitle}>Continue sua jornada de aprendizado</Text>
           </View>
 
+          {/* Form */}
           {/* Form */}
           <View style={{ width: '100%', marginBottom: 16 }}>
             <Controller
@@ -83,10 +60,12 @@ export default function LoginScreen({ navigation }: any) {
               render={({ field: { onChange, value } }) => (
                 <View style={{ marginBottom: 12 }}>
                   <Text style={styles.label}>E-mail</Text>
-                  <View style={styles.inputWrapper}>
-                    <Mail color="#C084FC" size={20} style={{ marginLeft: 8 }}/>
-                    <Input placeholder="seu@email.com" value={value} onChangeText={onChange} style={{ marginLeft: 8 }}/>
-                  </View>
+                  <Input
+                    placeholder="seu@email.com"
+                    value={value}
+                    onChangeText={onChange}
+                    icon={<Mail color="#C084FC" size={20}/>}
+                  />
                 </View>
               )}
             />
@@ -98,11 +77,13 @@ export default function LoginScreen({ navigation }: any) {
               render={({ field: { onChange, value } }) => (
                 <View style={{ marginBottom: 12 }}>
                   <Text style={styles.label}>Senha</Text>
-                  <View style={styles.inputWrapper}>
-                    <Lock color="#C084FC" size={20} style={{ marginLeft: 8 }}/>
-                    <Input placeholder="••••••••" secureTextEntry value={value} onChangeText={onChange}
-                           style={{ marginLeft: 8 }}/>
-                  </View>
+                  <Input
+                    placeholder="••••••••"
+                    secureTextEntry
+                    value={value}
+                    onChangeText={onChange}
+                    icon={<Lock color="#C084FC" size={20}/>}
+                  />
                 </View>
               )}
             />
@@ -111,27 +92,23 @@ export default function LoginScreen({ navigation }: any) {
             </TouchableOpacity>
           </View>
 
-          {/* Login Button */}
           <TouchableOpacity onPress={handleSubmit(onSubmit)}>
             <LinearGradient colors={['#facc15', '#eab308']} style={styles.loginButton}>
               <Text style={styles.loginButtonText}>Entrar</Text>
             </LinearGradient>
           </TouchableOpacity>
 
-          {/* Divider */}
           <View style={styles.dividerContainer}>
             <View style={styles.divider}/>
             <Text style={styles.dividerText}>ou</Text>
             <View style={styles.divider}/>
           </View>
 
-          {/* Google login */}
           <TouchableOpacity style={styles.googleButton}>
             <GoogleIconComponent/>
             <Text style={styles.googleText}>Entrar com Google</Text>
           </TouchableOpacity>
 
-          {/* Signup link */}
           <Text style={styles.loginText}>
             Não tem uma conta?{' '}
             <Text onPress={() => navigation.navigate('Signup')} style={styles.loginLink}>

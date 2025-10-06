@@ -16,27 +16,6 @@ import { TransparentCardComponent } from "@/components/ui/transparent-card.compo
 import { LogoComponent } from "@/components/ui/logo.component";
 
 export default function Welcome() {
-  const floatY1 = useSharedValue(0);
-  const floatY2 = useSharedValue(0);
-  const rotate1 = useSharedValue(0);
-  const rotate2 = useSharedValue(0);
-  const navigation = useNavigation();
-
-  React.useEffect(() => {
-    floatY1.value = withRepeat(withSequence(withTiming(-20, { duration: 2000 }), withTiming(0, { duration: 2000 })), -1, true);
-    floatY2.value = withRepeat(withSequence(withTiming(20, { duration: 2500 }), withTiming(0, { duration: 2500 })), -1, true);
-    rotate1.value = withRepeat(withSequence(withTiming(10, { duration: 2000 }), withTiming(0, { duration: 2000 })), -1, true);
-    rotate2.value = withRepeat(withSequence(withTiming(-10, { duration: 2500 }), withTiming(0, { duration: 2500 })), -1, true);
-  }, []);
-
-  const floatIcon1 = useAnimatedStyle(() => ({
-    transform: [{ translateY: floatY1.value }, { rotate: `${rotate1.value}deg` }],
-  }));
-
-  const floatIcon2 = useAnimatedStyle(() => ({
-    transform: [{ translateY: floatY2.value }, { rotate: `${rotate2.value}deg` }],
-  }));
-
   const onNavigateToLogin = () => {
 
   }
