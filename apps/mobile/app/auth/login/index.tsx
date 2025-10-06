@@ -23,7 +23,7 @@ export default function LoginScreen({ navigation }: any) {
   const { control, handleSubmit, formState: { errors } } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
-  const { login, isLoading } = useLogin();
+  const { login, isLoading, error } = useLogin();
 
   const onSubmit = async (data: LoginFormValues) => {
     await login(data);
@@ -47,8 +47,6 @@ export default function LoginScreen({ navigation }: any) {
             <Text style={styles.subtitle}>Continue sua jornada de aprendizado</Text>
           </View>
 
-          {/* Form */}
-          {/* Form */}
           <View style={{ width: '100%', marginBottom: 16 }}>
             <Controller
               control={control}
@@ -61,8 +59,11 @@ export default function LoginScreen({ navigation }: any) {
                     value={value}
                     onChangeText={onChange}
                     icon={<Mail color="#C084FC" size={20}/>}
+                    style={{ marginLeft: 8 }}
                   />
-                  {errors.email && <Text style={{ color: 'red' }}>{errors.email.message}</Text>}
+                  {errors.email && (
+                    <Text style={styles.errorText}>{errors.email.message}</Text>
+                  )}
                 </View>
               )}
             />
@@ -70,8 +71,6 @@ export default function LoginScreen({ navigation }: any) {
             <Controller
               control={control}
               name="password"
-              defaultValue=""
-              rules={{ required: true }}
               render={({ field: { onChange, value } }) => (
                 <View style={{ marginBottom: 12 }}>
                   <Text style={styles.label}>Senha</Text>
@@ -81,14 +80,20 @@ export default function LoginScreen({ navigation }: any) {
                     value={value}
                     onChangeText={onChange}
                     icon={<Lock color="#C084FC" size={20}/>}
+                    style={{ marginLeft: 8 }}
                   />
-                  {errors.password && <Text style={{ color: 'red' }}>{errors.password.message}</Text>}
+                  {errors.password && (
+                    <Text style={styles.errorText}>{errors.password.message}</Text>
+                  )}
                 </View>
               )}
             />
-            <TouchableOpacity style={{ alignSelf: 'flex-end', marginBottom: 8 }}>
-              <Text style={styles.forgot}>Esqueci minha senha</Text>
-            </TouchableOpacity>
+
+            {error && (
+              <View style={styles.serverErrorContainer}>
+                <Text style={styles.serverErrorText}>{error}</Text>
+              </View>
+            )}
           </View>
 
           <TouchableOpacity onPress={handleSubmit(onSubmit)}>
@@ -121,6 +126,24 @@ export default function LoginScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
+  serverErrorContainer: {
+    backgroundColor: 'rgba(248, 113, 113, 0.1)',
+    borderRadius: 8,
+    padding: 8,
+    marginBottom: 12,
+  },
+  errorText: {
+    color: '#FCD34D',
+    fontSize: 12,
+    marginTop: 4,
+    marginLeft: 8,
+  },
+  serverErrorText: {
+    color: '#FCD34D',
+    fontSize: 14,
+    textAlign: 'center',
+    marginVertical: 8,
+  },
   container: { flex: 1 },
   iconFloat: { position: 'absolute' },
   card: {
