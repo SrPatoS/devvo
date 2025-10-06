@@ -42,7 +42,7 @@ function RootLayoutNav() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack initialRouteName="index" screenOptions={{ headerShown: false }}>
+      <Stack initialRouteName="welcome" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="dashboard/dashboard" options={{ headerShown: false }}/>
       </Stack>
     </ThemeProvider>
