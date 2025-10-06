@@ -1,30 +1,28 @@
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming
-} from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Rocket, Mail, Lock, Code2, Trophy, Sparkles } from 'lucide-react-native';
+import { Mail, Lock } from 'lucide-react-native';
 import { Input } from "@/components/ui/input.component";
-import { Button } from "@/components/ui/button.component";
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
 import { useLogin } from "@/hooks/use-login";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
 import { LogoComponent } from "@/components/ui/logo.component";
+import { z, } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
-interface LoginFormValues {
-  email: string;
-  password: string;
-}
+const loginSchema = z.object({
+  email: z.string().email({ message: 'E-mail inválido' }),
+  password: z.string().min(6, { message: 'Senha deve ter no mínimo 6 caracteres' }),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginScreen({ navigation }: any) {
-  const { control, handleSubmit } = useForm<LoginFormValues>();
+  const { control, handleSubmit, formState: { errors } } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+  });
   const { login, isLoading } = useLogin();
 
   const onSubmit = async (data: LoginFormValues) => {
@@ -55,8 +53,6 @@ export default function LoginScreen({ navigation }: any) {
             <Controller
               control={control}
               name="email"
-              defaultValue=""
-              rules={{ required: true }}
               render={({ field: { onChange, value } }) => (
                 <View style={{ marginBottom: 12 }}>
                   <Text style={styles.label}>E-mail</Text>
@@ -66,9 +62,11 @@ export default function LoginScreen({ navigation }: any) {
                     onChangeText={onChange}
                     icon={<Mail color="#C084FC" size={20}/>}
                   />
+                  {errors.email && <Text style={{ color: 'red' }}>{errors.email.message}</Text>}
                 </View>
               )}
             />
+
             <Controller
               control={control}
               name="password"
@@ -84,6 +82,7 @@ export default function LoginScreen({ navigation }: any) {
                     onChangeText={onChange}
                     icon={<Lock color="#C084FC" size={20}/>}
                   />
+                  {errors.password && <Text style={{ color: 'red' }}>{errors.password.message}</Text>}
                 </View>
               )}
             />
