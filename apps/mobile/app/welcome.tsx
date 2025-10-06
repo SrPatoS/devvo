@@ -9,19 +9,18 @@ import Animated, {
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Sparkles, Code2, Trophy, Rocket } from 'lucide-react-native';
-import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
+import { Link, useNavigation } from "expo-router";
+import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
+import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
+import { LogoComponent } from "@/components/ui/logo.component";
 
-interface WelcomeProps {
-  onNavigateToLogin: () => void;
-  onNavigateToSignup: () => void;
-}
-
-export default function Welcome({ onNavigateToLogin, onNavigateToSignup }: WelcomeProps) {
+export default function Welcome() {
   const floatY1 = useSharedValue(0);
   const floatY2 = useSharedValue(0);
   const rotate1 = useSharedValue(0);
   const rotate2 = useSharedValue(0);
+  const navigation = useNavigation();
 
   React.useEffect(() => {
     floatY1.value = withRepeat(withSequence(withTiming(-20, { duration: 2000 }), withTiming(0, { duration: 2000 })), -1, true);
@@ -38,21 +37,16 @@ export default function Welcome({ onNavigateToLogin, onNavigateToSignup }: Welco
     transform: [{ translateY: floatY2.value }, { rotate: `${rotate2.value}deg` }],
   }));
 
+  const onNavigateToLogin = () => {
+
+  }
+
+  const onNavigateToSignup = () => {
+
+  }
+
   return (
-    <LinearGradient
-      colors={['#4c1d95', '#6d28d9', '#3730a3']}
-      style={styles.container}
-    >
-      {/* Ícones flutuantes */}
-      <Animated.View style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}>
-        <Code2 size={60} color="rgba(255,255,0,0.3)"/>
-      </Animated.View>
-
-      <Animated.View style={[styles.iconFloat, { bottom: 120, right: 30 }, floatIcon2]}>
-        <Trophy size={50} color="rgba(180,100,255,0.3)"/>
-      </Animated.View>
-
-      {/* Conteúdo principal */}
+    <FloatingBackgroundComponent>
       <ScrollView
         style={{ width: '100%' }}
         contentContainerStyle={{
@@ -63,11 +57,9 @@ export default function Welcome({ onNavigateToLogin, onNavigateToSignup }: Welco
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.card}>
+        <TransparentCardComponent>
           <View style={styles.logoContainer}>
-            <LinearGradient colors={['#facc15', '#eab308']} style={styles.logoCircle}>
-              <Rocket size={48} color="#4c1d95"/>
-            </LinearGradient>
+            <LogoComponent/>
             <Text style={styles.title}>CodeQuest</Text>
             <Text style={styles.subtitle}>Aprenda programação de forma divertida e prática</Text>
           </View>
@@ -111,12 +103,14 @@ export default function Welcome({ onNavigateToLogin, onNavigateToSignup }: Welco
           <Text style={styles.loginText}>
             Já tem uma conta?{' '}
             <Text onPress={onNavigateToLogin} style={styles.loginLink}>
-              Fazer login
+              <Link href={"/auth/login"}>
+                Fazer login
+              </Link>
             </Text>
           </Text>
-        </View>
+        </TransparentCardComponent>
       </ScrollView>
-    </LinearGradient>
+    </FloatingBackgroundComponent>
   );
 }
 
