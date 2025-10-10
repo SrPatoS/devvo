@@ -78,7 +78,7 @@ export function FloatingBackgroundComponent({
       colors={["#4c1d95", "#6d28d9", "#3730a3"]}
       style={styles.container}
     >
-      <SafeAreaView>
+      <SafeAreaView style={{ flex: 1 }}>
         <Animated.View
           style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
         >

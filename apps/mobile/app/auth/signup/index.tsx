@@ -26,9 +26,6 @@ const signupSchema = z.object({
   password: z
     .string({ message: "Senha obrigatória" })
     .min(6, "Senha deve ter no mínimo 6 caracteres"),
-  birthdate: z
-    .string({ message: "Data obrigatória" })
-    .nonempty("Data obrigatória"),
 });
 
 type SignupFormValues = z.infer<typeof signupSchema>;
@@ -87,7 +84,6 @@ export default function SignupScreen({ navigation }: any) {
             )}
           />
 
-          {/* E-mail */}
           <Controller
             control={control}
             name="email"
@@ -107,7 +103,6 @@ export default function SignupScreen({ navigation }: any) {
             )}
           />
 
-          {/* Senha */}
           <Controller
             control={control}
             name="password"
@@ -130,29 +125,6 @@ export default function SignupScreen({ navigation }: any) {
             )}
           />
 
-          {/* Data de nascimento */}
-          <Controller
-            control={control}
-            name="birthdate"
-            render={({ field: { onChange, value } }) => (
-              <View style={styles.fieldContainer}>
-                <Text style={styles.label}>Data de Nascimento</Text>
-                <Input
-                  placeholder="DD/MM/AAAA"
-                  value={value}
-                  onChangeText={onChange}
-                  icon={<Calendar color="#C084FC" size={20} />}
-                />
-                {errors.birthdate && (
-                  <Text style={styles.errorText}>
-                    {errors.birthdate.message}
-                  </Text>
-                )}
-              </View>
-            )}
-          />
-
-          {/* Botão Criar Conta */}
           <TouchableOpacity onPress={handleSubmit(onSubmit)}>
             <LinearGradient
               colors={["#facc15", "#eab308"]}
