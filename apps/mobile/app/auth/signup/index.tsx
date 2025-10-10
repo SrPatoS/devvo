@@ -21,10 +21,14 @@ import { LogoComponent } from "@/components/ui/logo.component";
 import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
 
 const signupSchema = z.object({
-  name: z.string().min(3, "Nome inválido"),
-  email: z.string().email("E-mail inválido"),
-  password: z.string().min(6, "Senha deve ter no mínimo 6 caracteres"),
-  birthdate: z.string().nonempty("Data obrigatória"),
+  name: z.string({ message: "Nome inválido" }).min(3, "Nome inválido"),
+  email: z.string({ message: "E-mail inválido" }).email("E-mail inválido"),
+  password: z
+    .string({ message: "Senha obrigatória" })
+    .min(6, "Senha deve ter no mínimo 6 caracteres"),
+  birthdate: z
+    .string({ message: "Data obrigatória" })
+    .nonempty("Data obrigatória"),
 });
 
 type SignupFormValues = z.infer<typeof signupSchema>;

@@ -23,10 +23,10 @@ import { TransparentCardComponent } from "@/components/ui/transparent-card.compo
 import { useLogin } from "@/hooks/use-login";
 
 const loginSchema = z.object({
-  email: z.string().email({ message: "E-mail inválido" }),
+  email: z.string({ message: "E-mail inválido" }).email("E-mail inválido"),
   password: z
-    .string()
-    .min(6, { message: "Senha deve ter no mínimo 6 caracteres" }),
+    .string({ message: "Senha obrigatória" })
+    .min(6, "Senha deve ter no mínimo 6 caracteres"),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
