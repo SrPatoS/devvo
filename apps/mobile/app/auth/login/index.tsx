@@ -11,6 +11,7 @@ import {
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LinearGradient } from "expo-linear-gradient";
+import { Link } from "expo-router";
 import { z } from "zod";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
@@ -30,7 +31,7 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-export default function LoginScreen({ navigation }: any) {
+export default function LoginScreen() {
   const {
     control,
     handleSubmit,
@@ -137,11 +138,8 @@ export default function LoginScreen({ navigation }: any) {
 
           <Text style={styles.loginText}>
             Não tem uma conta?{" "}
-            <Text
-              onPress={() => navigation.navigate("Signup")}
-              style={styles.loginLink}
-            >
-              Criar conta
+            <Text style={styles.loginLink}>
+              <Link href="/auth/signup">Criar conta</Link>
             </Text>
           </Text>
         </TransparentCardComponent>
