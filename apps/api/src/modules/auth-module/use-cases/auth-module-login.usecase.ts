@@ -23,7 +23,7 @@ export class AuthModuleLoginUseCase {
 
     if (!findUser) {
       throw new NotFoundError({
-        message: "Usuário não encontrado!",
+        message: "Email ou senha incorreta!",
       });
     }
 
