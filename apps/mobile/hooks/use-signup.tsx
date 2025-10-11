@@ -24,12 +24,5 @@ export function useSignup() {
       );
       return response.data;
     },
-    onError: (error) => {
-      const message =
-        error.response?.data.data.errors
-          .map((e) => `${e.field}: ${e.message}`)
-          .join("\n") || "Ocorreu um erro";
-      Alert.alert("Erro", message);
-    },
   });
 }

@@ -46,11 +46,7 @@ export default function LoginScreen() {
   const { mutateAsync: login, isPending, error } = useLogin();
 
   const onSubmit = async (data: LoginFormValues) => {
-    try {
-      await login(data);
-    } catch (err) {
-      console.error("Falha no login:", err);
-    }
+    await login(data).catch((err) => {});
   };
 
   return (

@@ -47,7 +47,7 @@ export default function SignupScreen({ navigation }: any) {
   const { mutateAsync: signup, isPending, error } = useSignup();
 
   const onSubmit = async (data: SignupFormValues) => {
-    await signup(data);
+    await signup(data).catch((err) => {});
   };
 
   return (
