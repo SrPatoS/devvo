@@ -1,4 +1,5 @@
-import { Calendar, Lock, Mail, Rocket, User } from "lucide-react-native";
+import { useRoute } from "@react-navigation/core";
+import { Lock, Mail, Rocket, User } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -9,10 +10,8 @@ import {
   View,
 } from "react-native";
 
-import { ApiErrorResponse } from "@/types/api-response.type";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LinearGradient } from "expo-linear-gradient";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { z } from "zod";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
@@ -23,7 +22,6 @@ import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
 import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
 
-import { useLogin } from "@/hooks/use-login";
 import { useSignup } from "@/hooks/use-signup";
 
 const signupSchema = z.object({
@@ -36,7 +34,7 @@ const signupSchema = z.object({
 
 type SignupFormValues = z.infer<typeof signupSchema>;
 
-export default function SignupScreen({ navigation }: any) {
+export default function SignupScreen() {
   const {
     control,
     handleSubmit,
@@ -44,11 +42,45 @@ export default function SignupScreen({ navigation }: any) {
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
   });
-  const { mutateAsync: signup, isPending, error } = useSignup();
+  const { mutateAsync: signup, isPending, error, isSuccess } = useSignup();
+  const router = useRouter();
 
   const onSubmit = async (data: SignupFormValues) => {
-    await signup(data).catch((err) => {});
+    await signup(data).catch(() => {});
   };
+
+  if (isSuccess) {
+    return (
+      <FloatingBackgroundComponent>
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: "center",
+            alignItems: "center",
+            padding: 16,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          <TransparentCardComponent>
+            <View style={styles.logoContainer}>
+              <LogoComponent />
+              <Text style={styles.title}>Conta criada com sucesso!</Text>
+              <Text style={styles.subtitle}>
+                Agora você pode fazer login e começar sua jornada
+              </Text>
+              <Button
+                style={{ width: "100%" }}
+                onPress={() => router.push("/auth/login")}
+              >
+                <Rocket color="#4c1d95" size={20} style={{ marginRight: 6 }} />
+                <Text style={styles.actionText}>Vamos fazer Login</Text>
+              </Button>
+            </View>
+          </TransparentCardComponent>
+        </ScrollView>
+      </FloatingBackgroundComponent>
+    );
+  }
 
   return (
     <FloatingBackgroundComponent>
@@ -70,7 +102,6 @@ export default function SignupScreen({ navigation }: any) {
             </Text>
           </View>
 
-          {/* Nome */}
           <Controller
             control={control}
             name="name"
@@ -156,7 +187,7 @@ export default function SignupScreen({ navigation }: any) {
           <Text style={styles.loginText}>
             Já tem uma conta?{" "}
             <Text style={styles.loginLink}>
-              <Link href="/auth/login">Fazer login</Link>
+              <Link href={"/auth/login"}>Fazer login</Link>
             </Text>
           </Text>
         </TransparentCardComponent>
