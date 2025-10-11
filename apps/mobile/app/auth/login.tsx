@@ -13,7 +13,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isLoading } from "expo-font";
 import { LinearGradient } from "expo-linear-gradient";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { z } from "zod";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
@@ -44,9 +44,14 @@ export default function LoginScreen() {
     resolver: zodResolver(loginSchema),
   });
   const { mutateAsync: login, isPending, error } = useLogin();
+  const router = useRouter();
 
   const onSubmit = async (data: LoginFormValues) => {
-    await login(data).catch((err) => {});
+    await login(data)
+      .then(() => {
+        router.replace("/main/dashboard");
+      })
+      .catch((err) => {});
   };
 
   return (
