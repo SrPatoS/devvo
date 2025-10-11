@@ -56,7 +56,7 @@ function RootLayoutNav() {
           }}
         >
           <Stack.Screen
-            name="dashboard/dashboard"
+            name="main/dashboard"
             options={{ headerShown: false }}
           />
           <Stack.Screen name="auth/login" options={{ headerShown: false }} />
