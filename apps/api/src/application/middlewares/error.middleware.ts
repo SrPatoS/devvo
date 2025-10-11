@@ -13,7 +13,8 @@ export const errorMiddleware = (app: any) => {
       const response: ApiResponse = {
         success: false,
         meta: baseMeta,
-        errors: err.errors ?? [{ field: "", message: err.message }],
+        message: err.message,
+        errors: err.errors ?? [],
       };
       return c.json(response, err.statusCode as ContentfulStatusCode);
     }
@@ -21,7 +22,8 @@ export const errorMiddleware = (app: any) => {
     const fallbackResponse: ApiResponse = {
       success: false,
       meta: baseMeta,
-      errors: [{ field: "", message: "Erro interno do servidor" }],
+      errors: [],
+      message: "Erro interno do servidor",
     };
 
     return c.json(fallbackResponse, 500);
