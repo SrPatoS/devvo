@@ -9,16 +9,22 @@ import {
   View,
 } from "react-native";
 
+import { ApiErrorResponse } from "@/types/api-response.type";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link } from "expo-router";
 import { z } from "zod";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
+import { Button } from "@/components/ui/button.component";
+import { ErrorComponent } from "@/components/ui/error";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
 import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
+
+import { useLogin } from "@/hooks/use-login";
+import { useSignup } from "@/hooks/use-signup";
 
 const signupSchema = z.object({
   name: z.string({ message: "Nome inválido" }).min(3, "Nome inválido"),
@@ -38,10 +44,10 @@ export default function SignupScreen({ navigation }: any) {
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
   });
+  const { mutateAsync: signup, isPending, error } = useSignup();
 
   const onSubmit = async (data: SignupFormValues) => {
-    console.log("Signup:", data);
-    /*navigation.navigate("Modules");*/
+    await signup(data);
   };
 
   return (
@@ -58,7 +64,7 @@ export default function SignupScreen({ navigation }: any) {
         <TransparentCardComponent>
           <View style={styles.logoContainer}>
             <LogoComponent />
-            <Text style={styles.title}>Junte-se ao CodeQuest!</Text>
+            <Text style={styles.title}>Junte-se ao CodeRocket!</Text>
             <Text style={styles.subtitle}>
               Inicie sua aventura de programação
             </Text>
@@ -125,30 +131,28 @@ export default function SignupScreen({ navigation }: any) {
             )}
           />
 
-          <TouchableOpacity onPress={handleSubmit(onSubmit)}>
-            <LinearGradient
-              colors={["#facc15", "#eab308"]}
-              style={styles.actionButton}
-            >
-              <Rocket color="#4c1d95" size={20} style={{ marginRight: 6 }} />
-              <Text style={styles.actionText}>Criar Conta</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+          {error && <ErrorComponent message={error.response?.data.message} />}
 
-          {/* Divisor */}
+          <Button
+            onPress={handleSubmit(onSubmit)}
+            style={{ width: "100%" }}
+            loading={isPending}
+          >
+            <Rocket color="#4c1d95" size={20} style={{ marginRight: 6 }} />
+            <Text style={styles.actionText}>Criar Conta</Text>
+          </Button>
+
           <View style={styles.dividerContainer}>
             <View style={styles.divider} />
             <Text style={styles.dividerText}>ou</Text>
             <View style={styles.divider} />
           </View>
 
-          {/* Google */}
           <TouchableOpacity style={styles.googleButton}>
             <GoogleIconComponent />
             <Text style={styles.googleText}>Cadastrar com Google</Text>
           </TouchableOpacity>
 
-          {/* Link para Login */}
           <Text style={styles.loginText}>
             Já tem uma conta?{" "}
             <Text style={styles.loginLink}>

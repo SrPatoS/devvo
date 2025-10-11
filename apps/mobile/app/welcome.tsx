@@ -43,7 +43,7 @@ export default function Welcome() {
         <TransparentCardComponent>
           <View style={styles.logoContainer}>
             <LogoComponent />
-            <Text style={styles.title}>CodeQuest</Text>
+            <Text style={styles.title}>CodeRocket</Text>
             <Text style={styles.subtitle}>
               Aprenda programação de forma divertida e prática
             </Text>

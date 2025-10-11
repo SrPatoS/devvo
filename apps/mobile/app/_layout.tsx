@@ -1,8 +1,10 @@
+import { queryClient } from "@/libs/react-query";
 import {
   DarkTheme,
   DefaultTheme,
   ThemeProvider,
 } from "@react-navigation/native";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
 import "react-native-reanimated";
 
@@ -45,20 +47,22 @@ function RootLayoutNav() {
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <Stack
-        initialRouteName="welcome"
-        screenOptions={{
-          headerShown: false,
-          animation: "fade_from_bottom",
-        }}
-      >
-        <Stack.Screen
-          name="dashboard/dashboard"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen name="auth/login" options={{ headerShown: false }} />
-        <Stack.Screen name="auth/signup" options={{ headerShown: false }} />
-      </Stack>
+      <QueryClientProvider client={queryClient}>
+        <Stack
+          initialRouteName="welcome"
+          screenOptions={{
+            headerShown: false,
+            animation: "fade_from_bottom",
+          }}
+        >
+          <Stack.Screen
+            name="dashboard/dashboard"
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen name="auth/login" options={{ headerShown: false }} />
+          <Stack.Screen name="auth/signup" options={{ headerShown: false }} />
+        </Stack>
+      </QueryClientProvider>
     </ThemeProvider>
   );
 }

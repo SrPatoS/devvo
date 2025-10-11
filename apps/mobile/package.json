@@ -1,5 +1,5 @@
 {
-  "name": "code-quest-app",
+  "name": "byte-quest-app",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {

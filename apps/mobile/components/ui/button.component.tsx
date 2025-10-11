@@ -1,3 +1,4 @@
+// /components/ui/Button.tsx (ou onde estiver seu arquivo)
 import React from "react";
 import {
   ActivityIndicator,
@@ -24,24 +25,23 @@ export const Button: React.FC<ButtonProps> = ({
   loading = false,
   ...props
 }) => {
+  const content = loading ? <ActivityIndicator color="#4C1D95" /> : children;
+
   if (gradient) {
     return (
       <TouchableOpacity
         {...props}
         style={[styles.button, style]}
         activeOpacity={0.8}
+        disabled={loading || props.disabled}
       >
         <LinearGradient
-          colors={["#FACC15", "#FCD34D"]}
+          colors={["#facc15", "#eab308"]}
           start={[0, 0]}
           end={[1, 0]}
           style={styles.gradient}
         >
-          {loading ? (
-            <ActivityIndicator color="#4C1D95" />
-          ) : (
-            <Text style={styles.text}>{children}</Text>
-          )}
+          {content}
         </LinearGradient>
       </TouchableOpacity>
     );
@@ -52,12 +52,9 @@ export const Button: React.FC<ButtonProps> = ({
       {...props}
       style={[styles.button, style, styles.outline]}
       activeOpacity={0.8}
+      disabled={loading || props.disabled}
     >
-      {loading ? (
-        <ActivityIndicator color="#4C1D95" />
-      ) : (
-        <Text style={[styles.text, styles.textOutline]}>{children}</Text>
-      )}
+      {content}
     </TouchableOpacity>
   );
 };
@@ -76,16 +73,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     width: "100%",
-  },
-  text: {
-    color: "#4C1D95",
-    fontWeight: "700",
-    fontSize: 16,
+    flexDirection: "row", // Adicionado para alinhar filhos horizontalmente
   },
   outline: {
     backgroundColor: "#fff",
-  },
-  textOutline: {
-    color: "#4C1D95",
   },
 });

@@ -1,7 +1,8 @@
-import { Lock, Mail } from "lucide-react-native";
+import { Lock, Mail, Rocket } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
+  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,11 +11,14 @@ import {
 } from "react-native";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isLoading } from "expo-font";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link } from "expo-router";
 import { z } from "zod";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
+import { Button } from "@/components/ui/button.component";
+import { ErrorComponent } from "@/components/ui/error";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
@@ -39,10 +43,14 @@ export default function LoginScreen() {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
-  const { login, isLoading, error } = useLogin();
+  const { mutateAsync: login, isPending, error } = useLogin();
 
   const onSubmit = async (data: LoginFormValues) => {
-    await login(data);
+    try {
+      await login(data);
+    } catch (err) {
+      console.error("Falha no login:", err);
+    }
   };
 
   return (
@@ -109,21 +117,17 @@ export default function LoginScreen() {
               )}
             />
 
-            {error && (
-              <View style={styles.serverErrorContainer}>
-                <Text style={styles.serverErrorText}>{error}</Text>
-              </View>
-            )}
+            {error && <ErrorComponent message={error.response?.data.message} />}
           </View>
 
-          <TouchableOpacity onPress={handleSubmit(onSubmit)}>
-            <LinearGradient
-              colors={["#facc15", "#eab308"]}
-              style={styles.loginButton}
-            >
-              <Text style={styles.loginButtonText}>Entrar</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+          <Button
+            onPress={handleSubmit(onSubmit)}
+            style={{ width: "100%" }}
+            loading={isPending}
+          >
+            <Rocket color="#4c1d95" size={20} style={{ marginRight: 6 }} />
+            <Text style={styles.loginButtonText}>Entrar</Text>
+          </Button>
 
           <View style={styles.dividerContainer}>
             <View style={styles.divider} />
@@ -150,10 +154,12 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   serverErrorContainer: {
-    backgroundColor: "rgba(248, 113, 113, 0.1)",
+    backgroundColor: "rgba(239, 68, 68, 0.2)",
     borderRadius: 8,
-    padding: 8,
+    padding: 12,
     marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "rgba(239, 68, 68, 0.4)",
   },
   errorText: {
     color: "#FCD34D",
@@ -162,10 +168,9 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   serverErrorText: {
-    color: "#FCD34D",
+    color: "#fca5a5",
     fontSize: 14,
     textAlign: "center",
-    marginVertical: 8,
   },
   container: { flex: 1 },
   iconFloat: { position: "absolute" },
