@@ -1,18 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
-import api from "@/libs/axios";
-import { ApiErrorResponse, ApiResponseType } from "@/types/api-response.type";
-
-type Session = { success: boolean };
+import * as SecureStore from "expo-secure-store";
 
 export function useSession() {
-  return useQuery<ApiResponseType<Session>, ApiErrorResponse>({
-    queryKey: ["session"],
-    queryFn: async () => {
-      const { data } = await api.get<ApiResponseType<Session>>("/auth/session");
-      return data;
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const token = await SecureStore.getItemAsync("token");
+      setIsAuthenticated(!!token);
+      setLoading(false);
+    })();
+  }, []);
+
+  return { isAuthenticated, loading };
 }
