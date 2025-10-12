@@ -15,7 +15,8 @@
     "database": "docker compose -f docker-database.yml up -d",
     "cache": "docker compose -f docker-cache.yml up -d",
     "up:database:dev": "bun run --env-file=.env.develop database",
-    "up:cache:dev": "bun run --env-file=.env.develop cache"
+    "up:cache:dev": "bun run --env-file=.env.develop cache",
+    "create:module": "bun run src/application/cli/module/module.cli.ts"
   },
   "dependencies": {
     "@types/jsonwebtoken": "^9.0.10",
