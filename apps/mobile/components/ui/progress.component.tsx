@@ -21,12 +21,12 @@ const styles = StyleSheet.create({
   container: {
     width: "100%",
     height: 10,
-    backgroundColor: "#333",
+    backgroundColor: "rgba(0,0,0,0.13)",
     borderRadius: 5,
     overflow: "hidden",
   },
   bar: {
     height: "100%",
-    backgroundColor: "#4CAF50",
+    backgroundColor: "rgba(0,0,0,0.96)",
   },
 });
