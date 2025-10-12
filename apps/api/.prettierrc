@@ -6,5 +6,15 @@
   "printWidth": 80,
   "bracketSpacing": true,
   "arrowParens": "always",
-  "bracketSameLine": false
+  "bracketSameLine": false,
+  "plugins": [
+    "@trivago/prettier-plugin-sort-imports"
+  ],
+  "importOrder": [
+    "<BUILTIN_MODULES>",
+    "<THIRD_PARTY_MODULES>",
+    "^@/modules/(.*)$",
+    "^@/services/(.*)$",
+    "^[./]"
+  ]
 }

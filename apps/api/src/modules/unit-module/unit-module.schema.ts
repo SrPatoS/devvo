@@ -2,13 +2,17 @@ import type { SchemaDefinition } from "mongoose";
 import { applicationModel } from "../../application/model/application.model.ts";
 
 const unitModuleSchema: SchemaDefinition = {
-  name: { type: String, required: true },
-  createdAt: { type: Date, default: Date.now },
+  title: { type: String, required: true },
+  icon: { type: String, required: true },
+  color: { type: [String], required: true },
+  prerequisiteUnitId: { type: String, default: null },
 };
 
 export type UnitModule = {
-  name: string;
-  createdAt: Date;
+  title: string;
+  icon: string;
+  color: string[];
+  prerequisiteUnitId: string | null;
 };
 
 export const UnitModuleModel = applicationModel<UnitModule>(

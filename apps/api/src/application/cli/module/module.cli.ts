@@ -65,13 +65,11 @@ const schemaContent = `import type { SchemaDefinition } from "mongoose";
 import { applicationModel } from "../../application/model/application.model.ts";
 
 const ${moduleCamel}ModuleSchema: SchemaDefinition = {
-  name: { type: String, required: true },
-  createdAt: { type: Date, default: Date.now },
+  name: { type: String, required: true }
 };
 
 export type ${modulePascal}Module = {
   name: string;
-  createdAt: Date;
 };
 
 export const ${modulePascal}ModuleModel = applicationModel<${modulePascal}Module>(
