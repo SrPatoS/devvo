@@ -37,4 +37,8 @@ export class AuthModuleController {
     const result = await useCase.handle(userId, body.refreshToken);
     return context.json(result);
   }
+
+  async session(context: Context) {
+    return context.json({ success: true, message: "Sessão válida" });
+  }
 }

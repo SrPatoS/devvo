@@ -5,6 +5,7 @@ import { environment } from "../../../environment.ts";
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import { BadRequestError } from "../../../application/error/application.error.ts";
 
 export class AuthModuleRefreshTokenUseCase {
   async handle(data: AuthRefreshValidation): Promise<ApiResponse> {
@@ -29,7 +30,7 @@ export class AuthModuleRefreshTokenUseCase {
         ) as { id: string };
         userId = payload.id;
       } else {
-        throw new Error("Token inválido");
+        throw new BadRequestError({ message: "token inválido" });
       }
     }
 
@@ -37,16 +38,18 @@ export class AuthModuleRefreshTokenUseCase {
       userId,
       isValid: true,
     });
-    if (!tokenRecord) throw new Error("Refresh token inválido");
+    if (!tokenRecord)
+      throw new BadRequestError({ message: "Refresh token inválido" });
 
     if (tokenRecord.expiresAt < new Date())
-      throw new Error("Refresh token expirado");
+      throw new BadRequestError({ message: "Refresh token inválido" });
 
     const isValid = await argon2.verify(
       tokenRecord.refreshToken,
       data.refreshToken
     );
-    if (!isValid) throw new Error("Refresh token inválido");
+    if (!isValid)
+      throw new BadRequestError({ message: "Refresh token inválido" });
 
     const newAccessToken = jwt.sign({ id: userId }, environment.jwtSecret, {
       expiresIn: environment.jwtExpiresIn as any,

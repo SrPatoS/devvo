@@ -29,3 +29,9 @@ authModuleRoute.post(
   validationMiddleware(AuthLogoutValidationSchema),
   controller.logout.bind(controller)
 );
+
+authModuleRoute.get(
+  "/session",
+  authMiddleware,
+  controller.session.bind(controller)
+);
