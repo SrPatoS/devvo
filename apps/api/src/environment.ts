@@ -20,4 +20,5 @@ export const environment = {
         60 *
         1000
   ),
+  geminiApiKey: process.env.GEMINI_API_KEY ?? "",
 };

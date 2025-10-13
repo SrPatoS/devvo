@@ -16,14 +16,17 @@ export interface PracticeModule {
   questions: Question[];
 }
 
-const QuestionSchema = new Schema<Question>({
-  question: { type: String, required: true },
-  code: { type: String },
-  options: { type: [String], required: true },
-  correctAnswer: { type: Number, required: true },
-  explanation: { type: String, required: true },
-  order: { type: Number, required: true },
-});
+const QuestionSchema = new Schema<Question>(
+  {
+    question: { type: String, required: true },
+    code: { type: String },
+    options: { type: [String], required: true },
+    correctAnswer: { type: Number, required: true },
+    explanation: { type: String, required: true },
+    order: { type: Number, required: true },
+  },
+  { _id: false }
+);
 
 const practiceModuleScheme: SchemaDefinition = {
   title: { type: String, required: true },

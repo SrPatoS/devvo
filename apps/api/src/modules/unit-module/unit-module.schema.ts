@@ -6,13 +6,16 @@ const unitModuleSchema: SchemaDefinition = {
   icon: { type: String, required: true },
   color: { type: [String], required: true },
   prerequisiteUnitId: { type: String, default: null },
+  order: { type: Number, required: true },
 };
 
 export type UnitModule = {
+  _id: string;
   title: string;
   icon: string;
   color: string[];
   prerequisiteUnitId: string | null;
+  order: number;
 };
 
 export const UnitModuleModel = applicationModel<UnitModule>(

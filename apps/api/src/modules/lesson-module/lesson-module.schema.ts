@@ -20,11 +20,14 @@ export interface LessonModule {
   practiceExercises?: number;
 }
 
-const CodeExampleSchema = new Schema<CodeExample>({
-  title: { type: String, required: true },
-  code: { type: String, required: true },
-  explanation: { type: String, required: true },
-});
+const CodeExampleSchema = new Schema<CodeExample>(
+  {
+    title: { type: String, required: true },
+    code: { type: String, required: true },
+    explanation: { type: String, required: true },
+  },
+  { _id: false }
+);
 
 const lessonSchema: SchemaDefinition = {
   title: { type: String, required: true },
