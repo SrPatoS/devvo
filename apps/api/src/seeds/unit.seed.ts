@@ -106,11 +106,11 @@ export async function seedModules(count = 30) {
   let previousUnitId: string | null = null;
   let previousUnitTitle: string | null = null;
 
-  console.log("Limpando coleções existentes...");
+  /*console.log("Limpando coleções existentes...");
   await UnitModuleModel.deleteMany();
   await LessonModuleModel.deleteMany();
   await PracticeModuleModel.deleteMany();
-  console.log("Coleções limpas com sucesso.");
+  console.log("Coleções limpas com sucesso.");*/
 
   for (let i = 0; i < count; i++) {
     try {

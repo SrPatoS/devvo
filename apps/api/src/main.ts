@@ -23,7 +23,6 @@ const main = async () => {
 
   server.route("/", route);
 
-  await seedModules();
   process.on("exit", async () => {
     await Promise.all(
       providers.map((provider) => {
