@@ -123,7 +123,7 @@ export async function seedModules(count = 30) {
         previousUnitTitle
       );
 
-      const unit = {
+      const unit: any = {
         _id: uuidv7(),
         title: generated.unit?.title?.trim() || `Unit ${i + 1}`,
         icon: generated.unit?.icon?.trim() || "Code2",
