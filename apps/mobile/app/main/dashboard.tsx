@@ -19,10 +19,13 @@ import {
 
 import { LinearGradient } from "expo-linear-gradient";
 
+import { IconComponent } from "@/components/icons/icon.component";
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { AvatarComponent } from "@/components/ui/avatar.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
+
+import { useUnit } from "@/hooks/use-unit";
 
 interface ModulesProps {
   onNavigateToLesson: () => void;
@@ -32,64 +35,11 @@ interface ModulesProps {
 const mockUrl =
   "https://static.wikia.nocookie.net/dublagempedia/images/9/9b/Maxresdefault_%282%29lk.jpg/revision/latest?cb=20220929174018&path-prefix=pt-br";
 
-type Module = {
-  id: string;
-  title: string;
-  icon: ReactNode;
-  progress: number;
-  stars: number;
-  totalStars: number;
-  status: "locked" | "available" | "in-progress" | "completed";
-  color: [string, string];
-};
-
-const modules: Module[] = [
-  {
-    id: "1",
-    title: "Variáveis",
-    icon: <Code2 size={28} color="#fff" />,
-    progress: 100,
-    stars: 3,
-    totalStars: 3,
-    status: "completed",
-    color: ["#3b82f6", "#2563eb"],
-  },
-  {
-    id: "2",
-    title: "Estruturas de Controle",
-    icon: <Sparkles size={28} color="#fff" />,
-    progress: 60,
-    stars: 2,
-    totalStars: 3,
-    status: "in-progress",
-    color: ["#22c55e", "#16a34a"],
-  },
-  {
-    id: "3",
-    title: "Funções",
-    icon: <Rocket size={28} color="#fff" />,
-    progress: 0,
-    stars: 0,
-    totalStars: 3,
-    status: "available",
-    color: ["#f97316", "#ea580c"],
-  },
-  {
-    id: "4",
-    title: "Arrays e Listas",
-    icon: <Trophy size={28} color="#fff" />,
-    progress: 0,
-    stars: 0,
-    totalStars: 3,
-    status: "locked",
-    color: ["#8b5cf6", "#7c3aed"],
-  },
-];
-
 export default function Modules({
   onNavigateToLesson,
   onNavigateToProfile,
 }: ModulesProps) {
+  const { data: unitList, isLoading } = useUnit();
   return (
     <FloatingBackgroundComponent>
       <ScrollView
@@ -131,8 +81,7 @@ export default function Modules({
           </View>
         </View>
 
-        {/* Modules */}
-        {modules.map((m) => (
+        {unitList?.map((m) => (
           <View
             key={m.id}
             style={[
@@ -145,7 +94,7 @@ export default function Modules({
                 {m.status === "locked" ? (
                   <Lock size={28} color="#fff" />
                 ) : (
-                  m.icon
+                  <IconComponent icon={m.icon} />
                 )}
               </LinearGradient>
               <View style={{ flex: 1 }}>
