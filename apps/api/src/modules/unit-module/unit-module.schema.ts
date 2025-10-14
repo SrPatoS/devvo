@@ -18,6 +18,8 @@ export type UnitModule = {
   order: number;
 };
 
+export type UnitStatus = "locked" | "available" | "in-progress" | "completed";
+
 export const UnitModuleModel = applicationModel<UnitModule>(
   "unit",
   unitModuleSchema
