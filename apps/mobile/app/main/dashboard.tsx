@@ -18,6 +18,7 @@ import {
 } from "react-native";
 
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 
 import { IconComponent } from "@/components/icons/icon.component";
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
@@ -25,21 +26,22 @@ import { AvatarComponent } from "@/components/ui/avatar.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
-import { useUnit } from "@/hooks/use-unit";
-
-interface ModulesProps {
-  onNavigateToLesson: () => void;
-  onNavigateToProfile: () => void;
-}
+import { Unit, useUnit } from "@/hooks/use-unit";
 
 const mockUrl =
   "https://static.wikia.nocookie.net/dublagempedia/images/9/9b/Maxresdefault_%282%29lk.jpg/revision/latest?cb=20220929174018&path-prefix=pt-br";
 
-export default function Modules({
-  onNavigateToLesson,
-  onNavigateToProfile,
-}: ModulesProps) {
+export default function Modules() {
   const { data: unitList, isLoading } = useUnit();
+  const router = useRouter();
+  const onNavigateToProfile = () => {};
+  const onNavigateToLesson = (data: Unit) => {
+    router.push({
+      pathname: "/main/lesson",
+      params: { moduleData: JSON.stringify(data) },
+    });
+  };
+
   return (
     <FloatingBackgroundComponent>
       <ScrollView
@@ -123,7 +125,9 @@ export default function Modules({
             )}
 
             <AltButtonComponent
-              onPress={m.status !== "locked" ? onNavigateToLesson : undefined}
+              onPress={() => {
+                if (m.status !== "locked") onNavigateToLesson(m);
+              }}
               disabled={m.status === "locked"}
               colors={m.color}
             >
