@@ -26,7 +26,8 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { LinearGradient } from "expo-linear-gradient";
-import { useSearchParams } from "expo-router/build/hooks";
+import { useRouter } from "expo-router";
+import { useLocalSearchParams, useSearchParams } from "expo-router/build/hooks";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
@@ -39,10 +40,10 @@ interface LessonScreenProps {
 }
 
 export default function LessonPage() {
-  const searchParams = useSearchParams() as any;
-  const moduleDataString = searchParams.moduleData as string | undefined;
+  const searchParams = useLocalSearchParams() as any;
+  const moduleData = JSON.parse(searchParams.moduleData) as Unit;
+  const router = useRouter();
 
-  console.log(searchParams);
   const float = useSharedValue(0);
   float.value = withRepeat(
     withSequence(
@@ -66,7 +67,7 @@ export default function LessonPage() {
         showsVerticalScrollIndicator={false}
       >
         {/* Back */}
-        <TouchableOpacity style={styles.backButton}>
+        <TouchableOpacity onPress={router.back} style={styles.backButton}>
           <ChevronLeft color="#fde68a" size={20} />
           <Text style={styles.backText}>Voltar aos Módulos</Text>
         </TouchableOpacity>
