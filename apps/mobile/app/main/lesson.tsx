@@ -5,7 +5,6 @@ import {
   Lightbulb,
   Play,
   Rocket,
-  Sparkles,
   Star,
   Trophy,
 } from "lucide-react-native";
@@ -17,17 +16,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from "react-native-reanimated";
+import { MarkdownView } from "react-native-markdown-view";
 
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { useLocalSearchParams, useSearchParams } from "expo-router/build/hooks";
+import { useLocalSearchParams } from "expo-router/build/hooks";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
@@ -35,28 +28,30 @@ import { ProgressComponent } from "@/components/ui/progress.component";
 
 import { Unit } from "@/hooks/use-unit";
 
-interface LessonScreenProps {
-  moduleData: Unit;
-}
-
 export default function LessonPage() {
   const searchParams = useLocalSearchParams() as any;
   const moduleData = JSON.parse(searchParams.moduleData) as Unit;
   const router = useRouter();
-
-  const float = useSharedValue(0);
-  float.value = withRepeat(
-    withSequence(
-      withTiming(-10, { duration: 2000 }),
-      withTiming(10, { duration: 2000 }),
+  const markdownRules = {
+    code_block: (node, children, parent, styles) => (
+      <View key={node.key} style={styles.code_block}>
+        <Text
+          style={{
+            color: "#a7f3d0",
+            fontFamily: "monospace",
+            fontSize: 13,
+          }}
+        >
+          {node.content}
+        </Text>
+      </View>
     ),
-    -1,
-    true,
-  );
-
-  const floatStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: float.value }],
-  }));
+    inline_code: (node, children, parent, styles) => (
+      <Text key={node.key} style={styles.code_inline}>
+        {node.content}
+      </Text>
+    ),
+  };
 
   const firstLesson = moduleData.lesson[0];
 
@@ -66,19 +61,17 @@ export default function LessonPage() {
         contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Back */}
         <TouchableOpacity onPress={router.back} style={styles.backButton}>
           <ChevronLeft color="#fde68a" size={20} />
           <Text style={styles.backText}>Voltar aos Módulos</Text>
         </TouchableOpacity>
 
-        {/* Header */}
         <View style={styles.lessonHeader}>
           <View style={styles.lessonTitleRow}>
             <LinearGradient colors={moduleData.color} style={styles.iconBox}>
               <Code2 color="#fff" size={22} />
             </LinearGradient>
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={styles.moduleLabel}>Módulo: {moduleData.title}</Text>
               <Text style={styles.lessonTitle}>{firstLesson.title}</Text>
             </View>
@@ -101,7 +94,6 @@ export default function LessonPage() {
           </View>
         </View>
 
-        {/* Teoria */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <LinearGradient
@@ -113,7 +105,9 @@ export default function LessonPage() {
             <Text style={styles.sectionTitle}>Teoria</Text>
           </View>
 
-          <Text style={styles.paragraph}>{firstLesson.theoryText}</Text>
+          <MarkdownView styles={markdownStyles}>
+            {firstLesson.theoryText}
+          </MarkdownView>
 
           {firstLesson.tips.map((tip, idx) => (
             <View key={idx} style={styles.tipBox}>
@@ -131,7 +125,9 @@ export default function LessonPage() {
               <View style={styles.codeBox}>
                 <Text style={styles.codeText}>{ex.code}</Text>
               </View>
-              <Text style={styles.explanationText}>{ex.explanation}</Text>
+              <MarkdownView styles={markdownStyles}>
+                {ex.explanation}
+              </MarkdownView>
             </View>
           ))}
         </View>
@@ -158,7 +154,10 @@ export default function LessonPage() {
             </View>
           </View>
 
-          <AltButtonComponent colors={["#6b21a8", "#7c3aed"]}>
+          <AltButtonComponent
+            style={{ marginTop: 5 }}
+            colors={["#6b21a8", "#7c3aed"]}
+          >
             <Play size={20} color="#facc15" style={{ marginRight: 6 }} />
             <Text style={{ color: "#facc15", fontWeight: "600", fontSize: 16 }}>
               Começar Exercícios
@@ -232,8 +231,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   tipTitle: { color: "#facc15", fontWeight: "500", marginBottom: 2 },
-  tipText: { color: "#e9d5ff", fontSize: 13 },
-  listItem: { color: "#ddd6fe", fontSize: 13, marginVertical: 2 },
+  tipText: { color: "#e9d5ff", fontSize: 13, flex: 1, textAlign: "justify" },
+  listItem: {
+    color: "#ddd6fe",
+    fontSize: 13,
+    marginVertical: 2,
+  },
   exampleBox: {
     backgroundColor: "rgba(88, 28, 135, 0.4)",
     borderColor: "rgba(255,255,255,0.2)",
@@ -290,10 +293,47 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   practiceTitle: { color: "#1e1b4b", fontSize: 18, fontWeight: "700" },
-  practiceText: { color: "#1e1b4b", fontSize: 13 },
+  practiceText: { color: "#1e1b4b", fontSize: 13, textAlign: "justify" },
   rocketBox: {
     backgroundColor: "#1e1b4b",
     padding: 12,
     borderRadius: 16,
   },
 });
+
+const markdownStyles = {
+  text: {
+    color: "white",
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  paragraph: {
+    color: "white",
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: "justify",
+    marginBottom: 16,
+  },
+  strong: {
+    color: "#fde68a",
+  },
+  bullet_list_icon: {
+    color: "#fde68a",
+  },
+  code_block: {
+    backgroundColor: "rgba(17,24,39,0.7)",
+    color: "#a7f3d0",
+    borderRadius: 8,
+    padding: 12,
+    fontFamily: "monospace",
+    fontSize: 13,
+  },
+  code_inline: {
+    backgroundColor: "rgba(17,24,39,0.7)",
+    color: "#a7f3d0",
+    borderRadius: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    fontFamily: "monospace",
+  },
+};
