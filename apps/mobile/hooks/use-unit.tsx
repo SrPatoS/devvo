@@ -14,6 +14,19 @@ export interface CodeExample {
   explanation: ContentBlock[];
 }
 
+export interface PracticeItem {
+  _id: string;
+  title: string;
+  questions: {
+    question: string;
+    code?: string | null;
+    options: string[];
+    correctAnswer: number;
+    explanation: string;
+    order: number;
+  }[];
+}
+
 export interface Lesson {
   _id: string;
   title: string;
@@ -23,6 +36,7 @@ export interface Lesson {
   practiceText: string;
   practiceXP: number;
   practiceExercises: number;
+  practice: PracticeItem;
 }
 
 export interface Unit {
@@ -34,7 +48,7 @@ export interface Unit {
   totalStars: number;
   status: "locked" | "available" | "in-progress" | "completed";
   color: [string, string];
-  lesson: Lesson[];
+  lesson: Lesson;
 }
 
 export function useUnit() {

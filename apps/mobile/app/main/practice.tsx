@@ -1,0 +1,418 @@
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  Heart,
+  Rocket,
+  Sparkles,
+  Star,
+  Trophy,
+  XCircle,
+  Zap,
+} from "lucide-react-native";
+import React, { useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
+import { LinearGradient } from "expo-linear-gradient";
+import { useLocalSearchParams, useRouter } from "expo-router";
+
+import { AltButtonComponent } from "@/components/ui/alt-button.component";
+import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
+import { ProgressComponent } from "@/components/ui/progress.component";
+
+import { Lesson, PracticeItem, Unit } from "@/hooks/use-unit";
+
+export default function PracticePage() {
+  const router = useRouter();
+  const searchParams = useLocalSearchParams() as any;
+  const moduleData = JSON.parse(searchParams.moduleData) as Unit;
+  const practiceData = moduleData.lesson.practice as PracticeItem;
+
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [score, setScore] = useState(0);
+  const [hearts, setHearts] = useState(3);
+  const [isCompleted, setIsCompleted] = useState(false);
+
+  const question = practiceData.questions[currentQuestionIndex];
+  const progress =
+    ((currentQuestionIndex + 1) / practiceData.questions.length) * 100;
+  const isCorrect = selectedAnswer === question.correctAnswer;
+
+  const handleAnswerSelect = (index: number) => {
+    if (showFeedback) return;
+
+    setSelectedAnswer(index);
+    setShowFeedback(true);
+
+    if (index === question.correctAnswer) {
+      setScore(score + 20);
+    } else {
+      if (hearts > 1) {
+        setHearts(hearts - 1);
+      } else {
+        setHearts(0);
+        setIsCompleted(true);
+      }
+    }
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < practiceData.questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setSelectedAnswer(null);
+      setShowFeedback(false);
+    } else {
+      setIsCompleted(true);
+    }
+  };
+
+  const navigateToLesson = () =>
+    router.push({
+      pathname: "/main/lesson",
+      params: { moduleData: JSON.stringify(moduleData) },
+    });
+  const navigateToModules = () => router.push("/main/dashboard");
+
+  if (isCompleted) {
+    const totalStars = score >= 80 ? 3 : score >= 60 ? 2 : score >= 40 ? 1 : 0;
+    const xpEarned = score * 2;
+
+    return (
+      <FloatingBackgroundComponent>
+        <View style={styles.completionContainer}>
+          <View style={styles.completionCard}>
+            <View style={styles.completionTrophyCircle}>
+              <Trophy size={64} color="#581c87" />
+            </View>
+
+            <Text style={styles.completionTitle}>Lição Concluída!</Text>
+            <Text style={styles.completionSubtitle}>
+              Você arrasou, explorador!
+            </Text>
+
+            <View style={styles.completionStars}>
+              {[1, 2, 3].map((star) => (
+                <Star
+                  key={star}
+                  size={48}
+                  color={star <= totalStars ? "#facc15" : "#a78bfa"}
+                  fill={star <= totalStars ? "#facc15" : "transparent"}
+                />
+              ))}
+            </View>
+
+            <View style={styles.completionStats}>
+              <View style={styles.statRow}>
+                <View
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                >
+                  <Zap color="#facc15" size={20} />
+                  <Text style={styles.statLabel}>Pontuação</Text>
+                </View>
+                <Text style={styles.statValue}>{score}/100</Text>
+              </View>
+              <View style={styles.statRow}>
+                <View
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                >
+                  <Sparkles color="#facc15" size={20} />
+                  <Text style={styles.statLabel}>XP Conquistado</Text>
+                </View>
+                <Text style={styles.statValue}>+{xpEarned} XP</Text>
+              </View>
+            </View>
+
+            <AltButtonComponent
+              onPress={navigateToModules}
+              colors={["#facc15", "#fbbf24"]}
+            >
+              <Trophy size={20} color="#581c87" />
+              <Text style={[styles.btnText, { color: "#581c87" }]}>
+                Continuar Aprendendo
+              </Text>
+            </AltButtonComponent>
+            <TouchableOpacity
+              onPress={navigateToLesson}
+              style={styles.reviewButton}
+            >
+              <Text style={styles.reviewButtonText}>Revisar Lição</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </FloatingBackgroundComponent>
+    );
+  }
+
+  return (
+    <FloatingBackgroundComponent>
+      <View style={{ flex: 1, padding: 16 }}>
+        {/* Header */}
+        <TouchableOpacity onPress={navigateToLesson} style={styles.backButton}>
+          <ChevronLeft color="#fde68a" size={20} />
+          <Text style={styles.backText}>Voltar</Text>
+        </TouchableOpacity>
+
+        <View style={styles.headerProgress}>
+          <View style={styles.headerInfo}>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
+              <Rocket color="#facc15" size={20} />
+              <Text style={styles.headerText}>
+                Questão {currentQuestionIndex + 1}/
+                {practiceData.questions.length}
+              </Text>
+            </View>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
+              <View style={styles.scoreBadge}>
+                <Zap color="#facc15" size={16} />
+                <Text style={styles.scoreText}>{score}</Text>
+              </View>
+              <View style={styles.heartsContainer}>
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Heart
+                    key={i}
+                    size={20}
+                    color={i < hearts ? "#ef4444" : "#a78bfa"}
+                    fill={i < hearts ? "#ef4444" : "transparent"}
+                  />
+                ))}
+              </View>
+            </View>
+          </View>
+          <ProgressComponent value={progress} />
+        </View>
+
+        {/* Question */}
+        <View style={styles.questionCard}>
+          <Text style={styles.questionText}>{question.question}</Text>
+          {question.code && (
+            <View style={styles.codeBox}>
+              <Text style={styles.codeText}>{question.code}</Text>
+            </View>
+          )}
+        </View>
+
+        {/* Options */}
+        <View style={{ gap: 12 }}>
+          {question.options.map((option, index) => {
+            const isSelected = selectedAnswer === index;
+            const isCorrectOption = index === question.correctAnswer;
+            const showCorrect = showFeedback && isCorrectOption;
+            const showIncorrect = showFeedback && isSelected && !isCorrect;
+
+            return (
+              <TouchableOpacity
+                key={index}
+                disabled={showFeedback}
+                onPress={() => handleAnswerSelect(index)}
+                style={[
+                  styles.optionButton,
+                  showCorrect && styles.correctOption,
+                  showIncorrect && styles.incorrectOption,
+                  isSelected && !showFeedback && styles.selectedOption,
+                ]}
+              >
+                <Text style={styles.optionText}>{option}</Text>
+                {showCorrect && <CheckCircle2 color="#22c55e" size={24} />}
+                {showIncorrect && <XCircle color="#ef4444" size={24} />}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Feedback */}
+        {showFeedback && (
+          <View
+            style={[
+              styles.feedbackBox,
+              isCorrect ? styles.correctFeedback : styles.incorrectFeedback,
+            ]}
+          >
+            <Text style={styles.feedbackTitle}>
+              {isCorrect ? "Correto! 🎉" : "Ops! Não foi dessa vez"}
+            </Text>
+            <Text style={styles.feedbackText}>{question.explanation}</Text>
+            <AltButtonComponent
+              onPress={handleNextQuestion}
+              colors={["#facc15", "#fbbf24"]}
+              style={{ marginTop: 12 }}
+            >
+              <Text style={[styles.btnText, { color: "#581c87" }]}>
+                {currentQuestionIndex < practiceData.questions.length - 1
+                  ? "Próxima Questão"
+                  : "Ver Resultados"}
+              </Text>
+              <ChevronRight color="#581c87" size={20} />
+            </AltButtonComponent>
+          </View>
+        )}
+      </View>
+    </FloatingBackgroundComponent>
+  );
+}
+
+const styles = StyleSheet.create({
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  backText: { color: "#fde68a", marginLeft: 4, fontSize: 16 },
+  headerProgress: {
+    backgroundColor: "rgba(88, 28, 135, 0.4)",
+    borderRadius: 16,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+    marginBottom: 20,
+  },
+  headerInfo: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  headerText: { color: "white", fontSize: 16 },
+  scoreBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  scoreText: { color: "#facc15", fontWeight: "bold" },
+  heartsContainer: { flexDirection: "row", gap: 4 },
+  questionCard: {
+    backgroundColor: "rgba(88, 28, 135, 0.4)",
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+    marginBottom: 24,
+  },
+  questionText: {
+    color: "white",
+    fontSize: 18,
+    lineHeight: 24,
+    textAlign: "center",
+  },
+  codeBox: {
+    backgroundColor: "rgba(17,24,39,0.8)",
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 12,
+  },
+  codeText: { color: "#a7f3d0", fontFamily: "monospace", fontSize: 14 },
+  optionButton: {
+    backgroundColor: "rgba(88, 28, 135, 0.4)",
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 2,
+    borderColor: "rgba(255,255,255,0.2)",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  selectedOption: {
+    borderColor: "#facc15",
+  },
+  correctOption: {
+    borderColor: "#22c55e",
+    backgroundColor: "rgba(34,197,94,0.2)",
+  },
+  incorrectOption: {
+    borderColor: "#ef4444",
+    backgroundColor: "rgba(239,68,68,0.2)",
+  },
+  optionText: { color: "white", fontSize: 16, flex: 1 },
+  feedbackBox: {
+    marginTop: 24,
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 2,
+  },
+  correctFeedback: {
+    backgroundColor: "rgba(34,197,94,0.2)",
+    borderColor: "#22c55e",
+  },
+  incorrectFeedback: {
+    backgroundColor: "rgba(239,68,68,0.2)",
+    borderColor: "#ef4444",
+  },
+  feedbackTitle: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 8,
+  },
+  feedbackText: { color: "#ddd", fontSize: 14, lineHeight: 20 },
+  btnText: { color: "white", fontWeight: "600", fontSize: 16 },
+  completionContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 16,
+  },
+  completionCard: {
+    backgroundColor: "rgba(88, 28, 135, 0.6)",
+    borderRadius: 24,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+    alignItems: "center",
+    width: "100%",
+  },
+  completionTrophyCircle: {
+    backgroundColor: "#facc15",
+    borderRadius: 50,
+    padding: 16,
+    marginBottom: 16,
+  },
+  completionTitle: {
+    color: "white",
+    fontSize: 28,
+    fontWeight: "bold",
+  },
+  completionSubtitle: {
+    color: "#fde68a",
+    fontSize: 16,
+    marginBottom: 24,
+  },
+  completionStars: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 24,
+  },
+  completionStats: {
+    width: "100%",
+    backgroundColor: "rgba(0,0,0,0.2)",
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 24,
+    gap: 12,
+  },
+  statRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  statLabel: { color: "white", fontSize: 16 },
+  statValue: { color: "#fde68a", fontSize: 16, fontWeight: "bold" },
+  reviewButton: {
+    marginTop: 12,
+    padding: 12,
+  },
+  reviewButtonText: {
+    color: "#fde68a",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+});

@@ -58,7 +58,14 @@ export default function LessonPage() {
   const moduleData = JSON.parse(searchParams.moduleData) as Unit;
   const router = useRouter();
 
-  const firstLesson = moduleData.lesson[0];
+  const lesson = moduleData.lesson;
+
+  const navigateToPractice = () => {
+    router.push({
+      pathname: "/main/practice",
+      params: { moduleData: JSON.stringify(moduleData) },
+    });
+  };
 
   const renderContentBlock = (block: ContentBlock, index: number) => {
     switch (block.type) {
@@ -120,7 +127,7 @@ export default function LessonPage() {
             </LinearGradient>
             <View style={{ flex: 1 }}>
               <Text style={styles.moduleLabel}>Módulo: {moduleData.title}</Text>
-              <Text style={styles.lessonTitle}>{firstLesson.title}</Text>
+              <Text style={styles.lessonTitle}>{lesson.title}</Text>
             </View>
           </View>
           <View style={styles.starsRow}>
@@ -150,11 +157,11 @@ export default function LessonPage() {
             <Text style={styles.sectionTitle}>Teoria</Text>
           </View>
 
-          {firstLesson.content.map((block, index) =>
+          {lesson.content.map((block, index) =>
             renderContentBlock(block, index),
           )}
 
-          {firstLesson.tips.map((tip, idx) => (
+          {lesson.tips.map((tip, idx) => (
             <View key={idx} style={styles.tipBox}>
               <Lightbulb color="#facc15" size={18} />
               <Text style={styles.tipText}>{tip}</Text>
@@ -162,10 +169,10 @@ export default function LessonPage() {
           ))}
         </View>
 
-        {firstLesson.codeExamples.length > 0 && (
+        {lesson.codeExamples.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Exemplos Práticos</Text>
-            {firstLesson.codeExamples.map((ex, idx) => (
+            {lesson.codeExamples.map((ex, idx) => (
               <View key={idx} style={styles.exampleBox}>
                 <Text style={styles.exampleTitle}>{ex.title}</Text>
                 <View style={styles.codeBox}>
@@ -191,9 +198,7 @@ export default function LessonPage() {
                 </View>
                 <Text style={styles.practiceTitle}>Pronto para Praticar?</Text>
               </View>
-              <Text style={styles.practiceText}>
-                {firstLesson.practiceText}
-              </Text>
+              <Text style={styles.practiceText}>{lesson.practiceText}</Text>
             </View>
             <View style={styles.rocketBox}>
               <Rocket size={42} color="#facc15" />
@@ -202,6 +207,7 @@ export default function LessonPage() {
           <AltButtonComponent
             style={{ marginTop: 5 }}
             colors={["#6b21a8", "#7c3aed"]}
+            onPress={navigateToPractice}
           >
             <Play size={20} color="#facc15" style={{ marginRight: 6 }} />
             <Text style={{ color: "#facc15", fontWeight: "600", fontSize: 16 }}>
