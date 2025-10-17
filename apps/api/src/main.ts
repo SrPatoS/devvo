@@ -21,6 +21,8 @@ const main = async () => {
     })
   );
 
+  //await seedModules();
+
   server.route("/", route);
 
   process.on("exit", async () => {

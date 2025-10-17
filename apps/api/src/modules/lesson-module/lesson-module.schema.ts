@@ -2,17 +2,24 @@ import type { SchemaDefinition } from "mongoose";
 import { Schema } from "mongoose";
 import { applicationModel } from "../../application/model/application.model.ts";
 
+// Bloco de conteúdo genérico
+export interface ContentBlock {
+  type: "heading" | "paragraph" | "code" | "list";
+  content: string | string[];
+  level?: 1 | 2 | 3;
+}
+
 export interface CodeExample {
   title: string;
   code: string;
-  explanation: string;
+  explanation: ContentBlock[];
 }
 
 export interface LessonModule {
   title: string;
   unitId: string;
   unitTitle: string;
-  theoryText: string;
+  content: ContentBlock[];
   tips?: string[];
   codeExamples: CodeExample[];
   practiceText?: string;
@@ -20,11 +27,24 @@ export interface LessonModule {
   practiceExercises?: number;
 }
 
+const ContentBlockSchema = new Schema<ContentBlock>(
+  {
+    type: {
+      type: String,
+      enum: ["heading", "paragraph", "code", "list"],
+      required: true,
+    },
+    content: { type: Schema.Types.Mixed, required: true },
+    level: { type: Number, enum: [1, 2, 3] },
+  },
+  { _id: false }
+);
+
 const CodeExampleSchema = new Schema<CodeExample>(
   {
     title: { type: String, required: true },
     code: { type: String, required: true },
-    explanation: { type: String, required: true },
+    explanation: { type: [ContentBlockSchema], default: [] },
   },
   { _id: false }
 );
@@ -33,7 +53,7 @@ const lessonSchema: SchemaDefinition = {
   title: { type: String, required: true },
   unitId: { type: String, required: true },
   unitTitle: { type: String, required: true },
-  theoryText: { type: String, required: true },
+  content: { type: [ContentBlockSchema], required: true },
   tips: { type: [String], default: [] },
   codeExamples: { type: [CodeExampleSchema], default: [] },
   practiceText: { type: String },

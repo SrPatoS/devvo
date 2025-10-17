@@ -1,6 +1,9 @@
 import { v7 as uuidv7 } from "uuid";
 import { environment } from "../environment.ts";
-import { LessonModuleModel } from "../modules/lesson-module/lesson-module.schema.ts";
+import {
+  type ContentBlock,
+  LessonModuleModel,
+} from "../modules/lesson-module/lesson-module.schema.ts";
 import { PracticeModuleModel } from "../modules/practice-module/practice-module.schema.ts";
 import { UnitModuleModel } from "../modules/unit-module/unit-module.schema.ts";
 
@@ -10,26 +13,43 @@ interface GeneratedModule {
   practice: any;
 }
 
+const colorPalette = [
+  ["#8B5CF6", "#6D28D9"],
+  ["#60A5FA", "#3B82F6"],
+  ["#A78BFA", "#7C3AED"],
+  ["#38BDF8", "#0EA5E9"],
+  ["#F472B6", "#DB2777"],
+  ["#FB923C", "#F97316"],
+];
+
 async function generateModule(
   previousUnitId: string | null,
   index: number,
   previousUnitTitle: string | null
 ) {
   const curriculumContext = `
-Você é uma especialista em design de currículo de programação. Sua tarefa é gerar um único módulo de aprendizado completo e sequencial para um curso de programação para todas as idades.
+Você é uma especialista em design de currículo de programação. Sua tarefa é gerar um único módulo de aprendizado completo e sequencial para um curso de programação para todas as ages.
 
-O currículo deve ser acessível para iniciantes absolutos, começando com a lógica de programação usando Portugol (pseudocódigo em português). Depois de cobrir os fundamentos (variáveis, tipos de dados, condicionais, loops), o curso deve progredir suavemente para linguagens de programação reais como JavaScript e Python, criando uma base sólida para qualquer pessoa que queira aprender a programar.
+O currículo deve ser acessível para iniciantes, começando com lógica de programação usando Portugol. Depois de cobrir os fundamentos (variáveis, tipos de dados, condicionais, loops), o curso deve progredir para linguagens como JavaScript e Python.
 
-Este é o módulo número ${index + 1} na sequência.
+Este é o módulo número ${index + 1}.
 ${
   previousUnitTitle
     ? `O módulo anterior foi sobre "${previousUnitTitle}".`
-    : "Este é o primeiro módulo da trilha, comece com os conceitos mais básicos de lógica de programação usando Portugol."
+    : "Este é o primeiro módulo, comece com os conceitos mais básicos de lógica de programação usando Portugol."
 }
 
 Por favor, gere o próximo módulo lógico nesta sequência. O conteúdo deve ser real, didático e preciso.
 
-A saída deve ser um único objeto JSON válido, sem nenhum outro texto, comentários ou formatação markdown. A estrutura é a seguinte:
+**REGRAS OBRIGATÓRIAS DE FORMATAÇÃO DO CONTEÚDO:**
+O conteúdo da lição ('lesson.content' e 'codeExamples.explanation') deve ser um array de blocos. Cada bloco é um objeto com "type" e "content".
+Tipos de bloco permitidos:
+- \`{"type": "heading", "level": 2, "content": "Seu Título"}\` (level pode ser 1, 2, ou 3)
+- \`{"type": "paragraph", "content": "Seu texto de parágrafo."}\`
+- \`{"type": "code", "content": "seu trecho de código aqui"}\`
+- \`{"type": "list", "content": ["Item 1 da lista", "Item 2 da lista"]}\`
+
+A saída deve ser um único objeto JSON válido, sem nenhum outro texto ou comentários. A estrutura é a seguinte:
 `;
 
   const prompt = `
@@ -37,19 +57,33 @@ ${curriculumContext}
 {
   "unit": {
     "title": "<string real e conciso para o tópico>",
-    "icon": "<string, um nome de ícone em PascalCase da biblioteca lucide-react-native que melhor se encaixe no tópico. Ex: 'Code2', 'BrainCircuit', 'Binary', 'GitCommit'>",
-    "color": ["<string, código hex para cor inicial do gradiente>", "<string, código hex para cor final do gradiente>"],
-    "prerequisiteUnitId": "${previousUnitId ?? null}"
+    "icon": "<string, um nome de ícone em PascalCase da biblioteca lucide-react-native que melhor se encaixe. Ex: 'Code2', 'BrainCircuit', 'Binary'>"
   },
   "lesson": {
     "title": "<string, título real e descritivo da lição>",
-    "theoryText": "<string, texto teórico detalhado e didático para iniciantes>",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": "<string, parágrafo introdutório detalhado e didático>"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "content": "<string, um subtítulo relevante>"
+      },
+      {
+        "type": "list",
+        "content": ["<string, primeiro item da lista>", "<string, segundo item>"]
+      }
+    ],
     "tips": ["<string, dica prática e útil sobre o tópico>"],
     "codeExamples": [
       {
         "title": "<string, título do exemplo de código>",
-        "code": "<string, exemplo de código real em Portugol, JS, ou Python que ilustra o conceito>",
-        "explanation": "<string, explicação clara e detalhada do código>"
+        "code": "<string, exemplo de código real em Portugol, JS, ou Python>",
+        "explanation": [
+           { "type": "paragraph", "content": "<string, explicação clara do código>" }
+        ]
       }
     ],
     "practiceText": "<string, texto de chamada para a prática, incentivando o aluno>",
@@ -60,12 +94,12 @@ ${curriculumContext}
     "title": "<string, título do exercício prático>",
     "questions": [
       {
-        "question": "<string, pergunta clara que testa o conhecimento da lição>",
-        "code": "<string|null, trecho de código opcional associado à pergunta>",
-        "options": ["<string, opção de resposta 1>", "<string, opção de resposta 2>", "<string, opção de resposta 3>", "<string, opção de resposta 4>"],
+        "question": "<string, pergunta clara que testa o conhecimento>",
+        "code": "<string|null, trecho de código opcional>",
+        "options": ["<string>", "<string>", "<string>", "<string>"],
         "correctAnswer": <number, índice da resposta correta (0-3)>,
         "explanation": "<string, explicação detalhada do porquê a resposta está correta>",
-        "order": <number, ordem da pergunta (ex: 1)>
+        "order": 1
       }
     ]
   }
@@ -106,16 +140,18 @@ export async function seedModules(count = 30) {
   let previousUnitId: string | null = null;
   let previousUnitTitle: string | null = null;
 
-  /*console.log("Limpando coleções existentes...");
+  console.log("Limpando coleções existentes...");
   await UnitModuleModel.deleteMany();
   await LessonModuleModel.deleteMany();
   await PracticeModuleModel.deleteMany();
-  console.log("Coleções limpas com sucesso.");*/
+  console.log("Coleções limpas com sucesso.");
 
   for (let i = 0; i < count; i++) {
     try {
       console.log(
-        `Gerando módulo ${i + 1}/${count}... (Tópico anterior: ${previousUnitTitle ?? "Nenhum"})`
+        `Gerando módulo ${i + 1}/${count}... (Tópico anterior: ${
+          previousUnitTitle ?? "Nenhum"
+        })`
       );
       const generated = await generateModule(
         previousUnitId,
@@ -127,22 +163,28 @@ export async function seedModules(count = 30) {
         _id: uuidv7(),
         title: generated.unit?.title?.trim() || `Unit ${i + 1}`,
         icon: generated.unit?.icon?.trim() || "Code2",
-        color:
-          Array.isArray(generated.unit?.color) && generated.unit.color.length
-            ? generated.unit.color
-            : ["#60A5FA", "#3B82F6"],
+        color: colorPalette[i % colorPalette.length],
         prerequisiteUnitId: previousUnitId,
         order: i + 1,
       };
+
+      const defaultContent: ContentBlock[] = [
+        {
+          type: "paragraph",
+          content: "Conteúdo teórico em breve.",
+        },
+      ];
 
       const lesson = {
         _id: uuidv7(),
         unitId: unit._id,
         unitTitle: unit.title,
         title: generated.lesson?.title?.trim() || `Lesson ${i + 1}`,
-        theoryText:
-          generated.lesson?.theoryText?.trim() ||
-          "Conteúdo teórico real sobre o tema.",
+        content:
+          Array.isArray(generated.lesson?.content) &&
+          generated.lesson.content.length > 0
+            ? generated.lesson.content
+            : defaultContent,
         tips: Array.isArray(generated.lesson?.tips)
           ? generated.lesson.tips
           : [],
@@ -150,13 +192,7 @@ export async function seedModules(count = 30) {
           Array.isArray(generated.lesson?.codeExamples) &&
           generated.lesson.codeExamples.length
             ? generated.lesson.codeExamples
-            : [
-                {
-                  title: "Exemplo de Código",
-                  code: "console.log('Hello World');",
-                  explanation: "Este código imprime 'Hello World' no console.",
-                },
-              ],
+            : [],
         practiceText:
           generated.lesson?.practiceText?.trim() ||
           "Agora, pratique o que você aprendeu.",
@@ -177,7 +213,7 @@ export async function seedModules(count = 30) {
           options:
             Array.isArray(q.options) && q.options.length >= 2
               ? q.options
-              : ["Opção A", "Opção B", "Opção C", "Opção D"],
+              : ["Opção A", "Opção B"],
           correctAnswer:
             typeof q.correctAnswer === "number" ? q.correctAnswer : 0,
           explanation:
