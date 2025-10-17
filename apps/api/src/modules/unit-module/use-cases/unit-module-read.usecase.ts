@@ -19,10 +19,39 @@ export class UnitModuleReadUseCase {
           localField: "_id",
           foreignField: "unitId",
           as: "lesson",
+          pipeline: [
+            {
+              $match: {
+                isActive: true,
+              },
+            },
+            {
+              $lookup: {
+                from: "practice",
+                localField: "_id",
+                foreignField: "lessonId",
+                as: "practice", // Alterado de 'practiceList' para 'practice'
+                pipeline: [
+                  {
+                    $match: {
+                      isActive: true,
+                    },
+                  },
+                  {
+                    $project: {
+                      title: 1,
+                      questions: 1,
+                    },
+                  },
+                ],
+              },
+            },
+          ],
         },
       },
       {
         $addFields: {
+          practice: { $first: "$practice" },
           progress: 1,
           stars: 2,
           totalStars: 3,
@@ -40,10 +69,22 @@ export class UnitModuleReadUseCase {
           totalStars: 1,
           status: 1,
           lesson: {
-            $filter: {
-              input: "$lesson",
-              as: "l",
-              cond: { $eq: ["$$l.isActive", true] },
+            $first: {
+              $map: {
+                input: "$lesson",
+                as: "l",
+                in: {
+                  _id: "$$l._id",
+                  title: "$$l.title",
+                  content: "$$l.content",
+                  tips: "$$l.tips",
+                  codeExamples: "$$l.codeExamples",
+                  practiceText: "$$l.practiceText",
+                  practiceXP: "$$l.practiceXP",
+                  practiceExercises: "$$l.practiceExercises",
+                  practice: { $first: "$$l.practice" },
+                },
+              },
             },
           },
         },
