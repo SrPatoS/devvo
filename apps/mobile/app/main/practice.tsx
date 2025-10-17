@@ -12,7 +12,13 @@ import {
   Zap,
 } from "lucide-react-native";
 import React, { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -148,8 +154,10 @@ export default function PracticePage() {
 
   return (
     <FloatingBackgroundComponent>
-      <View style={{ flex: 1, padding: 16 }}>
-        {/* Header */}
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+        showsVerticalScrollIndicator={false}
+      >
         <TouchableOpacity onPress={navigateToLesson} style={styles.backButton}>
           <ChevronLeft color="#fde68a" size={20} />
           <Text style={styles.backText}>Voltar</Text>
@@ -252,7 +260,7 @@ export default function PracticePage() {
             </AltButtonComponent>
           </View>
         )}
-      </View>
+      </ScrollView>
     </FloatingBackgroundComponent>
   );
 }
