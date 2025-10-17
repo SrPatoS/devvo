@@ -105,7 +105,10 @@ export default function LessonPage() {
         contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity onPress={router.back} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => router.push("/main/dashboard")}
+          style={styles.backButton}
+        >
           <ChevronLeft color="#fde68a" size={20} />
           <Text style={styles.backText}>Voltar aos Módulos</Text>
         </TouchableOpacity>

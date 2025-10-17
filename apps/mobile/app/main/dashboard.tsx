@@ -8,8 +8,8 @@ import {
 } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import {
+  FlatList,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -31,22 +31,58 @@ import { Unit, useUnit } from "@/hooks/use-unit";
 const mockUrl =
   "https://static.wikia.nocookie.net/dublagempedia/images/9/9b/Maxresdefault_%282%29lk.jpg/revision/latest?cb=20220929174018&path-prefix=pt-br";
 
+const ModulesHeader = () => {
+  const onNavigateToProfile = () => {};
+
+  return (
+    <>
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.title}>Sua Jornada</Text>
+          <Text style={styles.subtitle}>
+            Continue explorando o mundo do código
+          </Text>
+        </View>
+        <TouchableOpacity
+          onPress={onNavigateToProfile}
+          style={styles.profileBtn}
+        >
+          <AvatarComponent src={mockUrl} fallback={"EX"} />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.statsCard}>
+        <View style={styles.statItem}>
+          <Trophy color="#facc15" size={24} />
+          <Text style={styles.statValue}>5</Text>
+          <Text style={styles.statLabel}>Estrelas</Text>
+        </View>
+        <View style={styles.statItem}>
+          <Award color="#facc15" size={24} />
+          <Text style={styles.statValue}>Nível 2</Text>
+          <Text style={styles.statLabel}>Explorador</Text>
+        </View>
+        <View style={styles.statItem}>
+          <Sparkles color="#facc15" size={24} />
+          <Text style={styles.statValue}>320 XP</Text>
+          <Text style={styles.statLabel}>Pontos</Text>
+        </View>
+      </View>
+    </>
+  );
+};
+
 export default function Modules() {
-  const { data: unitList, isLoading, refetch } = useUnit();
+  const { data: unitList, refetch } = useUnit();
   const router = useRouter();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    try {
-      await refetch();
-    } catch (error) {
-      console.error("Falha ao recarregar os módulos:", error);
-    }
+    await refetch();
     setIsRefreshing(false);
   }, [refetch]);
 
-  const onNavigateToProfile = () => {};
   const onNavigateToLesson = (data: Unit) => {
     router.push({
       pathname: "/main/lesson",
@@ -54,9 +90,85 @@ export default function Modules() {
     });
   };
 
+  const renderModule = ({ item }: { item: Unit }) => (
+    <View
+      style={[styles.moduleCard, item.status === "locked" && { opacity: 0.5 }]}
+    >
+      <View style={styles.moduleHeader}>
+        <LinearGradient colors={item.color} style={styles.moduleIcon}>
+          {item.status === "locked" ? (
+            <Lock size={28} color="#fff" />
+          ) : (
+            <IconComponent icon={item.icon} />
+          )}
+        </LinearGradient>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.moduleTitle}>{item.title}</Text>
+          <View style={{ flexDirection: "row" }}>
+            {Array.from({ length: item.totalStars }).map((_, i) => (
+              <Star
+                key={i}
+                size={16}
+                color={i < item.stars ? "#facc15" : "#a78bfa"}
+                fill={i < item.stars ? "#facc15" : "transparent"}
+              />
+            ))}
+          </View>
+        </View>
+      </View>
+
+      {item.status !== "locked" && (
+        <View style={styles.progressContainer}>
+          <View style={styles.progressHeader}>
+            <Text style={styles.progressText}>Progresso</Text>
+            <Text style={styles.progressText}>{item.progress}%</Text>
+          </View>
+          <ProgressComponent value={item.progress} />
+        </View>
+      )}
+
+      <AltButtonComponent
+        onPress={() => {
+          if (item.status !== "locked") onNavigateToLesson(item);
+        }}
+        disabled={item.status === "locked"}
+        colors={item.color}
+      >
+        {item.status === "locked" && (
+          <>
+            <Lock size={16} color="#fff" />
+            <Text style={styles.btnText}> Bloqueado</Text>
+          </>
+        )}
+        {item.status === "available" && (
+          <>
+            <Text style={styles.btnText}>Começar </Text>
+            <ChevronRight size={16} color="#fff" />
+          </>
+        )}
+        {item.status === "in-progress" && (
+          <>
+            <Text style={styles.btnText}>Continuar </Text>
+            <ChevronRight size={16} color="#fff" />
+          </>
+        )}
+        {item.status === "completed" && (
+          <>
+            <Text style={styles.btnText}>Revisar </Text>
+            <ChevronRight size={16} color="#fff" />
+          </>
+        )}
+      </AltButtonComponent>
+    </View>
+  );
+
   return (
     <FloatingBackgroundComponent>
-      <ScrollView
+      <FlatList
+        data={unitList}
+        renderItem={renderModule}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={<ModulesHeader />}
         contentContainerStyle={{ padding: 16, paddingBottom: 60 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -66,116 +178,7 @@ export default function Modules() {
             tintColor="#fde68a"
           />
         }
-      >
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.title}>Sua Jornada</Text>
-            <Text style={styles.subtitle}>
-              Continue explorando o mundo do código
-            </Text>
-          </View>
-          <TouchableOpacity
-            onPress={onNavigateToProfile}
-            style={styles.profileBtn}
-          >
-            <AvatarComponent src={mockUrl} fallback={"EX"} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.statsCard}>
-          <View style={styles.statItem}>
-            <Trophy color="#facc15" size={24} />
-            <Text style={styles.statValue}>5</Text>
-            <Text style={styles.statLabel}>Estrelas</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Award color="#facc15" size={24} />
-            <Text style={styles.statValue}>Nível 2</Text>
-            <Text style={styles.statLabel}>Explorador</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Sparkles color="#facc15" size={24} />
-            <Text style={styles.statValue}>320 XP</Text>
-            <Text style={styles.statLabel}>Pontos</Text>
-          </View>
-        </View>
-
-        {unitList?.map((m) => (
-          <View
-            key={m.id}
-            style={[
-              styles.moduleCard,
-              m.status === "locked" && { opacity: 0.5 },
-            ]}
-          >
-            <View style={styles.moduleHeader}>
-              <LinearGradient colors={m.color} style={styles.moduleIcon}>
-                {m.status === "locked" ? (
-                  <Lock size={28} color="#fff" />
-                ) : (
-                  <IconComponent icon={m.icon} />
-                )}
-              </LinearGradient>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.moduleTitle}>{m.title}</Text>
-                <View style={{ flexDirection: "row" }}>
-                  {Array.from({ length: m.totalStars }).map((_, i) => (
-                    <Star
-                      key={i}
-                      size={16}
-                      color={i < m.stars ? "#facc15" : "#a78bfa"}
-                      fill={i < m.stars ? "#facc15" : "transparent"}
-                    />
-                  ))}
-                </View>
-              </View>
-            </View>
-
-            {m.status !== "locked" && (
-              <View style={styles.progressContainer}>
-                <View style={styles.progressHeader}>
-                  <Text style={styles.progressText}>Progresso</Text>
-                  <Text style={styles.progressText}>{m.progress}%</Text>
-                </View>
-                <ProgressComponent value={m.progress} />
-              </View>
-            )}
-
-            <AltButtonComponent
-              onPress={() => {
-                if (m.status !== "locked") onNavigateToLesson(m);
-              }}
-              disabled={m.status === "locked"}
-              colors={m.color}
-            >
-              {m.status === "locked" && (
-                <>
-                  <Lock size={16} color="#fff" />
-                  <Text style={styles.btnText}> Bloqueado</Text>
-                </>
-              )}
-              {m.status === "available" && (
-                <>
-                  <Text style={styles.btnText}>Começar </Text>
-                  <ChevronRight size={16} color="#fff" />
-                </>
-              )}
-              {m.status === "in-progress" && (
-                <>
-                  <Text style={styles.btnText}>Continuar </Text>
-                  <ChevronRight size={16} color="#fff" />
-                </>
-              )}
-              {m.status === "completed" && (
-                <>
-                  <Text style={styles.btnText}>Revisar </Text>
-                  <ChevronRight size={16} color="#fff" />
-                </>
-              )}
-            </AltButtonComponent>
-          </View>
-        ))}
-      </ScrollView>
+      />
       <ConnectionStatusBannerComponent />
     </FloatingBackgroundComponent>
   );
@@ -200,10 +203,6 @@ const styles = StyleSheet.create({
     borderRadius: 40,
     backgroundColor: "rgba(255,255,255,0.1)",
     padding: 6,
-  },
-  avatar: {
-    borderWidth: 2,
-    borderColor: "#facc15",
   },
   statsCard: {
     flexDirection: "row",
@@ -264,15 +263,6 @@ const styles = StyleSheet.create({
   progressText: {
     color: "#ddd",
     fontSize: 12,
-  },
-  moduleButton: {
-    borderRadius: 12,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 4,
-    backgroundColor: "#3b82f6",
   },
   btnText: {
     color: "#fff",
