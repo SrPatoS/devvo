@@ -10,8 +10,9 @@ import {
   XCircle,
   Zap,
 } from "lucide-react-native";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -25,6 +26,11 @@ import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
+import {
+  AnswerPayload,
+  PracticeResultPayload,
+  useSavePractice,
+} from "@/hooks/use-save-practice";
 import { PracticeItem, Unit } from "@/hooks/use-unit";
 
 export default function PracticePage() {
@@ -39,6 +45,15 @@ export default function PracticePage() {
   const [score, setScore] = useState(0);
   const [hearts, setHearts] = useState(3);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [recordedAnswers, setRecordedAnswers] = useState<AnswerPayload[]>([]);
+  const [saveAttempted, setSaveAttempted] = useState(false);
+
+  const {
+    mutateAsync: save,
+    isPending,
+    isSuccess,
+    isError,
+  } = useSavePractice();
 
   const question = practiceData.questions[currentQuestionIndex];
   const progress =
@@ -52,11 +67,25 @@ export default function PracticePage() {
     setSelectedAnswer(index);
     setShowFeedback(true);
 
-    if (index === question.correctAnswer) {
-      setScore(score + pointsPerQuestion);
+    const isAnswerCorrect = index === question.correctAnswer;
+    const selectedText = question.options[index];
+
+    setRecordedAnswers((prev) => [
+      ...prev,
+      {
+        questionOrder: question.order,
+        questionText: question.question,
+        selectedAnswerIndex: index,
+        selectedAnswerText: selectedText,
+        isCorrect: isAnswerCorrect,
+      },
+    ]);
+
+    if (isAnswerCorrect) {
+      setScore((prev) => prev + pointsPerQuestion);
     } else {
       if (hearts > 1) {
-        setHearts(hearts - 1);
+        setHearts((prev) => prev - 1);
       } else {
         setHearts(0);
         setIsCompleted(true);
@@ -81,9 +110,41 @@ export default function PracticePage() {
     });
   const navigateToModules = () => router.push("/main/dashboard");
 
+  const executeSave = useCallback(async () => {
+    const finalScore = Math.round(score);
+    const totalStars =
+      finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
+    const xpEarned = Math.round(
+      (finalScore / 100) * moduleData.lesson.practiceXP,
+    );
+
+    const payload: PracticeResultPayload = {
+      unitId: moduleData.id,
+      lessonId: moduleData.lesson._id,
+      practiceId: practiceData._id,
+      score: finalScore,
+      stars: totalStars,
+      xpEarned,
+      answers: recordedAnswers,
+    };
+
+    await save(payload);
+  }, [score, recordedAnswers, moduleData, practiceData, save]);
+
+  useEffect(() => {
+    if (isCompleted && !saveAttempted) {
+      executeSave();
+      setSaveAttempted(true);
+    }
+  }, [isCompleted, saveAttempted, executeSave]);
+
   if (isCompleted) {
-    const totalStars = score >= 80 ? 3 : score >= 60 ? 2 : score >= 40 ? 1 : 0;
-    const xpEarned = Math.round((score / 100) * moduleData.lesson.practiceXP);
+    const finalScore = Math.round(score);
+    const totalStars =
+      finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
+    const xpEarned = Math.round(
+      (finalScore / 100) * moduleData.lesson.practiceXP,
+    );
 
     return (
       <FloatingBackgroundComponent>
@@ -111,18 +172,14 @@ export default function PracticePage() {
 
             <View style={styles.completionStats}>
               <View style={styles.statRow}>
-                <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                >
+                <View style={styles.statItem}>
                   <Zap color="#facc15" size={20} />
                   <Text style={styles.statLabel}>Pontuação</Text>
                 </View>
-                <Text style={styles.statValue}>{Math.round(score)}/100</Text>
+                <Text style={styles.statValue}>{finalScore}/100</Text>
               </View>
               <View style={styles.statRow}>
-                <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                >
+                <View style={styles.statItem}>
                   <Sparkles color="#facc15" size={20} />
                   <Text style={styles.statLabel}>XP Conquistado</Text>
                 </View>
@@ -130,21 +187,49 @@ export default function PracticePage() {
               </View>
             </View>
 
-            <AltButtonComponent
-              onPress={navigateToModules}
-              colors={["#facc15", "#fbbf24"]}
-            >
-              <Trophy size={20} color="#581c87" />
-              <Text style={[styles.btnText, { color: "#581c87" }]}>
-                Continuar Aprendendo
-              </Text>
-            </AltButtonComponent>
-            <TouchableOpacity
-              onPress={navigateToLesson}
-              style={styles.reviewButton}
-            >
-              <Text style={styles.reviewButtonText}>Revisar Lição</Text>
-            </TouchableOpacity>
+            {isPending && (
+              <View style={styles.statusContainer}>
+                <ActivityIndicator size="small" color="#fde68a" />
+                <Text style={styles.statusText}>Salvando seu progresso...</Text>
+              </View>
+            )}
+
+            {isSuccess && (
+              <>
+                <AltButtonComponent
+                  onPress={navigateToModules}
+                  colors={["#facc15", "#fbbf24"]}
+                >
+                  <Trophy size={20} color="#581c87" />
+                  <Text style={[styles.btnText, { color: "#581c87" }]}>
+                    Continuar Aprendendo
+                  </Text>
+                </AltButtonComponent>
+                <TouchableOpacity
+                  onPress={navigateToLesson}
+                  style={styles.reviewButton}
+                >
+                  <Text style={styles.reviewButtonText}>Revisar Lição</Text>
+                </TouchableOpacity>
+              </>
+            )}
+
+            {isError && (
+              <View style={styles.statusContainer}>
+                <Text style={[styles.statusText, { color: "#f87171" }]}>
+                  Erro ao salvar.
+                </Text>
+                <AltButtonComponent
+                  onPress={executeSave}
+                  colors={["#facc15", "#fbbf24"]}
+                  style={{ marginTop: 12 }}
+                >
+                  <Text style={[styles.btnText, { color: "#581c87" }]}>
+                    Tentar Novamente
+                  </Text>
+                </AltButtonComponent>
+              </View>
+            )}
           </View>
         </View>
       </FloatingBackgroundComponent>
@@ -164,18 +249,14 @@ export default function PracticePage() {
 
         <View style={styles.headerProgress}>
           <View style={styles.headerInfo}>
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-            >
+            <View style={styles.statItem}>
               <Rocket color="#facc15" size={20} />
               <Text style={styles.headerText}>
                 Questão {currentQuestionIndex + 1}/
                 {practiceData.questions.length}
               </Text>
             </View>
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-            >
+            <View style={styles.statItem}>
               <View style={styles.scoreBadge}>
                 <Zap color="#facc15" size={16} />
                 <Text style={styles.scoreText}>{Math.round(score)}</Text>
@@ -195,7 +276,6 @@ export default function PracticePage() {
           <ProgressComponent value={progress} />
         </View>
 
-        {/* Question */}
         <View style={styles.questionCard}>
           <Text style={styles.questionText}>{question.question}</Text>
           {question.code && (
@@ -205,7 +285,6 @@ export default function PracticePage() {
           )}
         </View>
 
-        {/* Options */}
         <View style={{ gap: 12 }}>
           {question.options.map((option, index) => {
             const isSelected = selectedAnswer === index;
@@ -233,7 +312,6 @@ export default function PracticePage() {
           })}
         </View>
 
-        {/* Feedback */}
         {showFeedback && (
           <View
             style={[
@@ -411,6 +489,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
+  statItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   statLabel: { color: "white", fontSize: 16 },
   statValue: { color: "#fde68a", fontSize: 16, fontWeight: "bold" },
   reviewButton: {
@@ -418,6 +501,17 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   reviewButtonText: {
+    color: "#fde68a",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  statusContainer: {
+    alignItems: "center",
+    gap: 8,
+    minHeight: 80,
+    justifyContent: "center",
+  },
+  statusText: {
     color: "#fde68a",
     fontSize: 16,
     fontWeight: "600",
