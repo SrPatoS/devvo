@@ -1,0 +1,39 @@
+import { useNetInfo } from "@react-native-community/netinfo";
+import { WifiOff } from "lucide-react-native";
+import { StyleSheet, Text, View } from "react-native";
+
+export function ConnectionStatusBannerComponent() {
+  const netInfo = useNetInfo();
+
+  if (netInfo.isConnected === false) {
+    return (
+      <View style={styles.connectionBanner}>
+        <WifiOff color="#fff" size={16} />
+        <Text style={styles.connectionText}>
+          Você está offline. Verifique sua conexão.
+        </Text>
+      </View>
+    );
+  }
+
+  return null;
+}
+const styles = StyleSheet.create({
+  connectionBanner: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "#e74c3c",
+    padding: 12,
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 8,
+  },
+  connectionText: {
+    color: "white",
+    fontWeight: "600",
+    fontSize: 13,
+  },
+});

@@ -1,15 +1,14 @@
 import {
   Award,
   ChevronRight,
-  Code2,
   Lock,
-  Rocket,
   Sparkles,
   Star,
   Trophy,
 } from "lucide-react-native";
-import React, { ReactNode } from "react";
+import React, { useCallback, useState } from "react";
 import {
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -23,6 +22,7 @@ import { useRouter } from "expo-router";
 import { IconComponent } from "@/components/icons/icon.component";
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { AvatarComponent } from "@/components/ui/avatar.component";
+import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
@@ -32,8 +32,20 @@ const mockUrl =
   "https://static.wikia.nocookie.net/dublagempedia/images/9/9b/Maxresdefault_%282%29lk.jpg/revision/latest?cb=20220929174018&path-prefix=pt-br";
 
 export default function Modules() {
-  const { data: unitList, isLoading } = useUnit();
+  const { data: unitList, isLoading, refetch } = useUnit();
   const router = useRouter();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const onRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await refetch();
+    } catch (error) {
+      console.error("Falha ao recarregar os módulos:", error);
+    }
+    setIsRefreshing(false);
+  }, [refetch]);
+
   const onNavigateToProfile = () => {};
   const onNavigateToLesson = (data: Unit) => {
     router.push({
@@ -47,8 +59,14 @@ export default function Modules() {
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 60 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor="#fde68a"
+          />
+        }
       >
-        {/* Header */}
         <View style={styles.header}>
           <View>
             <Text style={styles.title}>Sua Jornada</Text>
@@ -64,7 +82,6 @@ export default function Modules() {
           </TouchableOpacity>
         </View>
 
-        {/* Stats */}
         <View style={styles.statsCard}>
           <View style={styles.statItem}>
             <Trophy color="#facc15" size={24} />
@@ -159,6 +176,7 @@ export default function Modules() {
           </View>
         ))}
       </ScrollView>
+      <ConnectionStatusBannerComponent />
     </FloatingBackgroundComponent>
   );
 }
