@@ -2,7 +2,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Code2,
   Heart,
   Rocket,
   Sparkles,
@@ -20,14 +19,13 @@ import {
   View,
 } from "react-native";
 
-import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
-import { Lesson, PracticeItem, Unit } from "@/hooks/use-unit";
+import { PracticeItem, Unit } from "@/hooks/use-unit";
 
 export default function PracticePage() {
   const router = useRouter();
@@ -46,6 +44,7 @@ export default function PracticePage() {
   const progress =
     ((currentQuestionIndex + 1) / practiceData.questions.length) * 100;
   const isCorrect = selectedAnswer === question.correctAnswer;
+  const pointsPerQuestion = 100 / practiceData.questions.length;
 
   const handleAnswerSelect = (index: number) => {
     if (showFeedback) return;
@@ -54,7 +53,7 @@ export default function PracticePage() {
     setShowFeedback(true);
 
     if (index === question.correctAnswer) {
-      setScore(score + 20);
+      setScore(score + pointsPerQuestion);
     } else {
       if (hearts > 1) {
         setHearts(hearts - 1);
@@ -84,7 +83,7 @@ export default function PracticePage() {
 
   if (isCompleted) {
     const totalStars = score >= 80 ? 3 : score >= 60 ? 2 : score >= 40 ? 1 : 0;
-    const xpEarned = score * 2;
+    const xpEarned = Math.round((score / 100) * moduleData.lesson.practiceXP);
 
     return (
       <FloatingBackgroundComponent>
@@ -118,7 +117,7 @@ export default function PracticePage() {
                   <Zap color="#facc15" size={20} />
                   <Text style={styles.statLabel}>Pontuação</Text>
                 </View>
-                <Text style={styles.statValue}>{score}/100</Text>
+                <Text style={styles.statValue}>{Math.round(score)}/100</Text>
               </View>
               <View style={styles.statRow}>
                 <View
@@ -179,7 +178,7 @@ export default function PracticePage() {
             >
               <View style={styles.scoreBadge}>
                 <Zap color="#facc15" size={16} />
-                <Text style={styles.scoreText}>{score}</Text>
+                <Text style={styles.scoreText}>{Math.round(score)}</Text>
               </View>
               <View style={styles.heartsContainer}>
                 {Array.from({ length: 3 }).map((_, i) => (
