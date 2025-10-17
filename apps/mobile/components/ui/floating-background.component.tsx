@@ -75,25 +75,25 @@ export function FloatingBackgroundComponent({
 
   return (
     <LinearGradient
-      colors={["#4c1d95", "#6d28d9", "#3730a3"]}
+      colors={["#2b0d5e", "#3b0d6c", "#490e91"]}
       style={styles.container}
     >
       <SafeAreaView style={{ flex: 1 }}>
         <Animated.View
           style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
         >
-          <Code2 size={60} color="rgba(255,255,0,0.3)" />
+          <Code2 size={60} color="rgba(138,43,226,0.5)" />
         </Animated.View>
         <Animated.View
           style={[styles.iconFloat, { bottom: 120, right: 30 }, floatIcon2]}
         >
-          <Trophy size={50} color="rgba(180,100,255,0.3)" />
+          <Trophy size={50} color="rgba(186,85,211,0.5)" />
         </Animated.View>
         <Animated.View style={[styles.iconFloat, { top: 160, right: 80 }]}>
-          <Sparkles size={40} color="rgba(255,240,100,0.2)" />
+          <Sparkles size={40} color="rgba(72,61,139,0.4)" />
         </Animated.View>
         <Animated.View style={[styles.iconFloat, { bottom: 200, left: 50 }]}>
-          <Rocket size={50} color="rgba(250,200,50,0.2)" />
+          <Rocket size={50} color="rgba(138,43,226,0.3)" />
         </Animated.View>
 
         {children}

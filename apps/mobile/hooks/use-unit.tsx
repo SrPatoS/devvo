@@ -2,12 +2,24 @@ import { useQuery } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
 
+export interface ContentBlock {
+  type: "heading" | "paragraph" | "code" | "list";
+  content: string | string[];
+  level?: 1 | 2 | 3;
+}
+
+export interface CodeExample {
+  title: string;
+  code: string;
+  explanation: ContentBlock[];
+}
+
 export interface Lesson {
   _id: string;
   title: string;
-  theoryText: string;
+  content: ContentBlock[];
   tips: string[];
-  codeExamples: { title: string; code: string; explanation: string }[];
+  codeExamples: CodeExample[];
   practiceText: string;
   practiceXP: number;
   practiceExercises: number;
