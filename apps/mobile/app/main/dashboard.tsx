@@ -207,11 +207,11 @@ const styles = StyleSheet.create({
   statsCard: {
     flexDirection: "row",
     justifyContent: "space-between",
-    backgroundColor: "rgba(147,51,234,0.3)",
+    backgroundColor: "rgba(252, 211, 77, 0.1)",
     borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
+    borderColor: "rgba(252, 211, 77, 0.3)",
     marginBottom: 20,
   },
   statItem: {
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   moduleCard: {
-    backgroundColor: "rgba(88,28,135,0.4)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,

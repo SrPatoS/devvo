@@ -187,7 +187,7 @@ export default function LessonPage() {
         )}
 
         <LinearGradient
-          colors={["#facc15", "#fbbf24"]}
+          colors={["#5b21b6", "#7c3aed"]}
           style={styles.practiceBox}
         >
           <View style={styles.practiceHeader}>
@@ -206,11 +206,11 @@ export default function LessonPage() {
           </View>
           <AltButtonComponent
             style={{ marginTop: 5 }}
-            colors={["#6b21a8", "#7c3aed"]}
+            colors={["#facc15", "#fbbf24"]}
             onPress={navigateToPractice}
           >
-            <Play size={20} color="#facc15" style={{ marginRight: 6 }} />
-            <Text style={{ color: "#facc15", fontWeight: "600", fontSize: 16 }}>
+            <Play size={20} color="black" style={{ marginRight: 6 }} />
+            <Text style={{ color: "black", fontWeight: "600", fontSize: 16 }}>
               Começar Exercícios
             </Text>
           </AltButtonComponent>
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   },
   backText: { color: "#fde68a", marginLeft: 4 },
   lessonHeader: {
-    backgroundColor: "rgba(88, 28, 135, 0.4)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderColor: "rgba(255,255,255,0.2)",
     borderWidth: 1,
     borderRadius: 16,
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   progressLabel: { color: "#e9d5ff", fontSize: 13 },
   progressPercent: { color: "#fff", fontSize: 13 },
   section: {
-    backgroundColor: "rgba(88, 28, 135, 0.4)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderColor: "rgba(255,255,255,0.2)",
     borderWidth: 1,
     borderRadius: 16,
@@ -332,11 +332,11 @@ const styles = StyleSheet.create({
   },
   tipBox: {
     flexDirection: "row",
-    backgroundColor: "rgba(76,29,149,0.4)",
+    backgroundColor: "rgba(252, 211, 77, 0.1)",
     borderRadius: 12,
     padding: 12,
     marginTop: 16,
-    borderColor: "rgba(168,85,247,0.3)",
+    borderColor: "rgba(252, 211, 77, 0.3)",
     borderWidth: 1,
     gap: 10,
     alignItems: "center",
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   practiceBox: {
     borderRadius: 16,
     padding: 16,
-    borderColor: "rgba(253,224,71,0.5)",
+    borderColor: "rgba(124, 58, 237, 0.5)",
     borderWidth: 1,
   },
   practiceHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -374,8 +374,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 6,
   },
-  practiceTitle: { color: "#1e1b4b", fontSize: 18, fontWeight: "700" },
-  practiceText: { color: "#1e1b4b", fontSize: 13, textAlign: "justify" },
+  practiceTitle: { color: "white", fontSize: 18, fontWeight: "700" },
+  practiceText: { color: "white", fontSize: 13, textAlign: "justify" },
   rocketBox: {
     backgroundColor: "#1e1b4b",
     padding: 12,
