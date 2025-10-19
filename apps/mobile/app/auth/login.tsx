@@ -124,6 +124,7 @@ export default function LoginScreen() {
           <Button
             onPress={handleSubmit(onSubmit)}
             style={{ width: "100%" }}
+            a
             loading={isPending}
           >
             <Rocket color="#4c1d95" size={20} style={{ marginRight: 6 }} />
@@ -143,9 +144,9 @@ export default function LoginScreen() {
 
           <Text style={styles.loginText}>
             Não tem uma conta?{" "}
-            <Text style={styles.loginLink}>
-              <Link href="/auth/signup">Criar conta</Link>
-            </Text>
+            <Link href="/auth/signup" asChild>
+              <Text style={styles.loginLink}>Criar conta</Text>
+            </Link>
           </Text>
         </TransparentCardComponent>
       </ScrollView>

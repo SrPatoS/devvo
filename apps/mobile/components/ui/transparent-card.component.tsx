@@ -1,6 +1,8 @@
 import React from "react";
 import { StyleSheet, View, ViewProps } from "react-native";
 
+import { theme } from "@/constants/theme";
+
 interface TransparentCardProps extends ViewProps {
   children: React.ReactNode;
 }
@@ -20,16 +22,15 @@ export function TransparentCardComponent({
 const styles = StyleSheet.create({
   card: {
     width: "95%",
-    maxWidth: 360,
     padding: 24,
     borderRadius: 24,
-    backgroundColor: "rgba(45,10,70,0.7)", // roxo escuro translúcido
+    backgroundColor: "rgba(30, 30, 30, 0.8)",
     borderWidth: 1,
-    borderColor: "rgba(138,43,226,0.5)", // borda neon roxa
-    shadowColor: "#8a2be2",
+    borderColor: theme.colors.purpleAccent,
+    shadowColor: theme.colors.shadow,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 8, // Android shadow
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 2,
   },
 });

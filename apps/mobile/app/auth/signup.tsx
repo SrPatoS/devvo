@@ -186,9 +186,9 @@ export default function SignupScreen() {
 
           <Text style={styles.loginText}>
             Já tem uma conta?{" "}
-            <Text style={styles.loginLink}>
-              <Link href={"/auth/login"}>Fazer login</Link>
-            </Text>
+            <Link href="/auth/login" asChild>
+              <Text style={styles.loginLink}>Fazer login</Text>
+            </Link>
           </Text>
         </TransparentCardComponent>
       </ScrollView>
