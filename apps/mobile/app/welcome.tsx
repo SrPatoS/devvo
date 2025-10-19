@@ -7,16 +7,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from "react-native-reanimated";
 
 import { LinearGradient } from "expo-linear-gradient";
-import { Link, useNavigation } from "expo-router";
+import { Link } from "expo-router";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";

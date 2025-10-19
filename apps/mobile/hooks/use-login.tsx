@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
 import { ApiErrorResponse } from "@/types/api-response.type";
-import { AxiosError } from "axios";
 import * as SecureStore from "expo-secure-store";
 
 type LoginCredentials = {
