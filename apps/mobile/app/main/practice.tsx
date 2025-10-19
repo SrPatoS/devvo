@@ -151,7 +151,7 @@ export default function PracticePage() {
         <View style={styles.completionContainer}>
           <View style={styles.completionCard}>
             <View style={styles.completionTrophyCircle}>
-              <Trophy size={64} color="#581c87" />
+              <Trophy size={64} color="black" />
             </View>
 
             <Text style={styles.completionTitle}>Lição Concluída!</Text>
@@ -200,8 +200,8 @@ export default function PracticePage() {
                   onPress={navigateToModules}
                   colors={["#facc15", "#fbbf24"]}
                 >
-                  <Trophy size={20} color="#581c87" />
-                  <Text style={[styles.btnText, { color: "#581c87" }]}>
+                  <Trophy size={20} color="black" />
+                  <Text style={[styles.btnText, { color: "black" }]}>
                     Continuar Aprendendo
                   </Text>
                 </AltButtonComponent>
@@ -350,11 +350,11 @@ const styles = StyleSheet.create({
   },
   backText: { color: "#fde68a", marginLeft: 4, fontSize: 16 },
   headerProgress: {
-    backgroundColor: "rgba(88, 28, 135, 0.4)",
+    backgroundColor: "rgba(252, 211, 77, 0.1)",
     borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
+    borderColor: "rgba(252, 211, 77, 0.3)",
     marginBottom: 20,
   },
   headerInfo: {
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
   scoreText: { color: "#facc15", fontWeight: "bold" },
   heartsContainer: { flexDirection: "row", gap: 4 },
   questionCard: {
-    backgroundColor: "rgba(88, 28, 135, 0.4)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   },
   codeText: { color: "#a7f3d0", fontFamily: "monospace", fontSize: 14 },
   optionButton: {
-    backgroundColor: "rgba(88, 28, 135, 0.4)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderRadius: 12,
     padding: 16,
     borderWidth: 2,
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   completionCard: {
-    backgroundColor: "rgba(88, 28, 135, 0.6)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderRadius: 24,
     padding: 24,
     borderWidth: 1,
