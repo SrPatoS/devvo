@@ -62,7 +62,7 @@ export default function Welcome() {
               colors={["#facc15", "#eab308"]}
               style={styles.primaryButton}
             >
-              <Rocket size={20} color="#4c1d95" style={{ marginRight: 6 }} />
+              <Rocket size={20} color="black" style={{ marginRight: 6 }} />
               <Text style={styles.primaryButtonText}>
                 <Link href={"/auth/signup"}>Começar Jornada</Link>
               </Text>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
   primaryButtonText: {
-    color: "#4c1d95",
+    color: "black",
     fontSize: 18,
     fontWeight: "600",
   },

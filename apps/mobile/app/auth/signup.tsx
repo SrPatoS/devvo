@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 
+import { theme } from "@/constants/theme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import { z } from "zod";
@@ -169,7 +170,7 @@ export default function SignupScreen() {
             style={{ width: "100%" }}
             loading={isPending}
           >
-            <Rocket color="#4c1d95" size={20} style={{ marginRight: 6 }} />
+            <Rocket color="black" size={20} style={{ marginRight: 6 }} />
             <Text style={styles.actionText}>Criar Conta</Text>
           </Button>
 
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: 12,
   },
-  actionText: { color: "#4c1d95", fontWeight: "600", fontSize: 16 },
+  actionText: { color: "black", fontWeight: "600", fontSize: 16 },
   dividerContainer: {
     flexDirection: "row",
     alignItems: "center",

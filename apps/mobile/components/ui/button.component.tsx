@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     width: "100%",
-    flexDirection: "row", // Adicionado para alinhar filhos horizontalmente
+    flexDirection: "row",
   },
   outline: {
     backgroundColor: "#fff",

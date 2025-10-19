@@ -2,7 +2,6 @@ import { Lock, Mail, Rocket } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,8 +10,6 @@ import {
 } from "react-native";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { isLoading } from "expo-font";
-import { LinearGradient } from "expo-linear-gradient";
 import { Link, useRouter } from "expo-router";
 import { z } from "zod";
 
@@ -124,10 +121,9 @@ export default function LoginScreen() {
           <Button
             onPress={handleSubmit(onSubmit)}
             style={{ width: "100%" }}
-            a
             loading={isPending}
           >
-            <Rocket color="#4c1d95" size={20} style={{ marginRight: 6 }} />
+            <Rocket color="black" size={20} style={{ marginRight: 6 }} />
             <Text style={styles.loginButtonText}>Entrar</Text>
           </Button>
 
@@ -229,7 +225,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     width: "100%",
   },
-  loginButtonText: { color: "#4c1d95", fontWeight: "600", fontSize: 16 },
+  loginButtonText: { color: "black", fontWeight: "600", fontSize: 16 },
   dividerContainer: {
     flexDirection: "row",
     alignItems: "center",
