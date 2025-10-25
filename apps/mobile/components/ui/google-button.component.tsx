@@ -28,11 +28,6 @@ const styles = StyleSheet.create({
     color: "#333",
     fontSize: 16,
   },
-  loginText: {
-    color: "rgba(255,255,255,0.8)",
-    textAlign: "center",
-    marginTop: 16,
-  },
   googleButton: {
     backgroundColor: "#fff",
     borderRadius: 12,
@@ -42,7 +37,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
     borderWidth: 1,
-    elevation: 2,
+    elevation: 1,
     borderColor: theme.border,
   },
 });

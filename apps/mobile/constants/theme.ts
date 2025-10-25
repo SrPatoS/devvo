@@ -22,4 +22,6 @@ export const theme = {
   font: "#4d4d4d",
   secondaryFont: "#888888",
   container: "rgba(243,243,243,0.81)",
+  icon: "rgba(201,201,201,0.81)",
+  errorText: "rgba(255,140,140,0.76)",
 };

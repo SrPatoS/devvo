@@ -21,7 +21,7 @@ export const Input: React.FC<InputProps> = ({
         <TextInput
           {...props}
           style={[styles.input, style]}
-          placeholderTextColor={theme.colors.textSecondary}
+          placeholderTextColor={theme.icon}
         />
       </View>
     </View>
@@ -35,12 +35,12 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(30,30,30,0.5)", // fundo translúcido dark
-    borderRadius: 12,
+    backgroundColor: theme.container, // fundo translúcido dark
+    borderRadius: 15,
     height: 55,
     paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: theme.colors.purpleAccent, // borda roxa suave
+    borderWidth: 2,
+    borderColor: theme.border, // borda roxa suave
   },
   icon: {
     marginRight: 8,
@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: theme.colors.textPrimary, // texto branco
+    color: theme.font, // texto branco
   },
 });

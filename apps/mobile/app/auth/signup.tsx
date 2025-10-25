@@ -19,6 +19,7 @@ import { GoogleIconComponent } from "@/components/icons/google-icon.component";
 import { Button } from "@/components/ui/button.component";
 import { ErrorComponent } from "@/components/ui/error";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
+import { GoogleButtonComponent } from "@/components/ui/google-button.component";
 import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
 import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
@@ -45,6 +46,7 @@ export default function SignupScreen() {
   });
   const { mutateAsync: signup, isPending, error, isSuccess } = useSignup();
   const router = useRouter();
+  const onGoogleSignIn = () => {};
 
   const onSubmit = async (data: SignupFormValues) => {
     await signup(data).catch(() => {});
@@ -94,7 +96,7 @@ export default function SignupScreen() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <TransparentCardComponent>
+        <View style={{ width: "95%" }}>
           <View style={styles.logoContainer}>
             <LogoComponent />
             <Text style={styles.title}>Junte-se ao CodeRocket!</Text>
@@ -113,7 +115,7 @@ export default function SignupScreen() {
                   placeholder="Seu nome"
                   value={value}
                   onChangeText={onChange}
-                  icon={<User color="#C084FC" size={20} />}
+                  icon={<User color={theme.icon} size={20} />}
                 />
                 {errors.name && (
                   <Text style={styles.errorText}>{errors.name.message}</Text>
@@ -132,7 +134,7 @@ export default function SignupScreen() {
                   placeholder="seu@email.com"
                   value={value}
                   onChangeText={onChange}
-                  icon={<Mail color="#C084FC" size={20} />}
+                  icon={<Mail color={theme.icon} size={20} />}
                 />
                 {errors.email && (
                   <Text style={styles.errorText}>{errors.email.message}</Text>
@@ -152,7 +154,7 @@ export default function SignupScreen() {
                   secureTextEntry
                   value={value}
                   onChangeText={onChange}
-                  icon={<Lock color="#C084FC" size={20} />}
+                  icon={<Lock color={theme.icon} size={20} />}
                 />
                 {errors.password && (
                   <Text style={styles.errorText}>
@@ -170,7 +172,7 @@ export default function SignupScreen() {
             style={{ width: "100%" }}
             loading={isPending}
           >
-            <Rocket color="black" size={20} style={{ marginRight: 6 }} />
+            <Rocket color="white" size={20} style={{ marginRight: 6 }} />
             <Text style={styles.actionText}>Criar Conta</Text>
           </Button>
 
@@ -180,10 +182,7 @@ export default function SignupScreen() {
             <View style={styles.divider} />
           </View>
 
-          <TouchableOpacity style={styles.googleButton}>
-            <GoogleIconComponent />
-            <Text style={styles.googleText}>Cadastrar com Google</Text>
-          </TouchableOpacity>
+          <GoogleButtonComponent onPress={onGoogleSignIn} />
 
           <Text style={styles.loginText}>
             Já tem uma conta?{" "}
@@ -191,7 +190,7 @@ export default function SignupScreen() {
               <Text style={styles.loginLink}>Fazer login</Text>
             </Link>
           </Text>
-        </TransparentCardComponent>
+        </View>
       </ScrollView>
     </FloatingBackgroundComponent>
   );
@@ -220,7 +219,7 @@ const styles = StyleSheet.create({
   fieldContainer: { width: "100%", marginBottom: 12 },
   label: { color: "#fff", marginBottom: 4 },
   errorText: {
-    color: "#FCD34D",
+    color: theme.errorText,
     fontSize: 12,
     marginTop: 4,
     marginLeft: 8,
@@ -234,7 +233,7 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: 12,
   },
-  actionText: { color: "black", fontWeight: "600", fontSize: 16 },
+  actionText: { color: "white", fontWeight: "600", fontSize: 16 },
   dividerContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -242,7 +241,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   divider: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.3)" },
-  dividerText: { marginHorizontal: 8, color: "rgba(255,255,255,0.7)" },
+  dividerText: { marginHorizontal: 8, color: theme.font },
   googleButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -254,6 +253,6 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   googleText: { color: "#333", marginLeft: 8 },
-  loginText: { color: "rgba(255,255,255,0.8)", textAlign: "center" },
-  loginLink: { color: "#FACC15", textDecorationLine: "underline" },
+  loginText: { color: theme.font, textAlign: "center", marginTop: 10 },
+  loginLink: { color: theme.primary, textDecorationLine: "underline" },
 });

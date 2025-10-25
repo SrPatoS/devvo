@@ -64,7 +64,9 @@ export default function Welcome() {
           <Button>
             <Rocket size={20} color="white" style={{ marginRight: 6 }} />
             <Text style={styles.primaryButtonText}>
-              <Link href={"/auth/signup"}>Começar Jornada</Link>
+              <Link push href={"/auth/signup"}>
+                Começar Jornada
+              </Link>
             </Text>
           </Button>
 
