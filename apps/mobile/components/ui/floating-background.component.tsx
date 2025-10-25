@@ -11,6 +11,7 @@ import Animated, {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { theme } from "@/constants/theme";
+import { ColorHelper } from "@/helpers/color.helper";
 import { LinearGradient } from "expo-linear-gradient";
 
 interface FloatingBackgroundProps {
@@ -75,31 +76,26 @@ export function FloatingBackgroundComponent({
   }));
 
   return (
-    <LinearGradient
-      colors={theme.colors.backgroundGradient}
-      style={styles.container}
-    >
-      <SafeAreaView style={{ flex: 1 }}>
-        <Animated.View
-          style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
-        >
-          <Code2 size={60} color={theme.colors.neonPurple} />
-        </Animated.View>
-        <Animated.View
-          style={[styles.iconFloat, { bottom: 120, right: 30 }, floatIcon2]}
-        >
-          <Trophy size={50} color={theme.colors.purpleAccent} />
-        </Animated.View>
-        <Animated.View style={[styles.iconFloat, { top: 160, right: 80 }]}>
-          <Sparkles size={40} color={theme.colors.purpleAccent} />
-        </Animated.View>
-        <Animated.View style={[styles.iconFloat, { bottom: 200, left: 50 }]}>
-          <Rocket size={50} color={theme.colors.neonPurple} />
-        </Animated.View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
+      <Animated.View
+        style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
+      >
+        <Code2 size={60} color={ColorHelper.hexToRgb(theme.secondary, 0.3)} />
+      </Animated.View>
+      <Animated.View
+        style={[styles.iconFloat, { bottom: 120, right: 30 }, floatIcon2]}
+      >
+        <Trophy size={50} color={ColorHelper.hexToRgb(theme.primary, 0.8)} />
+      </Animated.View>
+      {/*<Animated.View style={[styles.iconFloat, { top: 160, right: 80 }]}>
+        <Sparkles size={40} color={ColorHelper.hexToRgb(theme.primary, 0.4)} />
+      </Animated.View>*/}
+      {/*<Animated.View style={[styles.iconFloat, { bottom: 200, left: 50 }]}>
+        <Rocket size={50} color={ColorHelper.hexToRgb(theme.primary, 0.5)} />
+      </Animated.View>*/}
 
-        {children}
-      </SafeAreaView>
-    </LinearGradient>
+      {children}
+    </SafeAreaView>
   );
 }
 

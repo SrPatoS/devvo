@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { theme } from "@/constants/theme";
 import { LinearGradient } from "expo-linear-gradient";
 
 interface ButtonProps extends TouchableOpacityProps {
@@ -32,17 +33,10 @@ export const Button: React.FC<ButtonProps> = ({
       <TouchableOpacity
         {...props}
         style={[styles.button, style]}
-        activeOpacity={0.8}
+        activeOpacity={0.7}
         disabled={loading || props.disabled}
       >
-        <LinearGradient
-          colors={["#facc15", "#eab308"]}
-          start={[0, 0]}
-          end={[1, 0]}
-          style={styles.gradient}
-        >
-          {content}
-        </LinearGradient>
+        <View style={styles.gradient}>{content}</View>
       </TouchableOpacity>
     );
   }
@@ -67,6 +61,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginVertical: 4,
+    elevation: 2,
   },
   gradient: {
     flex: 1,
@@ -74,6 +69,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     width: "100%",
     flexDirection: "row",
+    backgroundColor: theme.secondary,
   },
   outline: {
     backgroundColor: "#fff",

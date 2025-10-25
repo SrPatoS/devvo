@@ -8,11 +8,14 @@ import {
   View,
 } from "react-native";
 
+import { theme } from "@/constants/theme";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link } from "expo-router";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
+import { Button } from "@/components/ui/button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
+import { GoogleButtonComponent } from "@/components/ui/google-button.component";
 import { LogoComponent } from "@/components/ui/logo.component";
 import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
 
@@ -20,6 +23,7 @@ export default function Welcome() {
   const onNavigateToLogin = () => {};
 
   const onNavigateToSignup = () => {};
+  const onGoogleSignIn = () => {};
 
   return (
     <FloatingBackgroundComponent>
@@ -44,30 +48,25 @@ export default function Welcome() {
 
           <View style={styles.badgesContainer}>
             <View style={styles.badge}>
-              <Sparkles size={14} color="#facc15" />
+              <Sparkles size={14} color={theme.primary} />
               <Text style={styles.badgeText}>Gamificado</Text>
             </View>
             <View style={styles.badge}>
-              <Trophy size={14} color="#facc15" />
+              <Trophy size={14} color={theme.primary} />
               <Text style={styles.badgeText}>Conquistas</Text>
             </View>
             <View style={styles.badge}>
-              <Code2 size={14} color="#facc15" />
+              <Code2 size={14} color={theme.primary} />
               <Text style={styles.badgeText}>Prático</Text>
             </View>
           </View>
 
-          <TouchableOpacity onPress={onNavigateToSignup} activeOpacity={0.8}>
-            <LinearGradient
-              colors={["#facc15", "#eab308"]}
-              style={styles.primaryButton}
-            >
-              <Rocket size={20} color="black" style={{ marginRight: 6 }} />
-              <Text style={styles.primaryButtonText}>
-                <Link href={"/auth/signup"}>Começar Jornada</Link>
-              </Text>
-            </LinearGradient>
-          </TouchableOpacity>
+          <Button>
+            <Rocket size={20} color="white" style={{ marginRight: 6 }} />
+            <Text style={styles.primaryButtonText}>
+              <Link href={"/auth/signup"}>Começar Jornada</Link>
+            </Text>
+          </Button>
 
           <View style={styles.dividerContainer}>
             <View style={styles.divider} />
@@ -75,10 +74,7 @@ export default function Welcome() {
             <View style={styles.divider} />
           </View>
 
-          <TouchableOpacity style={styles.googleButton}>
-            <GoogleIconComponent />
-            <Text style={styles.googleText}>Entrar com Google</Text>
-          </TouchableOpacity>
+          <GoogleButtonComponent onPress={onGoogleSignIn} />
 
           <Text style={styles.loginText}>
             Já tem uma conta?{" "}
@@ -119,12 +115,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   title: {
-    color: "#fff",
+    color: theme.font,
     fontSize: 32,
     fontWeight: "bold",
   },
   subtitle: {
-    color: "#fde68a",
+    color: theme.secondaryFont,
     fontSize: 16,
     textAlign: "center",
   },
@@ -137,15 +133,16 @@ const styles = StyleSheet.create({
   },
   badge: {
     flexDirection: "row",
-    backgroundColor: "rgba(255,255,255,0.2)",
-    borderRadius: 20,
+    borderRadius: 19,
     paddingHorizontal: 10,
     paddingVertical: 4,
     alignItems: "center",
     marginHorizontal: 4,
+    backgroundColor: theme.container,
+    borderColor: theme.border,
   },
   badgeText: {
-    color: "#fff",
+    color: theme.font,
     marginLeft: 4,
     fontSize: 12,
   },
@@ -161,7 +158,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
   primaryButtonText: {
-    color: "black",
+    color: "white",
     fontSize: 18,
     fontWeight: "600",
   },
@@ -193,12 +190,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   loginText: {
-    color: "rgba(255,255,255,0.8)",
+    color: theme.secondaryFont,
     textAlign: "center",
     marginTop: 16,
   },
   loginLink: {
-    color: "#facc15",
+    color: theme.primary,
     textDecorationLine: "underline",
   },
   bottomGradient: {

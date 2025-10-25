@@ -1,14 +1,15 @@
 import { Rocket } from "lucide-react-native";
 import React from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
+import { theme } from "@/constants/theme";
 import { LinearGradient } from "expo-linear-gradient";
 
 export function LogoComponent() {
   return (
-    <LinearGradient colors={["#facc15", "#eab308"]} style={styles.logoCircle}>
-      <Rocket size={48} color="black" />
-    </LinearGradient>
+    <View style={styles.logoCircle}>
+      <Rocket size={48} color="white" />
+    </View>
   );
 }
 
@@ -17,5 +18,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
+    backgroundColor: theme.secondary,
   },
 });
