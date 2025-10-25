@@ -44,6 +44,7 @@ export default function SignupScreen() {
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
   });
+
   const { mutateAsync: signup, isPending, error, isSuccess } = useSignup();
   const router = useRouter();
   const onGoogleSignIn = () => {};
@@ -64,7 +65,7 @@ export default function SignupScreen() {
           }}
           showsVerticalScrollIndicator={false}
         >
-          <TransparentCardComponent>
+          <View style={{ width: "95%" }}>
             <View style={styles.logoContainer}>
               <LogoComponent />
               <Text style={styles.title}>Conta criada com sucesso!</Text>
@@ -79,7 +80,7 @@ export default function SignupScreen() {
                 <Text style={styles.actionText}>Vamos fazer Login</Text>
               </Button>
             </View>
-          </TransparentCardComponent>
+          </View>
         </ScrollView>
       </FloatingBackgroundComponent>
     );
@@ -206,13 +207,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    color: "#fff",
+    color: theme.font,
     fontWeight: "700",
     textAlign: "center",
   },
   subtitle: {
     fontSize: 14,
-    color: "#FCD34D",
+    color: theme.secondaryFont,
     textAlign: "center",
     marginBottom: 16,
   },
