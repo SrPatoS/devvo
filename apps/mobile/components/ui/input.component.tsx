@@ -1,5 +1,12 @@
-import React from "react";
-import { StyleSheet, TextInput, TextInputProps, View } from "react-native";
+import { Eye, EyeOff } from "lucide-react-native";
+import React, { useState } from "react";
+import {
+  StyleSheet,
+  TextInput,
+  TextInputProps,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { theme } from "@/constants/theme";
 
@@ -12,8 +19,11 @@ export const Input: React.FC<InputProps> = ({
   containerStyle,
   style,
   icon,
+  secureTextEntry,
   ...props
 }) => {
+  const [isSecure, setIsSecure] = useState(!!secureTextEntry);
+
   return (
     <View style={[styles.container, containerStyle]}>
       <View style={styles.inputWrapper}>
@@ -22,32 +32,38 @@ export const Input: React.FC<InputProps> = ({
           {...props}
           style={[styles.input, style]}
           placeholderTextColor={theme.icon}
+          secureTextEntry={isSecure}
         />
+        {secureTextEntry && (
+          <TouchableOpacity onPress={() => setIsSecure(!isSecure)}>
+            {isSecure ? (
+              <EyeOff size={20} color={theme.icon} />
+            ) : (
+              <Eye size={20} color={theme.icon} />
+            )}
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-  },
+  container: { width: "100%" },
   inputWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: theme.container, // fundo translúcido dark
+    backgroundColor: theme.container,
     borderRadius: 15,
     height: 55,
     paddingHorizontal: 12,
     borderWidth: 2,
-    borderColor: theme.border, // borda roxa suave
+    borderColor: theme.border,
   },
-  icon: {
-    marginRight: 8,
-  },
+  icon: { marginRight: 8 },
   input: {
     flex: 1,
     fontSize: 16,
-    color: theme.font, // texto branco
+    color: theme.font,
   },
 });
