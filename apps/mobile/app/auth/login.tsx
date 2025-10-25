@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { theme } from "@/constants/theme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import { z } from "zod";
@@ -17,6 +18,7 @@ import { GoogleIconComponent } from "@/components/icons/google-icon.component";
 import { Button } from "@/components/ui/button.component";
 import { ErrorComponent } from "@/components/ui/error";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
+import { GoogleButtonComponent } from "@/components/ui/google-button.component";
 import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
 import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
@@ -42,6 +44,7 @@ export default function LoginScreen() {
   });
   const { mutateAsync: login, isPending, error } = useLogin();
   const router = useRouter();
+  const onGoogleSignIn = () => {};
 
   const onSubmit = async (data: LoginFormValues) => {
     await login(data)
@@ -62,7 +65,7 @@ export default function LoginScreen() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <TransparentCardComponent>
+        <View style={{ width: "95%" }}>
           <View style={styles.logoContainer}>
             <LogoComponent />
             <Text style={styles.title}>Bem-vindo de volta!</Text>
@@ -82,7 +85,7 @@ export default function LoginScreen() {
                     placeholder="seu@email.com"
                     value={value}
                     onChangeText={onChange}
-                    icon={<Mail color="#C084FC" size={20} />}
+                    icon={<Mail color={theme.icon} size={20} />}
                     style={{ marginLeft: 8 }}
                   />
                   {errors.email && (
@@ -103,7 +106,7 @@ export default function LoginScreen() {
                     secureTextEntry
                     value={value}
                     onChangeText={onChange}
-                    icon={<Lock color="#C084FC" size={20} />}
+                    icon={<Lock color={theme.icon} size={20} />}
                     style={{ marginLeft: 8 }}
                   />
                   {errors.password && (
@@ -123,7 +126,7 @@ export default function LoginScreen() {
             style={{ width: "100%" }}
             loading={isPending}
           >
-            <Rocket color="black" size={20} style={{ marginRight: 6 }} />
+            <Rocket color="white" size={20} style={{ marginRight: 6 }} />
             <Text style={styles.loginButtonText}>Entrar</Text>
           </Button>
 
@@ -133,10 +136,7 @@ export default function LoginScreen() {
             <View style={styles.divider} />
           </View>
 
-          <TouchableOpacity style={styles.googleButton}>
-            <GoogleIconComponent />
-            <Text style={styles.googleText}>Entrar com Google</Text>
-          </TouchableOpacity>
+          <GoogleButtonComponent onPress={onGoogleSignIn} />
 
           <Text style={styles.loginText}>
             Não tem uma conta?{" "}
@@ -144,7 +144,7 @@ export default function LoginScreen() {
               <Text style={styles.loginLink}>Criar conta</Text>
             </Link>
           </Text>
-        </TransparentCardComponent>
+        </View>
       </ScrollView>
     </FloatingBackgroundComponent>
   );
@@ -190,14 +190,14 @@ const styles = StyleSheet.create({
   logoCircle: { borderRadius: 16, padding: 16, marginBottom: 12 },
   title: {
     fontSize: 28,
-    color: "#fff",
+    color: theme.font,
     fontWeight: "700",
     textAlign: "center",
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: "#FCD34D",
+    color: theme.secondaryFont,
     textAlign: "center",
     marginBottom: 16,
   },
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     width: "100%",
   },
-  loginButtonText: { color: "black", fontWeight: "600", fontSize: 16 },
+  loginButtonText: { color: "white", fontWeight: "600", fontSize: 16 },
   dividerContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   divider: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.3)" },
-  dividerText: { marginHorizontal: 8, color: "rgba(255,255,255,0.7)" },
+  dividerText: { marginHorizontal: 8, color: theme.font },
   googleButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -245,6 +245,6 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   googleText: { color: "#333", marginLeft: 8 },
-  loginText: { color: "rgba(255,255,255,0.8)", textAlign: "center" },
-  loginLink: { color: "#FACC15", textDecorationLine: "underline" },
+  loginText: { color: theme.font, textAlign: "center", marginTop: 10 },
+  loginLink: { color: theme.primary, textDecorationLine: "underline" },
 });
