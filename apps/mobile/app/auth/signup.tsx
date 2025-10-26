@@ -1,28 +1,19 @@
-import { useRoute } from "@react-navigation/core";
 import { Lock, Mail, Rocket, User } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { theme } from "@/constants/theme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import { z } from "zod";
 
-import { GoogleIconComponent } from "@/components/icons/google-icon.component";
 import { Button } from "@/components/ui/button.component";
 import { ErrorComponent } from "@/components/ui/error";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { GoogleButtonComponent } from "@/components/ui/google-button.component";
 import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
-import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
 
 import { useSignup } from "@/hooks/use-signup";
 

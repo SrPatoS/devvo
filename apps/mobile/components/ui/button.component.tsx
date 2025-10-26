@@ -1,4 +1,3 @@
-// /components/ui/Button.tsx (ou onde estiver seu arquivo)
 import React from "react";
 import {
   ActivityIndicator,

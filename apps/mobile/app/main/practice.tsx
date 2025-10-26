@@ -22,6 +22,8 @@ import {
 
 import { useLocalSearchParams, useRouter } from "expo-router";
 
+import { theme } from "@/constants/theme";
+
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
@@ -164,8 +166,8 @@ export default function PracticePage() {
                 <Star
                   key={star}
                   size={48}
-                  color={star <= totalStars ? "#facc15" : "#a78bfa"}
-                  fill={star <= totalStars ? "#facc15" : "transparent"}
+                  color={star <= totalStars ? theme.primary : theme.border}
+                  fill={star <= totalStars ? theme.primary : "transparent"}
                 />
               ))}
             </View>
@@ -173,14 +175,14 @@ export default function PracticePage() {
             <View style={styles.completionStats}>
               <View style={styles.statRow}>
                 <View style={styles.statItem}>
-                  <Zap color="#facc15" size={20} />
+                  <Zap color={theme.primary} size={20} />
                   <Text style={styles.statLabel}>Pontuação</Text>
                 </View>
                 <Text style={styles.statValue}>{finalScore}/100</Text>
               </View>
               <View style={styles.statRow}>
                 <View style={styles.statItem}>
-                  <Sparkles color="#facc15" size={20} />
+                  <Sparkles color={theme.primary} size={20} />
                   <Text style={styles.statLabel}>XP Conquistado</Text>
                 </View>
                 <Text style={styles.statValue}>+{xpEarned} XP</Text>
@@ -189,7 +191,7 @@ export default function PracticePage() {
 
             {isPending && (
               <View style={styles.statusContainer}>
-                <ActivityIndicator size="small" color="#fde68a" />
+                <ActivityIndicator size="small" color={theme.primary} />
                 <Text style={styles.statusText}>Salvando seu progresso...</Text>
               </View>
             )}
@@ -198,7 +200,7 @@ export default function PracticePage() {
               <>
                 <AltButtonComponent
                   onPress={navigateToModules}
-                  colors={["#facc15", "#fbbf24"]}
+                  colors={[theme.primary, theme.secondary]}
                 >
                   <Trophy size={20} color="black" />
                   <Text style={[styles.btnText, { color: "black" }]}>
@@ -216,15 +218,15 @@ export default function PracticePage() {
 
             {isError && (
               <View style={styles.statusContainer}>
-                <Text style={[styles.statusText, { color: "#f87171" }]}>
+                <Text style={[styles.statusText, { color: theme.error }]}>
                   Erro ao salvar.
                 </Text>
                 <AltButtonComponent
                   onPress={executeSave}
-                  colors={["#facc15", "#fbbf24"]}
+                  colors={[theme.primary, theme.secondary]}
                   style={{ marginTop: 12 }}
                 >
-                  <Text style={[styles.btnText, { color: "#581c87" }]}>
+                  <Text style={[styles.btnText, { color: theme.font }]}>
                     Tentar Novamente
                   </Text>
                 </AltButtonComponent>
@@ -243,14 +245,14 @@ export default function PracticePage() {
         showsVerticalScrollIndicator={false}
       >
         <TouchableOpacity onPress={navigateToLesson} style={styles.backButton}>
-          <ChevronLeft color="#fde68a" size={20} />
+          <ChevronLeft color={theme.primary} size={20} />
           <Text style={styles.backText}>Voltar</Text>
         </TouchableOpacity>
 
         <View style={styles.headerProgress}>
           <View style={styles.headerInfo}>
             <View style={styles.statItem}>
-              <Rocket color="#facc15" size={20} />
+              <Rocket color={theme.primary} size={20} />
               <Text style={styles.headerText}>
                 Questão {currentQuestionIndex + 1}/
                 {practiceData.questions.length}
@@ -258,7 +260,7 @@ export default function PracticePage() {
             </View>
             <View style={styles.statItem}>
               <View style={styles.scoreBadge}>
-                <Zap color="#facc15" size={16} />
+                <Zap color={theme.primary} size={16} />
                 <Text style={styles.scoreText}>{Math.round(score)}</Text>
               </View>
               <View style={styles.heartsContainer}>
@@ -266,8 +268,8 @@ export default function PracticePage() {
                   <Heart
                     key={i}
                     size={20}
-                    color={i < hearts ? "#ef4444" : "#a78bfa"}
-                    fill={i < hearts ? "#ef4444" : "transparent"}
+                    color={i < hearts ? theme.error : theme.border}
+                    fill={i < hearts ? theme.error : "transparent"}
                   />
                 ))}
               </View>
@@ -305,8 +307,8 @@ export default function PracticePage() {
                 ]}
               >
                 <Text style={styles.optionText}>{option}</Text>
-                {showCorrect && <CheckCircle2 color="#22c55e" size={24} />}
-                {showIncorrect && <XCircle color="#ef4444" size={24} />}
+                {showCorrect && <CheckCircle2 color={theme.success} size={24} />}
+                {showIncorrect && <XCircle color={theme.error} size={24} />}
               </TouchableOpacity>
             );
           })}
@@ -325,15 +327,15 @@ export default function PracticePage() {
             <Text style={styles.feedbackText}>{question.explanation}</Text>
             <AltButtonComponent
               onPress={handleNextQuestion}
-              colors={["#facc15", "#fbbf24"]}
+              colors={[theme.primary, theme.secondary]}
               style={{ marginTop: 12 }}
             >
-              <Text style={[styles.btnText, { color: "#581c87" }]}>
+              <Text style={[styles.btnText, { color: theme.font }]}>
                 {currentQuestionIndex < practiceData.questions.length - 1
                   ? "Próxima Questão"
                   : "Ver Resultados"}
               </Text>
-              <ChevronRight color="#581c87" size={20} />
+              <ChevronRight color={theme.font} size={20} />
             </AltButtonComponent>
           </View>
         )}
@@ -348,7 +350,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 16,
   },
-  backText: { color: "#fde68a", marginLeft: 4, fontSize: 16 },
+  backText: { color: theme.primary, marginLeft: 4, fontSize: 16 },
   headerProgress: {
     backgroundColor: "rgba(252, 211, 77, 0.1)",
     borderRadius: 16,
@@ -363,7 +365,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 8,
   },
-  headerText: { color: "white", fontSize: 16 },
+  headerText: { color: theme.font, fontSize: 16 },
   scoreBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -373,7 +375,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 12,
   },
-  scoreText: { color: "#facc15", fontWeight: "bold" },
+  scoreText: { color: theme.primary, fontWeight: "bold" },
   heartsContainer: { flexDirection: "row", gap: 4 },
   questionCard: {
     backgroundColor: "rgba(255,255,255,0.05)",
@@ -384,7 +386,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   questionText: {
-    color: "white",
+    color: theme.font,
     fontSize: 18,
     lineHeight: 24,
     textAlign: "center",
@@ -407,17 +409,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   selectedOption: {
-    borderColor: "#facc15",
+    borderColor: theme.primary,
   },
   correctOption: {
-    borderColor: "#22c55e",
+    borderColor: theme.success,
     backgroundColor: "rgba(34,197,94,0.2)",
   },
   incorrectOption: {
-    borderColor: "#ef4444",
+    borderColor: theme.error,
     backgroundColor: "rgba(239,68,68,0.2)",
   },
-  optionText: { color: "white", fontSize: 16, flex: 1 },
+  optionText: { color: theme.font, fontSize: 16, flex: 1 },
   feedbackBox: {
     marginTop: 24,
     borderRadius: 16,
@@ -426,20 +428,20 @@ const styles = StyleSheet.create({
   },
   correctFeedback: {
     backgroundColor: "rgba(34,197,94,0.2)",
-    borderColor: "#22c55e",
+    borderColor: theme.success,
   },
   incorrectFeedback: {
     backgroundColor: "rgba(239,68,68,0.2)",
-    borderColor: "#ef4444",
+    borderColor: theme.error,
   },
   feedbackTitle: {
-    color: "white",
+    color: theme.font,
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 8,
   },
-  feedbackText: { color: "#ddd", fontSize: 14, lineHeight: 20 },
-  btnText: { color: "white", fontWeight: "600", fontSize: 16 },
+  feedbackText: { color: theme.secondaryFont, fontSize: 14, lineHeight: 20 },
+  btnText: { color: theme.font, fontWeight: "600", fontSize: 16 },
   completionContainer: {
     flex: 1,
     justifyContent: "center",
@@ -456,18 +458,18 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   completionTrophyCircle: {
-    backgroundColor: "#facc15",
+    backgroundColor: theme.primary,
     borderRadius: 50,
     padding: 16,
     marginBottom: 16,
   },
   completionTitle: {
-    color: "white",
+    color: theme.font,
     fontSize: 28,
     fontWeight: "bold",
   },
   completionSubtitle: {
-    color: "#fde68a",
+    color: theme.primary,
     fontSize: 16,
     marginBottom: 24,
   },
@@ -494,14 +496,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  statLabel: { color: "white", fontSize: 16 },
-  statValue: { color: "#fde68a", fontSize: 16, fontWeight: "bold" },
+  statLabel: { color: theme.font, fontSize: 16 },
+  statValue: { color: theme.primary, fontSize: 16, fontWeight: "bold" },
   reviewButton: {
     marginTop: 12,
     padding: 12,
   },
   reviewButtonText: {
-    color: "#fde68a",
+    color: theme.primary,
     fontSize: 16,
     fontWeight: "600",
   },
@@ -512,7 +514,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   statusText: {
-    color: "#fde68a",
+    color: theme.primary,
     fontSize: 16,
     fontWeight: "600",
   },

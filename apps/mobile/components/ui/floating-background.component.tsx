@@ -13,13 +13,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { theme } from "@/constants/theme";
 import { ColorHelper } from "@/helpers/color.helper";
 import { LinearGradient } from "expo-linear-gradient";
+import { StatusBar } from "expo-status-bar";
 
 interface FloatingBackgroundProps {
   children: React.ReactNode;
+  statusBarColor?: "light" | "dark";
+  statusBarBgColor?: string;
 }
 
 export function FloatingBackgroundComponent({
   children,
+  statusBarBgColor = theme.background,
+  statusBarColor = "dark",
 }: FloatingBackgroundProps) {
   const floatY1 = useSharedValue(0);
   const floatY2 = useSharedValue(0);
@@ -77,6 +82,7 @@ export function FloatingBackgroundComponent({
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
+      <StatusBar style={statusBarColor} backgroundColor={statusBarBgColor} />
       <Animated.View
         style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
       >

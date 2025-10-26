@@ -1,76 +1,19 @@
-import {
-  Award,
-  ChevronRight,
-  Lock,
-  Sparkles,
-  Star,
-  Trophy,
-} from "lucide-react-native";
+import { ChevronRight, Lock, Star } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
-import {
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 
+import { theme } from "@/constants/theme";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
 import { IconComponent } from "@/components/icons/icon.component";
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
-import { AvatarComponent } from "@/components/ui/avatar.component";
 import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
+import { HeaderComponent } from "@/components/ui/header.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
 import { Unit, useUnit } from "@/hooks/use-unit";
-
-const mockUrl =
-  "https://static.wikia.nocookie.net/dublagempedia/images/9/9b/Maxresdefault_%282%29lk.jpg/revision/latest?cb=20220929174018&path-prefix=pt-br";
-
-const ModulesHeader = () => {
-  const onNavigateToProfile = () => {};
-
-  return (
-    <>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Sua Jornada</Text>
-          <Text style={styles.subtitle}>
-            Continue explorando o mundo do código
-          </Text>
-        </View>
-        <TouchableOpacity
-          onPress={onNavigateToProfile}
-          style={styles.profileBtn}
-        >
-          <AvatarComponent src={mockUrl} fallback={"EX"} />
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.statsCard}>
-        <View style={styles.statItem}>
-          <Trophy color="#facc15" size={24} />
-          <Text style={styles.statValue}>5</Text>
-          <Text style={styles.statLabel}>Estrelas</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Award color="#facc15" size={24} />
-          <Text style={styles.statValue}>Nível 2</Text>
-          <Text style={styles.statLabel}>Explorador</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Sparkles color="#facc15" size={24} />
-          <Text style={styles.statValue}>320 XP</Text>
-          <Text style={styles.statLabel}>Pontos</Text>
-        </View>
-      </View>
-    </>
-  );
-};
 
 export default function Modules() {
   const { data: unitList, refetch } = useUnit();
@@ -163,19 +106,22 @@ export default function Modules() {
   );
 
   return (
-    <FloatingBackgroundComponent>
+    <FloatingBackgroundComponent
+      statusBarBgColor={theme.primary}
+      statusBarColor="light"
+    >
       <FlatList
         data={unitList}
         renderItem={renderModule}
         keyExtractor={(item) => item.id}
-        ListHeaderComponent={<ModulesHeader />}
-        contentContainerStyle={{ padding: 16, paddingBottom: 60 }}
+        ListHeaderComponent={<HeaderComponent />}
+        contentContainerStyle={{ padding: 0, paddingBottom: 60 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={onRefresh}
-            tintColor="#fde68a"
+            tintColor={theme.primary}
           />
         }
       />
@@ -185,48 +131,6 @@ export default function Modules() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  title: {
-    color: "#fff",
-    fontSize: 28,
-    fontWeight: "bold",
-  },
-  subtitle: {
-    color: "#fde68a",
-  },
-  profileBtn: {
-    borderRadius: 40,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    padding: 6,
-  },
-  statsCard: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    backgroundColor: "rgba(252, 211, 77, 0.1)",
-    borderRadius: 16,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "rgba(252, 211, 77, 0.3)",
-    marginBottom: 20,
-  },
-  statItem: {
-    alignItems: "center",
-    flex: 1,
-  },
-  statValue: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  statLabel: {
-    color: "#ddd",
-    fontSize: 12,
-  },
   moduleCard: {
     backgroundColor: "rgba(255,255,255,0.05)",
     borderRadius: 16,
@@ -249,7 +153,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   moduleTitle: {
-    color: "#fff",
+    color: theme.font,
     fontSize: 16,
     fontWeight: "600",
   },
@@ -261,11 +165,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   progressText: {
-    color: "#ddd",
+    color: theme.secondaryFont,
     fontSize: 12,
   },
   btnText: {
-    color: "#fff",
+    color: theme.font,
     fontWeight: "600",
   },
 });

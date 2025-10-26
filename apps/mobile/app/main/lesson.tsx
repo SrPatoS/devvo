@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 
+import { theme } from "@/constants/theme";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useLocalSearchParams } from "expo-router/build/hooks";
@@ -116,14 +117,14 @@ export default function LessonPage() {
           onPress={() => router.push("/main/dashboard")}
           style={styles.backButton}
         >
-          <ChevronLeft color="#fde68a" size={20} />
+          <ChevronLeft color={theme.primary} size={20} />
           <Text style={styles.backText}>Voltar aos Módulos</Text>
         </TouchableOpacity>
 
         <View style={styles.lessonHeader}>
           <View style={styles.lessonTitleRow}>
             <LinearGradient colors={moduleData.color} style={styles.iconBox}>
-              <Code2 color="#fff" size={22} />
+              <Code2 color={theme.font} size={22} />
             </LinearGradient>
             <View style={{ flex: 1 }}>
               <Text style={styles.moduleLabel}>Módulo: {moduleData.title}</Text>
@@ -132,7 +133,7 @@ export default function LessonPage() {
           </View>
           <View style={styles.starsRow}>
             {Array.from({ length: moduleData.stars }).map((_, i) => (
-              <Star key={i} color="#d8b4fe" size={18} />
+              <Star key={i} color={theme.secondaryFont} size={18} />
             ))}
           </View>
           <View style={{ marginTop: 10 }}>
@@ -149,10 +150,10 @@ export default function LessonPage() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <LinearGradient
-              colors={["#facc15", "#fbbf24"]}
+              colors={[theme.primary, theme.secondary]}
               style={styles.iconBox}
             >
-              <BookOpen color="#581c87" size={22} />
+              <BookOpen color={theme.font} size={22} />
             </LinearGradient>
             <Text style={styles.sectionTitle}>Teoria</Text>
           </View>
@@ -163,7 +164,7 @@ export default function LessonPage() {
 
           {lesson.tips.map((tip, idx) => (
             <View key={idx} style={styles.tipBox}>
-              <Lightbulb color="#facc15" size={18} />
+              <Lightbulb color={theme.primary} size={18} />
               <Text style={styles.tipText}>{tip}</Text>
             </View>
           ))}
@@ -194,19 +195,19 @@ export default function LessonPage() {
             <View style={{ flex: 1 }}>
               <View style={styles.practiceTitleRow}>
                 <View style={styles.practiceIcon}>
-                  <Trophy size={24} color="#facc15" />
+                  <Trophy size={24} color={theme.primary} />
                 </View>
                 <Text style={styles.practiceTitle}>Pronto para Praticar?</Text>
               </View>
               <Text style={styles.practiceText}>{lesson.practiceText}</Text>
             </View>
             <View style={styles.rocketBox}>
-              <Rocket size={42} color="#facc15" />
+              <Rocket size={42} color={theme.primary} />
             </View>
           </View>
           <AltButtonComponent
             style={{ marginTop: 5 }}
-            colors={["#facc15", "#fbbf24"]}
+            colors={[theme.primary, theme.secondary]}
             onPress={navigateToPractice}
           >
             <Play size={20} color="black" style={{ marginRight: 6 }} />
@@ -226,7 +227,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 16,
   },
-  backText: { color: "#fde68a", marginLeft: 4 },
+  backText: { color: theme.primary, marginLeft: 4 },
   lessonHeader: {
     backgroundColor: "rgba(255,255,255,0.05)",
     borderColor: "rgba(255,255,255,0.2)",
@@ -241,8 +242,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginRight: 8,
   },
-  moduleLabel: { color: "#ddd6fe", fontSize: 12 },
-  lessonTitle: { color: "white", fontSize: 20, fontWeight: "600" },
+  moduleLabel: { color: theme.secondaryFont, fontSize: 12 },
+  lessonTitle: { color: theme.font, fontSize: 20, fontWeight: "600" },
   starsRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -252,8 +253,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  progressLabel: { color: "#e9d5ff", fontSize: 13 },
-  progressPercent: { color: "#fff", fontSize: 13 },
+  progressLabel: { color: theme.secondaryFont, fontSize: 13 },
+  progressPercent: { color: theme.font, fontSize: 13 },
   section: {
     backgroundColor: "rgba(255,255,255,0.05)",
     borderColor: "rgba(255,255,255,0.2)",
@@ -268,34 +269,34 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: {
-    color: "white",
+    color: theme.font,
     fontSize: 18,
     fontWeight: "600",
     marginBottom: 10,
   },
   heading1: {
-    color: "white",
+    color: theme.font,
     fontSize: 22,
     fontWeight: "600",
     marginBottom: 8,
     marginTop: 12,
   },
   heading2: {
-    color: "#fde68a",
+    color: theme.primary,
     fontSize: 18,
     fontWeight: "600",
     marginBottom: 8,
     marginTop: 10,
   },
   heading3: {
-    color: "white",
+    color: theme.font,
     fontSize: 16,
     fontWeight: "600",
     marginBottom: 6,
     marginTop: 8,
   },
   paragraph: {
-    color: "white",
+    color: theme.font,
     fontSize: 14,
     lineHeight: 22,
     textAlign: "justify",
@@ -307,20 +308,20 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
   },
   listItemBullet: {
-    color: "#fde68a",
+    color: theme.primary,
     marginRight: 8,
     fontSize: 14,
     lineHeight: 22,
   },
   listItemText: {
-    color: "#ddd6fe",
+    color: theme.secondaryFont,
     fontSize: 14,
     lineHeight: 22,
     flex: 1,
   },
   boldText: {
     fontWeight: "bold",
-    color: "#fde68a",
+    color: theme.primary,
   },
   inlineCodeText: {
     backgroundColor: "rgba(17,24,39,0.8)",
@@ -341,14 +342,14 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: "center",
   },
-  tipText: { color: "#e9d5ff", fontSize: 13, flex: 1, lineHeight: 18 },
+  tipText: { color: theme.secondaryFont, fontSize: 13, flex: 1, lineHeight: 18 },
   exampleBox: {
     backgroundColor: "rgba(0,0,0,0.2)",
     borderRadius: 16,
     padding: 12,
     marginTop: 14,
   },
-  exampleTitle: { color: "white", fontWeight: "500", marginBottom: 8 },
+  exampleTitle: { color: theme.font, fontWeight: "500", marginBottom: 8 },
   codeBox: {
     backgroundColor: "rgba(17,24,39,0.8)",
     borderRadius: 10,
@@ -374,8 +375,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 6,
   },
-  practiceTitle: { color: "white", fontSize: 18, fontWeight: "700" },
-  practiceText: { color: "white", fontSize: 13, textAlign: "justify" },
+  practiceTitle: { color: theme.font, fontSize: 18, fontWeight: "700" },
+  practiceText: { color: theme.font, fontSize: 13, textAlign: "justify" },
   rocketBox: {
     backgroundColor: "#1e1b4b",
     padding: 12,
