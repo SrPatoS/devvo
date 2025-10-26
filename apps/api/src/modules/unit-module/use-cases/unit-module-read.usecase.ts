@@ -83,6 +83,7 @@ export class UnitModuleReadUseCase {
                   practiceXP: "$$l.practiceXP",
                   practiceExercises: "$$l.practiceExercises",
                   practice: { $first: "$$l.practice" },
+                  externalResources: { $ifNull: ["$$l.externalResources", []] },
                 },
               },
             },

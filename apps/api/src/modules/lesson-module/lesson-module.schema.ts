@@ -2,7 +2,6 @@ import type { SchemaDefinition } from "mongoose";
 import { Schema } from "mongoose";
 import { applicationModel } from "../../application/model/application.model.ts";
 
-// Bloco de conteúdo genérico
 export interface ContentBlock {
   type: "heading" | "paragraph" | "code" | "list";
   content: string | string[];
@@ -15,6 +14,13 @@ export interface CodeExample {
   explanation: ContentBlock[];
 }
 
+export interface ExternalResource {
+  title: string;
+  description: string;
+  url: string;
+  icon: string;
+}
+
 export interface LessonModule {
   title: string;
   unitId: string;
@@ -22,6 +28,7 @@ export interface LessonModule {
   content: ContentBlock[];
   tips?: string[];
   codeExamples: CodeExample[];
+  externalResources?: ExternalResource[];
   practiceText?: string;
   practiceXP?: number;
   practiceExercises?: number;
@@ -49,6 +56,16 @@ const CodeExampleSchema = new Schema<CodeExample>(
   { _id: false }
 );
 
+const ExternalResourceSchema = new Schema<ExternalResource>(
+  {
+    title: { type: String, required: true },
+    description: { type: String, required: true },
+    url: { type: String, required: true },
+    icon: { type: String, required: true },
+  },
+  { _id: false }
+);
+
 const lessonSchema: SchemaDefinition = {
   title: { type: String, required: true },
   unitId: { type: String, required: true },
@@ -56,6 +73,7 @@ const lessonSchema: SchemaDefinition = {
   content: { type: [ContentBlockSchema], required: true },
   tips: { type: [String], default: [] },
   codeExamples: { type: [CodeExampleSchema], default: [] },
+  externalResources: { type: [ExternalResourceSchema], default: [] },
   practiceText: { type: String },
   practiceXP: { type: Number, default: 0 },
   practiceExercises: { type: Number, default: 0 },

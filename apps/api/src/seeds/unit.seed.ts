@@ -13,14 +13,7 @@ interface GeneratedModule {
   practice: any;
 }
 
-const colorPalette = [
-  ["#8B5CF6", "#6D28D9"],
-  ["#60A5FA", "#3B82F6"],
-  ["#A78BFA", "#7C3AED"],
-  ["#38BDF8", "#0EA5E9"],
-  ["#F472B6", "#DB2777"],
-  ["#FB923C", "#F97316"],
-];
+const colorPalette = ["#1CB0F6", "#58CC02", "#FF9600", "#CE82FF", "#FF4B4B"];
 
 async function generateModule(
   previousUnitId: string | null,
@@ -84,6 +77,14 @@ ${curriculumContext}
         "explanation": [
            { "type": "paragraph", "content": "<string, explicação clara do código>" }
         ]
+      }
+    ],
+    "externalResources": [
+      {
+        "title": "<string, título do recurso. Ex: 'MDN Docs - Variáveis'>",
+        "description": "<string, breve descrição do que é o recurso>",
+        "url": "<string, URL válida completa. Ex: 'https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Grammar_and_types'>",
+        "icon": "<string, emoji relevante. Ex: '📚', '📖', '💡'>"
       }
     ],
     "practiceText": "<string, texto de chamada para a prática, incentivando o aluno>",
@@ -193,6 +194,9 @@ export async function seedModules(count = 30) {
           generated.lesson.codeExamples.length
             ? generated.lesson.codeExamples
             : [],
+        externalResources: Array.isArray(generated.lesson?.externalResources)
+          ? generated.lesson.externalResources
+          : [],
         practiceText:
           generated.lesson?.practiceText?.trim() ||
           "Agora, pratique o que você aprendeu.",

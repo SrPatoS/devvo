@@ -1,7 +1,3 @@
-import Elysia, { AnyElysia } from "elysia";
-
-declare global {
-  type Group = AnyElysia | Elysia;
-}
+declare global {}
 
 export {};
