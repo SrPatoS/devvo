@@ -2,14 +2,17 @@ import {
   BookOpen,
   ChevronLeft,
   Code2,
+  ExternalLink,
+  FileText,
   Lightbulb,
   Play,
   Rocket,
-  Star,
   Trophy,
 } from "lucide-react-native";
 import React from "react";
 import {
+  Alert,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -68,6 +71,15 @@ export default function LessonPage() {
     });
   };
 
+  const handleLinkPress = async (url: string) => {
+    const supported = await Linking.canOpenURL(url);
+    if (supported) {
+      await Linking.openURL(url);
+    } else {
+      Alert.alert("Erro", `Não foi possível abrir a URL: ${url}`);
+    }
+  };
+
   const renderContentBlock = (block: ContentBlock, index: number) => {
     switch (block.type) {
       case "heading":
@@ -108,44 +120,49 @@ export default function LessonPage() {
   };
 
   return (
-    <FloatingBackgroundComponent>
+    <FloatingBackgroundComponent
+      statusBarColor="light"
+      statusBarBgColor={moduleData.color}
+    >
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity
-          onPress={() => router.push("/main/dashboard")}
-          style={styles.backButton}
-        >
-          <ChevronLeft color={theme.primary} size={20} />
-          <Text style={styles.backText}>Voltar aos Módulos</Text>
-        </TouchableOpacity>
+        <View style={{ backgroundColor: moduleData.color, width: "100%" }}>
+          <TouchableOpacity
+            onPress={() => router.push("/main/dashboard")}
+            style={styles.backButton}
+          >
+            <ChevronLeft color="white" size={20} />
+            <Text style={styles.backText}>Voltar aos Módulos</Text>
+          </TouchableOpacity>
 
-        <View style={styles.lessonHeader}>
-          <View style={styles.lessonTitleRow}>
+          <View style={styles.lessonHeader}>
+            <View style={styles.lessonTitleRow}>
+              <View style={[styles.iconBox, { backgroundColor: "white" }]}>
+                <Code2 color={moduleData.color} size={28} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.lessonTitle}>{lesson.title}</Text>
+              </View>
+            </View>
             <View
-              style={[styles.iconBox, { backgroundColor: moduleData.color }]}
+              style={{
+                marginTop: 10,
+                backgroundColor: "white",
+                padding: 15,
+                borderRadius: 15,
+                elevation: 3,
+              }}
             >
-              <Code2 color={theme.font} size={22} />
+              <View style={styles.progressRow}>
+                <Text style={styles.progressLabel}>Progresso da Lição</Text>
+                <Text style={styles.progressPercent}>
+                  {moduleData.progress * 100}%
+                </Text>
+              </View>
+              <ProgressComponent value={moduleData.progress} />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.moduleLabel}>Módulo: {moduleData.title}</Text>
-              <Text style={styles.lessonTitle}>{lesson.title}</Text>
-            </View>
-          </View>
-          <View style={styles.starsRow}>
-            {Array.from({ length: moduleData.stars }).map((_, i) => (
-              <Star key={i} color={theme.secondaryFont} size={18} />
-            ))}
-          </View>
-          <View style={{ marginTop: 10 }}>
-            <View style={styles.progressRow}>
-              <Text style={styles.progressLabel}>Progresso da Lição</Text>
-              <Text style={styles.progressPercent}>
-                {moduleData.progress * 100}%
-              </Text>
-            </View>
-            <ProgressComponent value={moduleData.progress} />
           </View>
         </View>
 
@@ -189,6 +206,42 @@ export default function LessonPage() {
           </View>
         )}
 
+        {lesson.externalResources?.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View
+                style={[styles.iconBox, { backgroundColor: theme.tertiary }]}
+              >
+                <FileText color={theme.font} size={22} />
+              </View>
+              <Text style={styles.sectionTitle}>Quer Aprender Mais?</Text>
+            </View>
+            <Text style={styles.sectionSubtitle}>
+              Confira estes recursos externos para aprofundar seu conhecimento.
+            </Text>
+
+            <View style={styles.resourceListContainer}>
+              {lesson.externalResources.map((resource, idx) => (
+                <TouchableOpacity
+                  key={idx}
+                  style={styles.resourceBox}
+                  onPress={() => handleLinkPress(resource.url)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.resourceIcon}>{resource.icon}</Text>
+                  <View style={styles.resourceTextContainer}>
+                    <Text style={styles.resourceTitle}>{resource.title}</Text>
+                    <Text style={styles.resourceDescription}>
+                      {resource.description}
+                    </Text>
+                  </View>
+                  <ExternalLink color={theme.secondaryFont} size={18} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        )}
+
         <LinearGradient
           colors={["#5b21b6", "#7c3aed"]}
           style={styles.practiceBox}
@@ -227,13 +280,10 @@ const styles = StyleSheet.create({
   backButton: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
+    padding: 10,
   },
-  backText: { color: theme.primary, marginLeft: 4 },
+  backText: { color: "white", marginLeft: 4 },
   lessonHeader: {
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderColor: "rgba(255,255,255,0.2)",
-    borderWidth: 1,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -243,9 +293,10 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 10,
     marginRight: 8,
+    backgroundColor: "white",
   },
-  moduleLabel: { color: theme.secondaryFont, fontSize: 12 },
-  lessonTitle: { color: theme.font, fontSize: 20, fontWeight: "600" },
+  moduleLabel: { color: "white", fontSize: 12 },
+  lessonTitle: { color: "white", fontSize: 20, fontWeight: "600" },
   starsRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -256,7 +307,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   progressLabel: { color: theme.secondaryFont, fontSize: 13 },
-  progressPercent: { color: theme.font, fontSize: 13 },
+  progressPercent: { color: theme.font, fontSize: 13, marginTop: 5 },
   section: {
     backgroundColor: "rgba(255,255,255,0.05)",
     borderColor: "rgba(255,255,255,0.2)",
@@ -275,6 +326,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "600",
     marginBottom: 10,
+  },
+  sectionSubtitle: {
+    color: theme.secondaryFont,
+    fontSize: 13,
+    marginBottom: 16,
   },
   heading1: {
     color: theme.font,
@@ -388,5 +444,32 @@ const styles = StyleSheet.create({
     backgroundColor: "#1e1b4b",
     padding: 12,
     borderRadius: 16,
+  },
+  resourceListContainer: {
+    gap: 12,
+  },
+  resourceBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.2)",
+    borderRadius: 12,
+    padding: 12,
+    gap: 12,
+  },
+  resourceIcon: {
+    fontSize: 24,
+  },
+  resourceTextContainer: {
+    flex: 1,
+  },
+  resourceTitle: {
+    color: theme.font,
+    fontWeight: "600",
+    fontSize: 14,
+    marginBottom: 2,
+  },
+  resourceDescription: {
+    color: theme.secondaryFont,
+    fontSize: 12,
   },
 });

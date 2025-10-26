@@ -1,6 +1,8 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
 
+import { theme } from "@/constants/theme";
+
 export function ProgressComponent({
   value,
   max = 100,
@@ -27,6 +29,6 @@ const styles = StyleSheet.create({
   },
   bar: {
     height: "100%",
-    backgroundColor: "rgba(0,0,0,0.96)",
+    backgroundColor: theme.primary,
   },
 });
