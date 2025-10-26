@@ -4,6 +4,8 @@ import { StyleSheet } from "react-native";
 
 import { theme } from "@/constants/theme";
 
+import { LogoComponent } from "@/components/ui/logo.component";
+
 import { AvatarComponent } from "./avatar.component";
 
 const mockUrl =
@@ -22,27 +24,38 @@ export const HeaderComponent = () => {
               Continue explorando o mundo do código
             </Text>
           </View>
-          <TouchableOpacity
-            onPress={onNavigateToProfile}
-            style={styles.profileBtn}
+          <View
+            style={{
+              flex: 1,
+              flexDirection: "row",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: 5,
+            }}
           >
-            <AvatarComponent src={mockUrl} fallback={"EX"} />
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={onNavigateToProfile}
+              style={styles.profileBtn}
+            >
+              <AvatarComponent size={58} src={mockUrl} fallback={"EX"} />
+            </TouchableOpacity>
+            <LogoComponent size={25} />
+          </View>
         </View>
 
         <View style={styles.statsCard}>
           <View style={styles.statItem}>
-            <Trophy color={theme.primary} size={24} />
+            <Trophy color={theme.indicator} size={24} />
             <Text style={styles.statValue}>5</Text>
             <Text style={styles.statLabel}>Estrelas</Text>
           </View>
           <View style={styles.statItem}>
-            <Award color={theme.primary} size={24} />
+            <Award color={theme.indicator} size={24} />
             <Text style={styles.statValue}>Nível 2</Text>
             <Text style={styles.statLabel}>Explorador</Text>
           </View>
           <View style={styles.statItem}>
-            <Sparkles color={theme.primary} size={24} />
+            <Sparkles color={theme.indicator} size={24} />
             <Text style={styles.statValue}>320 XP</Text>
             <Text style={styles.statLabel}>Pontos</Text>
           </View>
@@ -80,8 +93,8 @@ const styles = StyleSheet.create({
   statsCard: {
     flexDirection: "row",
     justifyContent: "space-between",
-    backgroundColor: theme.container,
-    borderRadius: 16,
+    backgroundColor: theme.background,
+    borderRadius: 15,
     padding: 12,
     borderWidth: 1,
     borderColor: theme.border,

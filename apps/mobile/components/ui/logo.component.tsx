@@ -5,10 +5,10 @@ import { StyleSheet, View } from "react-native";
 import { theme } from "@/constants/theme";
 import { LinearGradient } from "expo-linear-gradient";
 
-export function LogoComponent() {
+export function LogoComponent({ size = 48 }: { size?: number }) {
   return (
     <View style={styles.logoCircle}>
-      <Rocket size={48} color="white" />
+      <Rocket size={size} color="white" />
     </View>
   );
 }
@@ -17,7 +17,6 @@ const styles = StyleSheet.create({
   logoCircle: {
     borderRadius: 16,
     padding: 16,
-    marginBottom: 12,
     backgroundColor: theme.secondary,
   },
 });

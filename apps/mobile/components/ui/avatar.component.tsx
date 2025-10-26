@@ -1,5 +1,7 @@
 import { Image, StyleSheet, Text, View } from "react-native";
 
+import { theme } from "@/constants/theme";
+
 export function AvatarComponent({
   src,
   fallback,
@@ -14,7 +16,7 @@ export function AvatarComponent({
       source={{ uri: src }}
       style={[
         styles.avatar,
-        { width: size, height: size, borderRadius: size / 2 },
+        { width: size, height: size, borderRadius: size / 3 },
       ]}
     />
   ) : (
