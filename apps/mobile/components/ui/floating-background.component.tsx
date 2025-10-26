@@ -1,4 +1,4 @@
-import { Code2, Rocket, Sparkles, Trophy } from "lucide-react-native";
+import { Code2, Trophy } from "lucide-react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 import Animated, {
@@ -12,7 +12,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { theme } from "@/constants/theme";
 import { ColorHelper } from "@/helpers/color.helper";
-import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 
 interface FloatingBackgroundProps {
