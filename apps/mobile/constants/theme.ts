@@ -14,7 +14,7 @@ export const theme = {
     googleButtonText: "#fff",
     shadow: "#000000",
   },
-  background: "#fff",
+  background: "#F7F7F7",
   primary: "#1CB0F6",
   secondary: "#58CC02",
   indicator: "#FFC800",

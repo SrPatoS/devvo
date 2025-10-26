@@ -1,14 +1,12 @@
 import React, { ReactNode } from "react";
-import { StyleSheet, TouchableOpacity, ViewStyle } from "react-native";
-
-import { LinearGradient } from "expo-linear-gradient";
+import { StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
 
 interface AltButtonProps {
   children: ReactNode;
   onPress?: () => void;
   disabled?: boolean;
   style?: ViewStyle | ViewStyle[];
-  colors?: [string, string];
+  colors?: string;
 }
 
 export const AltButtonComponent: React.FC<AltButtonProps> = ({
@@ -16,8 +14,10 @@ export const AltButtonComponent: React.FC<AltButtonProps> = ({
   onPress,
   disabled,
   style,
-  colors = ["#3b82f6", "#2563eb"],
+  colors = "#3b82f6",
 }) => {
+  const backgroundColor = disabled ? "#4b5563" : colors;
+
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -25,12 +25,9 @@ export const AltButtonComponent: React.FC<AltButtonProps> = ({
       style={[styles.touchable, style]}
       activeOpacity={0.7}
     >
-      <LinearGradient
-        colors={disabled ? ["#4b5563", "#4b5563"] : colors}
-        style={styles.gradient}
-      >
+      <View style={[styles.buttonBody, { backgroundColor: backgroundColor }]}>
         {children}
-      </LinearGradient>
+      </View>
     </TouchableOpacity>
   );
 };
@@ -40,7 +37,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
   },
-  gradient: {
+  buttonBody: {
     height: 40,
     justifyContent: "center",
     alignItems: "center",

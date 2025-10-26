@@ -123,9 +123,11 @@ export default function LessonPage() {
 
         <View style={styles.lessonHeader}>
           <View style={styles.lessonTitleRow}>
-            <LinearGradient colors={moduleData.color} style={styles.iconBox}>
+            <View
+              style={[styles.iconBox, { backgroundColor: moduleData.color }]}
+            >
               <Code2 color={theme.font} size={22} />
-            </LinearGradient>
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.moduleLabel}>Módulo: {moduleData.title}</Text>
               <Text style={styles.lessonTitle}>{lesson.title}</Text>
@@ -207,7 +209,7 @@ export default function LessonPage() {
           </View>
           <AltButtonComponent
             style={{ marginTop: 5 }}
-            colors={[theme.primary, theme.secondary]}
+            colors={theme.primary}
             onPress={navigateToPractice}
           >
             <Play size={20} color="black" style={{ marginRight: 6 }} />
@@ -342,7 +344,12 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: "center",
   },
-  tipText: { color: theme.secondaryFont, fontSize: 13, flex: 1, lineHeight: 18 },
+  tipText: {
+    color: theme.secondaryFont,
+    fontSize: 13,
+    flex: 1,
+    lineHeight: 18,
+  },
   exampleBox: {
     backgroundColor: "rgba(0,0,0,0.2)",
     borderRadius: 16,

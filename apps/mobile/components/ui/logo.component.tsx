@@ -3,7 +3,6 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 
 import { theme } from "@/constants/theme";
-import { LinearGradient } from "expo-linear-gradient";
 
 export function LogoComponent({ size = 48 }: { size?: number }) {
   return (

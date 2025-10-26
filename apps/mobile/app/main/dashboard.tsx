@@ -3,7 +3,6 @@ import React, { useCallback, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 
 import { theme } from "@/constants/theme";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
 import { IconComponent } from "@/components/icons/icon.component";
@@ -34,74 +33,79 @@ export default function Modules() {
   };
 
   const renderModule = ({ item }: { item: Unit }) => (
-    <View
-      style={[styles.moduleCard, item.status === "locked" && { opacity: 0.5 }]}
-    >
-      <View style={styles.moduleHeader}>
-        <LinearGradient colors={item.color} style={styles.moduleIcon}>
-          {item.status === "locked" ? (
-            <Lock size={28} color="#fff" />
-          ) : (
-            <IconComponent icon={item.icon} />
-          )}
-        </LinearGradient>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.moduleTitle}>{item.title}</Text>
-          <View style={{ flexDirection: "row" }}>
-            {Array.from({ length: item.totalStars }).map((_, i) => (
-              <Star
-                key={i}
-                size={16}
-                color={i < item.stars ? "#facc15" : "#a78bfa"}
-                fill={i < item.stars ? "#facc15" : "transparent"}
-              />
-            ))}
-          </View>
-        </View>
-      </View>
-
-      {item.status !== "locked" && (
-        <View style={styles.progressContainer}>
-          <View style={styles.progressHeader}>
-            <Text style={styles.progressText}>Progresso</Text>
-            <Text style={styles.progressText}>{item.progress}%</Text>
-          </View>
-          <ProgressComponent value={item.progress} />
-        </View>
-      )}
-
-      <AltButtonComponent
-        onPress={() => {
-          if (item.status !== "locked") onNavigateToLesson(item);
-        }}
-        disabled={item.status === "locked"}
-        colors={item.color}
+    <View style={{ flex: 1, alignItems: "center", marginTop: 10 }}>
+      <View
+        style={[
+          styles.moduleCard,
+          item.status === "locked" && { opacity: 0.5 },
+        ]}
       >
-        {item.status === "locked" && (
-          <>
-            <Lock size={16} color="#fff" />
-            <Text style={styles.btnText}> Bloqueado</Text>
-          </>
+        <View style={styles.moduleHeader}>
+          <View style={[styles.moduleIcon, { backgroundColor: item.color }]}>
+            {item.status === "locked" ? (
+              <Lock size={28} color="#fff" />
+            ) : (
+              <IconComponent icon={item.icon} />
+            )}
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.moduleTitle}>{item.title}</Text>
+            <View style={{ flexDirection: "row" }}>
+              {Array.from({ length: item.totalStars }).map((_, i) => (
+                <Star
+                  key={i}
+                  size={16}
+                  color={i < item.stars ? "#facc15" : "#a78bfa"}
+                  fill={i < item.stars ? "#facc15" : "transparent"}
+                />
+              ))}
+            </View>
+          </View>
+        </View>
+
+        {item.status !== "locked" && (
+          <View style={styles.progressContainer}>
+            <View style={styles.progressHeader}>
+              <Text style={styles.progressText}>Progresso</Text>
+              <Text style={styles.progressText}>{item.progress}%</Text>
+            </View>
+            <ProgressComponent value={item.progress} />
+          </View>
         )}
-        {item.status === "available" && (
-          <>
-            <Text style={styles.btnText}>Começar </Text>
-            <ChevronRight size={16} color="#fff" />
-          </>
-        )}
-        {item.status === "in-progress" && (
-          <>
-            <Text style={styles.btnText}>Continuar </Text>
-            <ChevronRight size={16} color="#fff" />
-          </>
-        )}
-        {item.status === "completed" && (
-          <>
-            <Text style={styles.btnText}>Revisar </Text>
-            <ChevronRight size={16} color="#fff" />
-          </>
-        )}
-      </AltButtonComponent>
+
+        <AltButtonComponent
+          onPress={() => {
+            if (item.status !== "locked") onNavigateToLesson(item);
+          }}
+          disabled={item.status === "locked"}
+          colors={item.color}
+        >
+          {item.status === "locked" && (
+            <>
+              <Lock size={16} color="white" />
+              <Text style={styles.btnText}> Bloqueado</Text>
+            </>
+          )}
+          {item.status === "available" && (
+            <>
+              <Text style={styles.btnText}>Começar </Text>
+              <ChevronRight size={16} color="white" />
+            </>
+          )}
+          {item.status === "in-progress" && (
+            <>
+              <Text style={styles.btnText}>Continuar </Text>
+              <ChevronRight size={16} color="white" />
+            </>
+          )}
+          {item.status === "completed" && (
+            <>
+              <Text style={styles.btnText}>Revisar </Text>
+              <ChevronRight size={16} color="white" />
+            </>
+          )}
+        </AltButtonComponent>
+      </View>
     </View>
   );
 
@@ -115,7 +119,10 @@ export default function Modules() {
         renderItem={renderModule}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={<HeaderComponent />}
-        contentContainerStyle={{ padding: 0, paddingBottom: 60 }}
+        contentContainerStyle={{
+          padding: 0,
+          paddingBottom: 60,
+        }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -132,12 +139,12 @@ export default function Modules() {
 
 const styles = StyleSheet.create({
   moduleCard: {
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: theme.background,
     borderRadius: 16,
     padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
+    borderWidth: 2,
+    borderColor: theme.border,
+    width: "95%",
   },
   moduleHeader: {
     flexDirection: "row",
@@ -169,7 +176,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   btnText: {
-    color: theme.font,
+    color: "white",
     fontWeight: "600",
   },
 });

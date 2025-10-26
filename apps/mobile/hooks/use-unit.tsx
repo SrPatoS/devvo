@@ -37,6 +37,14 @@ export interface Lesson {
   practiceXP: number;
   practiceExercises: number;
   practice: PracticeItem;
+  externalResources: ExternalResource[];
+}
+
+export interface ExternalResource {
+  title: string;
+  description: string;
+  url: string;
+  icon: string;
 }
 
 export interface Unit {
@@ -47,7 +55,7 @@ export interface Unit {
   stars: number;
   totalStars: number;
   status: "locked" | "available" | "in-progress" | "completed";
-  color: [string, string];
+  color: string;
   lesson: Lesson;
 }
 
