@@ -20,9 +20,8 @@ import {
   View,
 } from "react-native";
 
-import { useLocalSearchParams, useRouter } from "expo-router";
-
 import { theme } from "@/constants/theme";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
@@ -200,7 +199,7 @@ export default function PracticePage() {
               <>
                 <AltButtonComponent
                   onPress={navigateToModules}
-                  colors={[theme.primary, theme.secondary]}
+                  colors={theme.primary}
                 >
                   <Trophy size={20} color="black" />
                   <Text style={[styles.btnText, { color: "black" }]}>
@@ -218,12 +217,12 @@ export default function PracticePage() {
 
             {isError && (
               <View style={styles.statusContainer}>
-                <Text style={[styles.statusText, { color: theme.error }]}>
+                <Text style={[styles.statusText, { color: theme.errorText }]}>
                   Erro ao salvar.
                 </Text>
                 <AltButtonComponent
                   onPress={executeSave}
-                  colors={[theme.primary, theme.secondary]}
+                  colors={theme.primary}
                   style={{ marginTop: 12 }}
                 >
                   <Text style={[styles.btnText, { color: theme.font }]}>
@@ -268,8 +267,8 @@ export default function PracticePage() {
                   <Heart
                     key={i}
                     size={20}
-                    color={i < hearts ? theme.error : theme.border}
-                    fill={i < hearts ? theme.error : "transparent"}
+                    color={i < hearts ? theme.errorText : theme.border}
+                    fill={i < hearts ? theme.errorText : "transparent"}
                   />
                 ))}
               </View>
@@ -307,8 +306,10 @@ export default function PracticePage() {
                 ]}
               >
                 <Text style={styles.optionText}>{option}</Text>
-                {showCorrect && <CheckCircle2 color={theme.success} size={24} />}
-                {showIncorrect && <XCircle color={theme.error} size={24} />}
+                {showCorrect && (
+                  <CheckCircle2 color={theme.secondary} size={24} />
+                )}
+                {showIncorrect && <XCircle color={theme.errorText} size={24} />}
               </TouchableOpacity>
             );
           })}
@@ -327,7 +328,7 @@ export default function PracticePage() {
             <Text style={styles.feedbackText}>{question.explanation}</Text>
             <AltButtonComponent
               onPress={handleNextQuestion}
-              colors={[theme.primary, theme.secondary]}
+              colors={theme.primary}
               style={{ marginTop: 12 }}
             >
               <Text style={[styles.btnText, { color: theme.font }]}>
@@ -412,11 +413,11 @@ const styles = StyleSheet.create({
     borderColor: theme.primary,
   },
   correctOption: {
-    borderColor: theme.success,
+    borderColor: theme.secondary,
     backgroundColor: "rgba(34,197,94,0.2)",
   },
   incorrectOption: {
-    borderColor: theme.error,
+    borderColor: theme.errorText,
     backgroundColor: "rgba(239,68,68,0.2)",
   },
   optionText: { color: theme.font, fontSize: 16, flex: 1 },
@@ -428,11 +429,11 @@ const styles = StyleSheet.create({
   },
   correctFeedback: {
     backgroundColor: "rgba(34,197,94,0.2)",
-    borderColor: theme.success,
+    borderColor: theme.secondary,
   },
   incorrectFeedback: {
     backgroundColor: "rgba(239,68,68,0.2)",
-    borderColor: theme.error,
+    borderColor: theme.errorText,
   },
   feedbackTitle: {
     color: theme.font,
