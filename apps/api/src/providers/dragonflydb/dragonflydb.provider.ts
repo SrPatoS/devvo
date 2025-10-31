@@ -1,7 +1,7 @@
-import type { IProvider } from "../provider.ts";
 import Redis from "ioredis";
 import { environment } from "../../environment.ts";
 import { logger } from "../../logger.ts";
+import type { IProvider } from "../provider.ts";
 
 export class DragonflyDbProvider implements IProvider {
   client!: Redis;

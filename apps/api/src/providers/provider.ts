@@ -1,5 +1,5 @@
-import { MongodbProvider } from "./mongodb/mongodb.provider.ts";
 import { DragonflyDbProvider } from "./dragonflydb/dragonflydb.provider.ts";
+import { MongodbProvider } from "./mongodb/mongodb.provider.ts";
 
 export interface IProvider {
   awake: () => Promise<void> | void;

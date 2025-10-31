@@ -7,7 +7,6 @@ import { environment } from "./environment.ts";
 import { logger } from "./logger.ts";
 import { providers } from "./providers/provider.ts";
 import { route } from "./route.ts";
-import { seedModules } from "./seeds/unit.seed.ts";
 
 const main = async () => {
   z.config(pt());
@@ -20,8 +19,6 @@ const main = async () => {
       return provider.awake();
     })
   );
-
-  //await seedModules();
 
   server.route("/", route);
 
