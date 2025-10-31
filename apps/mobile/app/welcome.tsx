@@ -1,18 +1,10 @@
 import { Code2, Rocket, Sparkles, Trophy } from "lucide-react-native";
 import React from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { theme } from "@/constants/theme";
-import { LinearGradient } from "expo-linear-gradient";
 import { Link } from "expo-router";
 
-import { GoogleIconComponent } from "@/components/icons/google-icon.component";
 import { Button } from "@/components/ui/button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { GoogleButtonComponent } from "@/components/ui/google-button.component";
@@ -61,7 +53,7 @@ export default function Welcome() {
             </View>
           </View>
 
-          <Button>
+          <Button onPress={onNavigateToSignup}>
             <Rocket size={20} color="white" style={{ marginRight: 6 }} />
             <Text style={styles.primaryButtonText}>
               <Link push href={"/auth/signup"}>

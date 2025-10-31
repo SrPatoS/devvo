@@ -6,12 +6,15 @@ import { theme } from "@/constants/theme";
 
 import { LogoComponent } from "@/components/ui/logo.component";
 
+import { useUserLevel } from "@/hooks/use-user-level";
+
 import { AvatarComponent } from "./avatar.component";
 
 const mockUrl =
   "https://static.wikia.nocookie.net/dublagempedia/images/9/9b/Maxresdefault_%282%29lk.jpg/revision/latest?cb=20220929174018&path-prefix=pt-br";
 
 export const HeaderComponent = () => {
+  const { data: userLevel } = useUserLevel();
   const onNavigateToProfile = () => {};
 
   return (
@@ -46,17 +49,17 @@ export const HeaderComponent = () => {
         <View style={styles.statsCard}>
           <View style={styles.statItem}>
             <Trophy color={theme.indicator} size={24} />
-            <Text style={styles.statValue}>5</Text>
+            <Text style={styles.statValue}>{userLevel?.stars}</Text>
             <Text style={styles.statLabel}>Estrelas</Text>
           </View>
           <View style={styles.statItem}>
             <Award color={theme.indicator} size={24} />
-            <Text style={styles.statValue}>Nível 2</Text>
-            <Text style={styles.statLabel}>Explorador</Text>
+            <Text style={styles.statValue}>Nível {userLevel?.level}</Text>
+            <Text style={styles.statLabel}>{userLevel?.levelTitle}</Text>
           </View>
           <View style={styles.statItem}>
             <Sparkles color={theme.indicator} size={24} />
-            <Text style={styles.statValue}>320 XP</Text>
+            <Text style={styles.statValue}>{userLevel?.xp ?? 0}</Text>
             <Text style={styles.statLabel}>Pontos</Text>
           </View>
         </View>
