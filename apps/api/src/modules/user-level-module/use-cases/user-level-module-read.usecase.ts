@@ -5,7 +5,8 @@ import { UserLevelModuleModel } from "../user-level-module.schema.ts";
 type UserLevelRead = {
   xp: number;
   stars: number;
-  level: string;
+  level: number;
+  levelTitle: string;
 };
 
 export class UserLevelModuleReadUseCase {
@@ -65,7 +66,8 @@ export class UserLevelModuleReadUseCase {
             _id: 0,
             xp: "$xpEarned",
             stars: { $trunc: ["$stars", 1] },
-            level: { $first: "$level.title" },
+            levelTitle: { $first: "$level.title" },
+            level: { $first: "$level.level" },
           },
         },
       ]).exec()) as UserLevelRead[],

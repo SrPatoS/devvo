@@ -14,5 +14,12 @@ export async function userLevelSeed() {
     { title: "Lenda da Programação", xpRequired: 20000 },
   ];
 
-  await UserLevelModuleModel.insertMany(levels);
+  await UserLevelModuleModel.insertMany(
+    levels.map((item, index) => {
+      return {
+        ...item,
+        level: index + 1,
+      };
+    })
+  );
 }
