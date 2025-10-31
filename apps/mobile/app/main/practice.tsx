@@ -246,13 +246,13 @@ export default function PracticePage() {
   }
 
   return (
-    <SafeAreaView style={{ backgroundColor: moduleData.color }}>
+    <SafeAreaView style={{ backgroundColor: moduleData.color, flex: 1 }}>
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 100, gap: 15 }}
         showsVerticalScrollIndicator={false}
       >
         <TouchableOpacity onPress={navigateToLesson} style={styles.backButton}>
-          <ChevronLeft color={theme.primary} size={20} />
+          <ChevronLeft color="white" size={20} />
           <Text style={styles.backText}>Voltar</Text>
         </TouchableOpacity>
 
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 16,
   },
-  backText: { color: theme.primary, marginLeft: 4, fontSize: 16 },
+  backText: { color: "white", marginLeft: 4, fontSize: 16 },
   headerProgress: {
     backgroundColor: theme.background,
     borderRadius: 16,
