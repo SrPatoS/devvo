@@ -1,9 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { Alert } from "react-native";
 
 import api from "@/libs/axios";
 import { ApiErrorResponse, ApiResponseType } from "@/types/api-response.type";
-import { AxiosError } from "axios";
 
 interface SignupCredentials {
   email: string;

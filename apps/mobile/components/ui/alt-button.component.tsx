@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   buttonBody: {
-    height: 40,
+    height: 45,
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "row",

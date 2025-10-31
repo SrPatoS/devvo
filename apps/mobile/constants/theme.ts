@@ -5,7 +5,7 @@ export const theme = {
     backgroundGradient: ["#0d0d0d", "#1a1a1a", "#262626"] as Gradient,
     cardBg: "rgba(30,30,30,0.85)",
     purpleAccent: "rgba(138,43,226,0.2)",
-    neonPurple: "#7b2cbf",
+    neonPurple: "#CE82FF",
     textPrimary: "#ffffff",
     textSecondary: "rgba(255,255,255,0.7)",
     error: "#ff6b6b",
@@ -25,4 +25,6 @@ export const theme = {
   icon: "rgba(201,201,201,0.81)",
   errorText: "rgba(255,140,140,0.76)",
   tertiary: "#E0E0E0",
+  codeBackground: "#2D2D2D",
+  codeText: "#58CC02",
 };
