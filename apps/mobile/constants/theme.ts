@@ -24,7 +24,9 @@ export const theme = {
   container: "rgba(243,243,243,0.81)",
   icon: "rgba(201,201,201,0.81)",
   errorText: "rgba(255,140,140,0.76)",
+  errorRed: "rgba(255,105,105,0.95)",
   tertiary: "#E0E0E0",
   codeBackground: "#2D2D2D",
-  codeText: "#58CC02",
+  codeText: "#49CC02",
+  finishedPractice: "#FFC800",
 };
