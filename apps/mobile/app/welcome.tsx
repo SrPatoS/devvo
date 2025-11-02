@@ -3,7 +3,7 @@ import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { theme } from "@/constants/theme";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 
 import { Button } from "@/components/ui/button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
@@ -12,10 +12,13 @@ import { LogoComponent } from "@/components/ui/logo.component";
 import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
 
 export default function Welcome() {
+  const router = useRouter();
   const onNavigateToLogin = () => {};
 
   const onNavigateToSignup = () => {};
-  const onGoogleSignIn = () => {};
+  const onSuccessLogin = () => {
+    router.replace("/main/dashboard");
+  };
 
   return (
     <FloatingBackgroundComponent>
@@ -68,7 +71,7 @@ export default function Welcome() {
             <View style={styles.divider} />
           </View>
 
-          <GoogleButtonComponent onPress={onGoogleSignIn} />
+          <GoogleButtonComponent onSuccess={onSuccessLogin} />
 
           <Text style={styles.loginText}>
             Já tem uma conta?{" "}

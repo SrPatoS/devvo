@@ -1,6 +1,7 @@
 import { useNetInfo } from "@react-native-community/netinfo";
 import { WifiOff } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { usePing } from "@/hooks/use-ping";
 
@@ -10,23 +11,27 @@ export function ConnectionStatusBannerComponent() {
 
   if (netInfo.isConnected === false || isError) {
     return (
-      <View style={styles.connectionBanner}>
-        <WifiOff color="#fff" size={16} />
-        <Text style={styles.connectionText}>
-          Você está offline. Verifique sua conexão.
-        </Text>
-      </View>
+      <SafeAreaView>
+        <View style={styles.connectionBanner}>
+          <WifiOff color="#fff" size={16} />
+          <Text style={styles.connectionText}>
+            Você está offline. Verifique sua conexão.
+          </Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
   if (!serverConnected) {
     return (
-      <View style={styles.connectionBanner}>
-        <WifiOff color="#fff" size={16} />
-        <Text style={styles.connectionText}>
-          Parece que houve um erro ao conectar com o servidor.
-        </Text>
-      </View>
+      <SafeAreaView>
+        <View style={styles.connectionBanner}>
+          <WifiOff color="#fff" size={16} />
+          <Text style={styles.connectionText}>
+            Parece que houve um erro ao conectar com o servidor.
+          </Text>
+        </View>
+      </SafeAreaView>
     );
   }
 

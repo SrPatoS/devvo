@@ -9,7 +9,7 @@ import { environment } from "@/environment/environment";
 import { useLogin } from "@/hooks/use-login";
 
 export function useGoogleAuth() {
-  const { mutateAsync: login, isPending, error, isSuccess } = useLogin();
+  const { mutateAsync: login, isPending, error } = useLogin();
 
   const handlerSingIn = async (onSuccess?: Function) => {
     try {
@@ -20,12 +20,16 @@ export function useGoogleAuth() {
       const response = await GoogleSignin.signIn();
 
       if (isSuccessResponse(response)) {
-        await login({
-          token: response.data.idToken as string,
-        });
+        try {
+          await login({
+            token: response.data.idToken as string,
+          });
 
-        if (isSuccess && onSuccess) {
-          onSuccess();
+          if (onSuccess) {
+            onSuccess();
+          }
+        } catch (error) {
+          Alert.alert("Erro ao entrar com o Google");
         }
       }
     } catch (err) {

@@ -38,7 +38,9 @@ export default function SignupScreen() {
 
   const { mutateAsync: signup, isPending, error, isSuccess } = useSignup();
   const router = useRouter();
-  const onGoogleSignIn = () => {};
+  const onSuccessLogin = () => {
+    router.replace("/main/dashboard");
+  };
 
   const onSubmit = async (data: SignupFormValues) => {
     await signup(data).catch(() => {});
@@ -174,7 +176,7 @@ export default function SignupScreen() {
             <View style={styles.divider} />
           </View>
 
-          <GoogleButtonComponent onPress={onGoogleSignIn} />
+          <GoogleButtonComponent onSuccess={onSuccessLogin} />
 
           <Text style={styles.loginText}>
             Já tem uma conta?{" "}
