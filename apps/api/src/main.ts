@@ -22,6 +22,8 @@ const main = async () => {
 
   server.route("/", route);
 
+  server.get("/ping", (c) => c.json({ success: true }));
+
   process.on("exit", async () => {
     await Promise.all(
       providers.map((provider) => {
