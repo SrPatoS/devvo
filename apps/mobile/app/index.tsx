@@ -10,16 +10,14 @@ export default function Index() {
   const { isAuthenticated, loading } = useSession();
 
   useEffect(() => {
-    if (!loading && isAuthenticated) {
+    if (loading) return;
+
+    if (isAuthenticated) {
       router.replace("/main/dashboard");
+    } else {
+      router.replace("/welcome");
     }
-  }, [isAuthenticated, loading]);
-
-  if (loading) return null;
-
-  useEffect(() => {
-    router.replace("/welcome");
-  }, [router]);
+  }, [isAuthenticated, loading, router]);
 
   return null;
 }
