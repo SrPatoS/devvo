@@ -4,20 +4,33 @@ import api from "@/libs/axios";
 import { ApiErrorResponse } from "@/types/api-response.type";
 import * as SecureStore from "expo-secure-store";
 
-type LoginCredentials = {
-  email: string;
-  password: string;
-};
+type LoginCredentials =
+  | {
+      email: string;
+      password: string;
+    }
+  | {
+      token: string;
+    };
 
 type LoginResponse = {
   token: string;
   refreshToken: string;
 };
 
-export function useLogin() {
+export enum UserAuthOption {
+  DEFAULT = "default",
+  GOOGLE = "google",
+}
+
+export function useLogin(authOption: UserAuthOption = UserAuthOption.DEFAULT) {
   return useMutation<LoginResponse, ApiErrorResponse, LoginCredentials>({
     mutationFn: async (credentials: LoginCredentials) => {
-      const response = await api.post("/auth/login", credentials);
+      const endpoint =
+        authOption === UserAuthOption.GOOGLE
+          ? "/auth/google"
+          : "/auth/google-auth";
+      const response = await api.post(endpoint, credentials);
       const { token, refreshToken } = response.data.data;
 
       await SecureStore.setItemAsync("token", token);

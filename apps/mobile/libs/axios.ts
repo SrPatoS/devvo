@@ -19,6 +19,16 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
+api.interceptors.request.use((request) => {
+  if (environment.enabledApiLogs) {
+    console.log(
+      `[REQUEST] ${request.method?.toUpperCase()} ${request.url}`,
+      request.data || request.params || "",
+    );
+  }
+  return request;
+});
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {

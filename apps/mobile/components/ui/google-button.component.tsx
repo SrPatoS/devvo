@@ -1,22 +1,29 @@
 import React from "react";
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  TouchableOpacityProps,
-} from "react-native";
+import { StyleSheet, Text, TouchableOpacity } from "react-native";
 
 import { theme } from "@/constants/theme";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
 
+import { useGoogleAuth } from "@/hooks/use-google-auth";
+
 interface ButtonProps {
   onPress?: () => void;
+  onSuccess?: () => void;
 }
 
 export function GoogleButtonComponent(props: ButtonProps) {
+  const { handlerSingIn, isPending } = useGoogleAuth();
+  const onGoogleSignIn = async () => {
+    await handlerSingIn(props.onSuccess);
+  };
+
   return (
-    <TouchableOpacity onPress={props.onPress} style={styles.googleButton}>
+    <TouchableOpacity
+      disabled={isPending}
+      onPress={props.onPress ?? onGoogleSignIn}
+      style={styles.googleButton}
+    >
       <GoogleIconComponent />
       <Text style={styles.googleText}>Entrar com Google</Text>
     </TouchableOpacity>

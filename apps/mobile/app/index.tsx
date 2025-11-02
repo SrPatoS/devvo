@@ -1,21 +1,13 @@
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import Animated, { FadeIn } from "react-native-reanimated";
+import { useEffect } from "react";
+
+import { useRouter } from "expo-router";
 
 export default function Index() {
-  return (
-    <SafeAreaProvider>
-      <SafeAreaView>
-        <Animated.View
-          entering={FadeIn.duration(5000)}
-          style={{
-            width: 100,
-            height: 100,
-            backgroundColor: 'tomato',
-            alignSelf: 'center',
-            marginTop: 100,
-          }}
-        />
-      </SafeAreaView>
-    </SafeAreaProvider>
-  )
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace("/welcome");
+  }, [router]);
+
+  return null;
 }

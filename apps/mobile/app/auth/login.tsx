@@ -1,27 +1,19 @@
 import { Lock, Mail, Rocket } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { theme } from "@/constants/theme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import { z } from "zod";
 
-import { GoogleIconComponent } from "@/components/icons/google-icon.component";
 import { Button } from "@/components/ui/button.component";
 import { ErrorComponent } from "@/components/ui/error";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { GoogleButtonComponent } from "@/components/ui/google-button.component";
 import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
-import { TransparentCardComponent } from "@/components/ui/transparent-card.component";
 
 import { useLogin } from "@/hooks/use-login";
 
@@ -44,14 +36,17 @@ export default function LoginScreen() {
   });
   const { mutateAsync: login, isPending, error } = useLogin();
   const router = useRouter();
-  const onGoogleSignIn = () => {};
 
   const onSubmit = async (data: LoginFormValues) => {
     await login(data)
       .then(() => {
-        router.replace("/main/dashboard");
+        onSuccessLogin();
       })
-      .catch((err) => {});
+      .catch(() => {});
+  };
+
+  const onSuccessLogin = () => {
+    router.replace("/main/dashboard");
   };
 
   return (
@@ -136,7 +131,7 @@ export default function LoginScreen() {
             <View style={styles.divider} />
           </View>
 
-          <GoogleButtonComponent onPress={onGoogleSignIn} />
+          <GoogleButtonComponent onSuccess={onSuccessLogin} />
 
           <Text style={styles.loginText}>
             Não tem uma conta?{" "}
