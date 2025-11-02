@@ -10,6 +10,10 @@ export const AuthRefreshValidationSchema = z.object({
   expiredAccessToken: z.string(),
 });
 
+export const GoogleAuthValidationSchema = z.object({
+  token: z.string(),
+});
+
 export const AuthLogoutValidationSchema = z.object({
   refreshToken: z.string(),
 });

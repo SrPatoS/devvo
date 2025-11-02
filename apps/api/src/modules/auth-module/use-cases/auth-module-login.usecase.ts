@@ -1,12 +1,6 @@
 import type { AuthLoginValidation } from "../auth-module.validation.ts";
-import {
-  type UserModule,
-  UserModuleModel,
-} from "../../user-module/user-module.schema.ts";
-import {
-  BadRequestError,
-  NotFoundError,
-} from "../../../application/error/application.error.ts";
+import { UserAuthOption, type UserModule, UserModuleModel, } from "../../user-module/user-module.schema.ts";
+import { BadRequestError, NotFoundError, } from "../../../application/error/application.error.ts";
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import { environment } from "../../../environment.ts";
@@ -15,7 +9,7 @@ import crypto from "crypto";
 import { AuthModuleModel } from "../auth-module.schema.ts";
 
 export class AuthModuleLoginUseCase {
-  async handle(data: AuthLoginValidation): Promise<ApiResponse> {
+  async handle(data: AuthLoginValidation, auth: UserAuthOption = UserAuthOption.DEFAULT): Promise<ApiResponse> {
     const findUser = <UserModule>await UserModuleModel.findOne({
       email: data.email,
       isActive: true,
@@ -27,12 +21,14 @@ export class AuthModuleLoginUseCase {
       });
     }
 
-    const checkPassword = await argon2.verify(findUser.password, data.password);
+    if(auth === UserAuthOption.DEFAULT) {
+      const checkPassword = await argon2.verify(findUser.password, data.password);
 
-    if (!checkPassword) {
-      throw new BadRequestError({
-        message: "Email ou senha incorreta!",
-      });
+      if (!checkPassword) {
+        throw new BadRequestError({
+          message: "Email ou senha incorreta!",
+        });
+      }
     }
 
     const payload: Object = {

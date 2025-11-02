@@ -21,4 +21,5 @@ export const environment = {
         1000
   ),
   geminiApiKey: process.env.GEMINI_API_KEY ?? "",
+  googleAuthWebId: process.env.GOOGLE_AUTH_ID ?? "",
 };

@@ -1,8 +1,9 @@
 import type { Context } from "hono";
-import { AuthModuleLoginUseCase } from "./use-cases/auth-module-login.usecase.ts";
-import { AuthModuleRefreshTokenUseCase } from "./use-cases/auth-module-refresh-token.use-case.ts";
 import { getIpFromContext } from "../../application/helper/ip.helper.ts";
+import { AuthModuleGoogleUseCase } from "./use-cases/auth-module-google.usecase.ts";
+import { AuthModuleLoginUseCase } from "./use-cases/auth-module-login.usecase.ts";
 import { AuthModuleLogoutUseCase } from "./use-cases/auth-module-logout.usecase.ts";
+import { AuthModuleRefreshTokenUseCase } from "./use-cases/auth-module-refresh-token.use-case.ts";
 
 export class AuthModuleController {
   async login(context: Context) {
@@ -40,5 +41,18 @@ export class AuthModuleController {
 
   async session(context: Context) {
     return context.json({ success: true, message: "Sessão válida" });
+  }
+
+  async googleAuth(context: Context) {
+    const useCase = new AuthModuleGoogleUseCase();
+    const body = await context.req.json();
+    const ip = getIpFromContext(context);
+
+    const result = await useCase.handle(
+      body.token,
+      ip,
+      context.req.header("user-agent") || "unknown"
+    );
+    return context.json(result);
   }
 }
