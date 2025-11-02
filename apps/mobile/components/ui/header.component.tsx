@@ -54,7 +54,7 @@ export const HeaderComponent = () => {
           </View>
           <View style={styles.statItem}>
             <Award color={theme.indicator} size={24} />
-            <Text style={styles.statValue}>Nível {userLevel?.level}</Text>
+            <Text style={styles.statValue}>{userLevel?.level}</Text>
             <Text style={styles.statLabel}>{userLevel?.levelTitle}</Text>
           </View>
           <View style={styles.statItem}>
