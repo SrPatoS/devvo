@@ -102,6 +102,17 @@ fs.writeFileSync(
   validationContent
 );
 
+const cacheContent = `import { DragonflyDbBase } from "../../providers/dragonflydb/dragonflydb.base.ts";
+
+export class ${modulePascal}ModuleCache extends DragonflyDbBase {
+  constructor() {
+    super("${moduleKebab}");
+  }
+}
+`;
+
+fs.writeFileSync(path.join(baseDir, `${moduleKebab}.cache.ts`), cacheContent);
+
 console.log(`✅ Módulo "${moduleKebab}" criado com sucesso!`);
 
 // ======================
