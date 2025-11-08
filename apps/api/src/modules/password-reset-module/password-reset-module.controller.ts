@@ -1,15 +1,11 @@
 import type { Context } from "hono";
-import { getIpFromContext } from "../../application/helper/ip.helper.ts";
+import { PasswordResetModuleSendCodeUseCase } from "./use-cases/password-reset-module-send-code.usecase.ts";
 
 export class PasswordResetModuleController {
-  async example(context: Context) {
+  async sendCode(context: Context) {
     const body = await context.req.json();
-    const ip = getIpFromContext(context);
-    const result = {
-      message: "Exemplo de endpoint para password-reset-module",
-      data: body,
-      ip,
-    };
+    const useCase = new PasswordResetModuleSendCodeUseCase();
+    const result = await useCase.handle(body);
     return context.json(result);
   }
 }

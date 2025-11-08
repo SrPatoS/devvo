@@ -1,7 +1,7 @@
 import z from "zod";
 
-export const PasswordResetExampleValidationSchema = z.object({
-  name: z.string().min(2),
+export const PasswordResetSendCodeSchema = z.object({
+  email: z.string().min(2),
 });
 
-export type PasswordResetExampleValidation = z.infer<typeof PasswordResetExampleValidationSchema>;
+export type PasswordResetSendCode = z.infer<typeof PasswordResetSendCodeSchema>;

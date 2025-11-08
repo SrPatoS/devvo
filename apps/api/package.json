@@ -5,6 +5,7 @@
   "private": true,
   "devDependencies": {
     "@types/bun": "latest",
+    "@types/nodemailer": "^7.0.3",
     "prettier": "^3.6.2"
   },
   "peerDependencies": {
@@ -28,8 +29,10 @@
     "ioredis": "^5.8.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.19.0",
+    "nodemailer": "^7.0.10",
     "pino": "^10.0.0",
     "pino-pretty": "^13.1.1",
+    "resend": "^6.4.2",
     "uuid": "^13.0.0",
     "zod": "^4.1.11"
   }

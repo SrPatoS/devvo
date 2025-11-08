@@ -22,4 +22,9 @@ export const environment = {
   ),
   geminiApiKey: process.env.GEMINI_API_KEY ?? "",
   googleAuthWebId: process.env.GOOGLE_AUTH_ID ?? "",
+  resendApiKey: process.env.RESEND_API_KEY ?? "",
+  smtpHost: process.env.SMTP_HOST ?? "",
+  smtpPort: parseInt(process.env.SMTP_PORT ?? "1025"),
+  smtpEmail: process.env.SMTP_USER ?? "",
+  smtpPassword: process.env.SMTP_PASSWORD ?? "",
 };
