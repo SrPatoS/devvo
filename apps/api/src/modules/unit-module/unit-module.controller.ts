@@ -1,5 +1,4 @@
 import type { Context } from "hono";
-import { getIpFromContext } from "../../application/helper/ip.helper.ts";
 import { UnitModuleReadUseCase } from "./use-cases/unit-module-read.usecase.ts";
 
 export class UnitModuleController {

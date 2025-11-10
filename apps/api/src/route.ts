@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { authMiddleware } from "./application/middlewares/auth.middleware.ts";
 import { authModuleRoute } from "./modules/auth-module/auth-module.route.ts";
+import { lessonModuleRoute } from "./modules/lesson-module/lesson-module.route.ts";
 import { passwordResetModuleRoute } from "./modules/password-reset-module/password-reset-module.route.ts";
 import { practiceResultModuleRoute } from "./modules/practice-result-module/practice-result-module.route.ts";
 import { unitModuleRoute } from "./modules/unit-module/unit-module.route.ts";
@@ -16,3 +17,4 @@ route.use(authMiddleware);
 route.route("/unit", unitModuleRoute);
 route.route("/practice-result", practiceResultModuleRoute);
 route.route("/user-level", userLevelModuleRoute);
+route.route("/lesson", lessonModuleRoute);

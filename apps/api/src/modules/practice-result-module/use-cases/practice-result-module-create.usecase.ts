@@ -9,9 +9,14 @@ export class PracticeResultModuleCreateUseCase {
     data: PracticeResultModule,
     userId: string
   ): Promise<ApiResponse> {
+    const correctList = data.answers.filter((item) => item.isCorrect);
+    const wrongList = data.answers.filter((item) => !item.isCorrect);
+
     await PracticeResultModuleModel.create({
       ...data,
       userId: userId,
+      correctAnswersCount: correctList.length,
+      wrongAnswersCount: wrongList.length,
     });
 
     return {

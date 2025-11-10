@@ -1,15 +1,13 @@
 import type { Context } from "hono";
-import { getIpFromContext } from "../../application/helper/ip.helper.ts";
+import { LessonModuleGetByUserUseCase } from "./use-cases/lesson-module-get-by-user.usecase.ts";
 
 export class LessonModuleController {
-  async example(context: Context) {
-    const body = await context.req.json();
-    const ip = getIpFromContext(context);
-    const result = {
-      message: "Exemplo de endpoint para lesson-module",
-      data: body,
-      ip,
-    };
+  async getByUnit(context: Context) {
+    const useCase = new LessonModuleGetByUserUseCase();
+    const userId = context.get("userId") as string;
+    const unitId = context.req.param("id");
+    console.log(unitId);
+    const result = await useCase.handle(unitId, userId);
     return context.json(result);
   }
 }

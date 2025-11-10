@@ -22,6 +22,8 @@ const practiceResultModuleSchema: SchemaDefinition = {
   xpEarned: { type: Number, required: true },
   answers: { type: [AnswerSchema], required: true },
   attemptedAt: { type: Date, default: Date.now },
+  wrongAnswersCount: { type: Number, required: false, default: 0 },
+  correctAnswersCount: { type: Number, required: false, default: 0 },
 };
 
 export type PracticeResultModule = {
@@ -32,6 +34,8 @@ export type PracticeResultModule = {
   score: number;
   stars: number;
   xpEarned: number;
+  wrongAnswersCount: number;
+  correctAnswersCount: number;
   answers: {
     questionOrder: number;
     questionText: string;
