@@ -1,6 +1,7 @@
 import { ChevronRight, Lock, Star } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { theme } from "@/constants/theme";
 import { useRouter } from "expo-router";
@@ -110,30 +111,32 @@ export default function Modules() {
   );
 
   return (
-    <FloatingBackgroundComponent
-      statusBarBgColor={theme.primary}
-      statusBarColor="light"
-    >
-      <FlatList
-        data={unitList}
-        renderItem={renderModule}
-        keyExtractor={(item) => item.id}
-        ListHeaderComponent={<HeaderComponent />}
-        contentContainerStyle={{
-          padding: 0,
-          paddingBottom: 60,
-        }}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={onRefresh}
-            tintColor={theme.primary}
-          />
-        }
-      />
-      <ConnectionStatusBannerComponent />
-    </FloatingBackgroundComponent>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.primary }}>
+      <FloatingBackgroundComponent
+        statusBarBgColor={theme.primary}
+        statusBarColor="light"
+      >
+        <FlatList
+          data={unitList}
+          renderItem={renderModule}
+          keyExtractor={(item) => item.id}
+          ListHeaderComponent={<HeaderComponent />}
+          contentContainerStyle={{
+            padding: 0,
+            paddingBottom: 60,
+          }}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={onRefresh}
+              tintColor={theme.primary}
+            />
+          }
+        />
+        <ConnectionStatusBannerComponent />
+      </FloatingBackgroundComponent>
+    </SafeAreaView>
   );
 }
 

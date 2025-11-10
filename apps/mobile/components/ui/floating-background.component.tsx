@@ -1,6 +1,6 @@
 import { Code2, Trophy } from "lucide-react-native";
 import React from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -8,7 +8,6 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { theme } from "@/constants/theme";
 import { ColorHelper } from "@/helpers/color.helper";
@@ -80,8 +79,11 @@ export function FloatingBackgroundComponent({
   }));
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
-      <StatusBar style={statusBarColor} backgroundColor={statusBarBgColor} />
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <StatusBar
+        style={statusBarColor ?? "dark"}
+        backgroundColor={statusBarBgColor}
+      />
       <Animated.View
         style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
       >
@@ -100,7 +102,7 @@ export function FloatingBackgroundComponent({
       </Animated.View>*/}
 
       {children}
-    </SafeAreaView>
+    </View>
   );
 }
 
