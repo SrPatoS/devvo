@@ -2,14 +2,12 @@ import React from "react";
 import {
   ActivityIndicator,
   StyleSheet,
-  Text,
   TouchableOpacity,
   TouchableOpacityProps,
   View,
 } from "react-native";
 
 import { theme } from "@/constants/theme";
-import { LinearGradient } from "expo-linear-gradient";
 
 interface ButtonProps extends TouchableOpacityProps {
   children: React.ReactNode;
