@@ -25,7 +25,7 @@ export interface Lesson {
 
 export function useLessonByUnit(unitId: string) {
   return useQuery({
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 10,
     queryKey: [`lesson-by-unit-${unitId}`],
     queryFn: async (): Promise<Lesson> => {
       const response = await api.get<ApiResponseType<Lesson>>(
