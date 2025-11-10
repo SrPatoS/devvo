@@ -27,19 +27,6 @@ export interface PracticeItem {
   }[];
 }
 
-export interface Lesson {
-  _id: string;
-  title: string;
-  content: ContentBlock[];
-  tips: string[];
-  codeExamples: CodeExample[];
-  practiceText: string;
-  practiceXP: number;
-  practiceExercises: number;
-  practice: PracticeItem;
-  externalResources: ExternalResource[];
-}
-
 export interface ExternalResource {
   title: string;
   description: string;
@@ -56,7 +43,6 @@ export interface Unit {
   totalStars: number;
   status: "locked" | "available" | "in-progress" | "completed";
   color: string;
-  lesson: Lesson;
 }
 
 export function useUnit() {
