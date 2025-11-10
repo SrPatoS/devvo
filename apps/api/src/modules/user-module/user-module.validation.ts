@@ -3,7 +3,7 @@ import { z } from "zod";
 export const CreateUserValidationSchema = z.object({
   name: z.string(),
   email: z.email(),
-  password: z.string().min(6),
+  password: z.string().min(6).max(128),
   profilePicture: z.url().optional(),
   device: z.string().optional(),
 });

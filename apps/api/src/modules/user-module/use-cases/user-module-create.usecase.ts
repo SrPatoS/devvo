@@ -1,8 +1,9 @@
-import type { CreateUserInput } from "../user-module.validation.ts";
-import type { ApiResponse } from "../../../application/api/application.api.ts";
-import { UserModuleModel } from "../user-module.schema.ts";
-import { ConflictError } from "../../../application/error/application.error.ts";
 import argon2 from "argon2";
+import type { ApiResponse } from "../../../application/api/application.api.ts";
+import { argon2Config } from "../../../application/config/argon2.config.ts";
+import { ConflictError } from "../../../application/error/application.error.ts";
+import { UserModuleModel } from "../user-module.schema.ts";
+import type { CreateUserInput } from "../user-module.validation.ts";
 
 export class UserModuleCreateUseCase {
   async handle(data: CreateUserInput): Promise<ApiResponse> {
@@ -17,12 +18,7 @@ export class UserModuleCreateUseCase {
       });
     }
 
-    const hash = await argon2.hash(data.password, {
-      type: argon2.argon2id,
-      memoryCost: 65536,
-      timeCost: 3,
-      parallelism: 1,
-    });
+    const hash = await argon2.hash(data.password, argon2Config);
 
     const checkDisabled = await UserModuleModel.findOne({
       email: data.email,
