@@ -58,14 +58,17 @@ const FormattedText = ({ text, baseStyle }: Record<string, any>) => {
 
 export default function LessonPage() {
   const searchParams = useLocalSearchParams() as any;
-  const moduleData = JSON.parse(searchParams.moduleData) as Unit;
+  const unitData = JSON.parse(searchParams.unitData) as Unit;
   const router = useRouter();
-  const { data: lesson } = useLessonByUnit(moduleData.id);
+  const { data: lesson } = useLessonByUnit(unitData.id);
 
   const navigateToPractice = () => {
     router.push({
       pathname: "/main/practice",
-      params: { moduleData: JSON.stringify(moduleData) },
+      params: {
+        lessonData: JSON.stringify(lesson),
+        unitData: JSON.stringify(unitData),
+      },
     });
   };
 
@@ -122,7 +125,7 @@ export default function LessonPage() {
       {lesson && (
         <FloatingBackgroundComponent
           statusBarColor="light"
-          statusBarBgColor={moduleData.color}
+          statusBarBgColor={unitData.color}
         >
           <ScrollView
             contentContainerStyle={{
@@ -132,7 +135,7 @@ export default function LessonPage() {
             }}
             showsVerticalScrollIndicator={false}
           >
-            <View style={{ backgroundColor: moduleData.color, width: "100%" }}>
+            <View style={{ backgroundColor: unitData.color, width: "100%" }}>
               <TouchableOpacity
                 onPress={() => router.push("/main/dashboard")}
                 style={styles.backButton}
@@ -144,7 +147,7 @@ export default function LessonPage() {
               <View style={styles.lessonHeader}>
                 <View style={styles.lessonTitleRow}>
                   <View style={[styles.iconBox, { backgroundColor: "white" }]}>
-                    <Code2 color={moduleData.color} size={28} />
+                    <Code2 color={unitData.color} size={28} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.lessonTitle}>{lesson.title}</Text>
@@ -162,10 +165,10 @@ export default function LessonPage() {
                   <View style={styles.progressRow}>
                     <Text style={styles.progressLabel}>Progresso da Lição</Text>
                     <Text style={styles.progressPercent}>
-                      {moduleData.progress * 100}%
+                      {unitData.progress * 100}%
                     </Text>
                   </View>
-                  <ProgressComponent value={moduleData.progress} />
+                  <ProgressComponent value={unitData.progress} />
                 </View>
               </View>
             </View>

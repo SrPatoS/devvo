@@ -14,19 +14,6 @@ export interface CodeExample {
   explanation: ContentBlock[];
 }
 
-export interface PracticeItem {
-  _id: string;
-  title: string;
-  questions: {
-    question: string;
-    code?: string | null;
-    options: string[];
-    correctAnswer: number;
-    explanation: string;
-    order: number;
-  }[];
-}
-
 export interface ExternalResource {
   title: string;
   description: string;
@@ -48,6 +35,7 @@ export interface Unit {
 export function useUnit() {
   return useQuery({
     queryKey: ["unit"],
+    staleTime: 1000 * 60 * 5,
     queryFn: async () => {
       const response = await api.get<Unit[]>("/unit");
       return response.data;

@@ -28,18 +28,20 @@ import { StatusBar } from "expo-status-bar";
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
+import { Lesson } from "@/hooks/use-lesson-by-unit";
+import { usePracticeByLesson } from "@/hooks/use-practice-by-lesson";
 import {
   AnswerPayload,
   PracticeResultPayload,
   useSavePractice,
 } from "@/hooks/use-save-practice";
-import { PracticeItem, Unit } from "@/hooks/use-unit";
+import { Unit } from "@/hooks/use-unit";
 
 export default function PracticePage() {
   const router = useRouter();
   const searchParams = useLocalSearchParams() as any;
-  const moduleData = JSON.parse(searchParams.moduleData) as Unit;
-  const practiceData = moduleData.lesson.practice as PracticeItem;
+  const lessonData = JSON.parse(searchParams.lessonData) as Lesson;
+  const unitData = JSON.parse(searchParams.unitData) as Unit;
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -50,12 +52,52 @@ export default function PracticePage() {
   const [recordedAnswers, setRecordedAnswers] = useState<AnswerPayload[]>([]);
   const [saveAttempted, setSaveAttempted] = useState(false);
 
+  const { data: practiceData } = usePracticeByLesson(lessonData._id);
+
   const {
     mutateAsync: save,
     isPending,
     isSuccess,
     isError,
   } = useSavePractice();
+
+  const navigateToLesson = () =>
+    router.push({
+      pathname: "/main/lesson",
+      params: { lessonData: JSON.stringify(lessonData) },
+    });
+
+  const navigateToModules = () => router.push("/main/dashboard");
+
+  const executeSave = useCallback(async () => {
+    const finalScore = Math.round(score);
+    const totalStars =
+      finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
+    const xpEarned = Math.round((finalScore / 100) * lessonData.practiceXP);
+
+    const payload: PracticeResultPayload = {
+      unitId: unitData.id,
+      lessonId: lessonData._id,
+      practiceId: practiceData!._id,
+      score: finalScore,
+      stars: totalStars,
+      xpEarned,
+      answers: recordedAnswers,
+    };
+
+    await save(payload);
+  }, [score, recordedAnswers, lessonData, unitData, practiceData, save]);
+
+  useEffect(() => {
+    if (isCompleted && !saveAttempted) {
+      executeSave();
+      setSaveAttempted(true);
+    }
+  }, [isCompleted, saveAttempted, executeSave]);
+
+  if (!practiceData) {
+    return null;
+  }
 
   const question = practiceData.questions[currentQuestionIndex];
   const progress =
@@ -105,48 +147,11 @@ export default function PracticePage() {
     }
   };
 
-  const navigateToLesson = () =>
-    router.push({
-      pathname: "/main/lesson",
-      params: { moduleData: JSON.stringify(moduleData) },
-    });
-  const navigateToModules = () => router.push("/main/dashboard");
-
-  const executeSave = useCallback(async () => {
-    const finalScore = Math.round(score);
-    const totalStars =
-      finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
-    const xpEarned = Math.round(
-      (finalScore / 100) * moduleData.lesson.practiceXP,
-    );
-
-    const payload: PracticeResultPayload = {
-      unitId: moduleData.id,
-      lessonId: moduleData.lesson._id,
-      practiceId: practiceData._id,
-      score: finalScore,
-      stars: totalStars,
-      xpEarned,
-      answers: recordedAnswers,
-    };
-
-    await save(payload);
-  }, [score, recordedAnswers, moduleData, practiceData, save]);
-
-  useEffect(() => {
-    if (isCompleted && !saveAttempted) {
-      executeSave();
-      setSaveAttempted(true);
-    }
-  }, [isCompleted, saveAttempted, executeSave]);
-
   if (isCompleted) {
     const finalScore = Math.round(score);
     const totalStars =
       finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
-    const xpEarned = Math.round(
-      (finalScore / 100) * moduleData.lesson.practiceXP,
-    );
+    const xpEarned = Math.round((finalScore / 100) * lessonData.practiceXP);
 
     return (
       <SafeAreaView
@@ -246,7 +251,7 @@ export default function PracticePage() {
   }
 
   return (
-    <SafeAreaView style={{ backgroundColor: moduleData.color, flex: 1 }}>
+    <SafeAreaView style={{ backgroundColor: unitData.color, flex: 1 }}>
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 100, gap: 15 }}
         showsVerticalScrollIndicator={false}

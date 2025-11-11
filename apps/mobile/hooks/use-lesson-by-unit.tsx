@@ -3,12 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import api from "@/libs/axios";
 import { ApiResponseType } from "@/types/api-response.type";
 
-import {
-  CodeExample,
-  ContentBlock,
-  ExternalResource,
-  PracticeItem,
-} from "@/hooks/use-unit";
+import { PracticeItem } from "@/hooks/use-practice-by-lesson";
+import { CodeExample, ContentBlock, ExternalResource } from "@/hooks/use-unit";
 
 export interface Lesson {
   _id: string;
@@ -21,6 +17,7 @@ export interface Lesson {
   practiceExercises: number;
   practice: PracticeItem;
   externalResources: ExternalResource[];
+  unitId: string;
 }
 
 export function useLessonByUnit(unitId: string) {

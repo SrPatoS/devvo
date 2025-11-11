@@ -29,7 +29,7 @@ export default function Modules() {
   const onNavigateToLesson = (data: Unit) => {
     router.push({
       pathname: "/main/lesson",
-      params: { moduleData: JSON.stringify(data) },
+      params: { unitData: JSON.stringify(data) },
     });
   };
 
