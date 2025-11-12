@@ -26,6 +26,7 @@ import { useLocalSearchParams } from "expo-router/build/hooks";
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
+import { StatusBatComponent } from "@/components/ui/status-bat.component";
 
 import { useLessonByUnit } from "@/hooks/use-lesson-by-unit";
 import { ContentBlock, Unit } from "@/hooks/use-unit";
@@ -122,6 +123,10 @@ export default function LessonPage() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.primary }}>
+      <StatusBatComponent
+        statusBarColor={"light"}
+        statusBarBgColor={unitData.color}
+      />
       {lesson && (
         <FloatingBackgroundComponent
           statusBarColor="light"

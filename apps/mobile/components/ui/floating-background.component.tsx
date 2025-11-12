@@ -11,7 +11,6 @@ import Animated, {
 
 import { theme } from "@/constants/theme";
 import { ColorHelper } from "@/helpers/color.helper";
-import { StatusBar } from "expo-status-bar";
 
 interface FloatingBackgroundProps {
   children: React.ReactNode;
@@ -21,8 +20,6 @@ interface FloatingBackgroundProps {
 
 export function FloatingBackgroundComponent({
   children,
-  statusBarBgColor = theme.background,
-  statusBarColor = "dark",
 }: FloatingBackgroundProps) {
   const floatY1 = useSharedValue(0);
   const floatY2 = useSharedValue(0);
@@ -80,10 +77,6 @@ export function FloatingBackgroundComponent({
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      <StatusBar
-        style={statusBarColor ?? "dark"}
-        backgroundColor={statusBarBgColor}
-      />
       <Animated.View
         style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
       >
@@ -94,12 +87,6 @@ export function FloatingBackgroundComponent({
       >
         <Trophy size={50} color={ColorHelper.hexToRgb(theme.primary, 0.8)} />
       </Animated.View>
-      {/*<Animated.View style={[styles.iconFloat, { top: 160, right: 80 }]}>
-        <Sparkles size={40} color={ColorHelper.hexToRgb(theme.primary, 0.4)} />
-      </Animated.View>*/}
-      {/*<Animated.View style={[styles.iconFloat, { bottom: 200, left: 50 }]}>
-        <Rocket size={50} color={ColorHelper.hexToRgb(theme.primary, 0.5)} />
-      </Animated.View>*/}
 
       {children}
     </View>
