@@ -22,11 +22,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { theme } from "@/constants/theme";
 import { useRouter } from "expo-router";
 import { useLocalSearchParams } from "expo-router/build/hooks";
+import { StatusBar } from "expo-status-bar";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
-import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
-import { ProgressComponent } from "@/components/ui/progress.component";
-import { StatusBatComponent } from "@/components/ui/status-bat.component";
 
 import { useLessonByUnit } from "@/hooks/use-lesson-by-unit";
 import { ContentBlock, Unit } from "@/hooks/use-unit";
@@ -121,155 +119,129 @@ export default function LessonPage() {
     }
   };
 
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.primary }}>
-      <StatusBatComponent
-        statusBarColor={"light"}
-        statusBarBgColor={unitData.color}
-      />
-      {lesson && (
-        <FloatingBackgroundComponent
-          statusBarColor="light"
-          statusBarBgColor={unitData.color}
-        >
-          <ScrollView
-            contentContainerStyle={{
-              paddingBottom: 100,
-              alignItems: "center",
-              gap: 15,
-            }}
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={{ backgroundColor: unitData.color, width: "100%" }}>
-              <TouchableOpacity
-                onPress={() => router.push("/main/dashboard")}
-                style={styles.backButton}
-              >
-                <ChevronLeft color="white" size={20} />
-                <Text style={styles.backText}>Voltar aos Módulos</Text>
-              </TouchableOpacity>
+  if (!lesson) {
+    return null;
+  }
 
-              <View style={styles.lessonHeader}>
-                <View style={styles.lessonTitleRow}>
-                  <View style={[styles.iconBox, { backgroundColor: "white" }]}>
-                    <Code2 color={unitData.color} size={28} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.lessonTitle}>{lesson.title}</Text>
-                  </View>
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: unitData.color }}>
+      <StatusBar style="light" backgroundColor={unitData.color} />
+      <ScrollView
+        contentContainerStyle={{
+          paddingBottom: 100,
+          alignItems: "center",
+          gap: 15,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ backgroundColor: unitData.color, width: "100%" }}>
+          <TouchableOpacity
+            onPress={() => router.push("/main/dashboard")}
+            style={styles.backButton}
+          >
+            <ChevronLeft color="white" size={20} />
+            <Text style={styles.backText}>Voltar aos Módulos</Text>
+          </TouchableOpacity>
+
+          <View style={styles.lessonHeader}>
+            <View style={styles.lessonTitleRow}>
+              <View style={[styles.iconBox, { backgroundColor: "white" }]}>
+                <Code2 color={unitData.color} size={28} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.lessonTitle}>{lesson.title}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.iconBox}>
+              <BookOpen color="white" size={22} />
+            </View>
+            <Text style={styles.sectionTitle}>Teoria</Text>
+          </View>
+
+          {lesson.content.map((block, index) =>
+            renderContentBlock(block, index),
+          )}
+
+          {lesson.tips.map((tip, idx) => (
+            <View key={idx} style={styles.tipBox}>
+              <Lightbulb color={theme.primary} size={18} />
+              <Text style={styles.tipText}>{tip}</Text>
+            </View>
+          ))}
+        </View>
+
+        {lesson.codeExamples.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Exemplos Práticos</Text>
+            {lesson.codeExamples.map((ex, idx) => (
+              <View key={idx} style={styles.exampleBox}>
+                <Text style={styles.exampleTitle}>{ex.title}</Text>
+                <View style={styles.codeBox}>
+                  <Text style={styles.codeText}>{ex.code}</Text>
                 </View>
-                <View
-                  style={{
-                    marginTop: 10,
-                    backgroundColor: "white",
-                    padding: 15,
-                    borderRadius: 15,
-                    elevation: 3,
-                  }}
+                {ex.explanation.map((block, index) =>
+                  renderContentBlock(block, index),
+                )}
+              </View>
+            ))}
+          </View>
+        )}
+
+        {lesson.externalResources?.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View
+                style={[
+                  styles.iconBox,
+                  { backgroundColor: theme.colors.neonPurple },
+                ]}
+              >
+                <FileText color="white" size={22} />
+              </View>
+              <Text style={styles.sectionTitle}>Quer Aprender Mais?</Text>
+            </View>
+            <Text style={styles.sectionSubtitle}>
+              Confira estes recursos externos para aprofundar seu conhecimento.
+            </Text>
+
+            <View style={styles.resourceListContainer}>
+              {lesson.externalResources.map((resource, idx) => (
+                <TouchableOpacity
+                  key={idx}
+                  style={styles.resourceBox}
+                  onPress={() => handleLinkPress(resource.url)}
+                  activeOpacity={0.7}
                 >
-                  <View style={styles.progressRow}>
-                    <Text style={styles.progressLabel}>Progresso da Lição</Text>
-                    <Text style={styles.progressPercent}>
-                      {unitData.progress * 100}%
+                  <Text style={styles.resourceIcon}>{resource.icon}</Text>
+                  <View style={styles.resourceTextContainer}>
+                    <Text style={styles.resourceTitle}>{resource.title}</Text>
+                    <Text style={styles.resourceDescription}>
+                      {resource.description}
                     </Text>
                   </View>
-                  <ProgressComponent value={unitData.progress} />
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <View style={styles.iconBox}>
-                  <BookOpen color="white" size={22} />
-                </View>
-                <Text style={styles.sectionTitle}>Teoria</Text>
-              </View>
-
-              {lesson.content.map((block, index) =>
-                renderContentBlock(block, index),
-              )}
-
-              {lesson.tips.map((tip, idx) => (
-                <View key={idx} style={styles.tipBox}>
-                  <Lightbulb color={theme.primary} size={18} />
-                  <Text style={styles.tipText}>{tip}</Text>
-                </View>
+                  <ExternalLink color={theme.secondaryFont} size={18} />
+                </TouchableOpacity>
               ))}
             </View>
+          </View>
+        )}
 
-            {lesson.codeExamples.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Exemplos Práticos</Text>
-                {lesson.codeExamples.map((ex, idx) => (
-                  <View key={idx} style={styles.exampleBox}>
-                    <Text style={styles.exampleTitle}>{ex.title}</Text>
-                    <View style={styles.codeBox}>
-                      <Text style={styles.codeText}>{ex.code}</Text>
-                    </View>
-                    {ex.explanation.map((block, index) =>
-                      renderContentBlock(block, index),
-                    )}
-                  </View>
-                ))}
-              </View>
-            )}
-
-            {lesson.externalResources?.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <View
-                    style={[
-                      styles.iconBox,
-                      { backgroundColor: theme.colors.neonPurple },
-                    ]}
-                  >
-                    <FileText color="white" size={22} />
-                  </View>
-                  <Text style={styles.sectionTitle}>Quer Aprender Mais?</Text>
-                </View>
-                <Text style={styles.sectionSubtitle}>
-                  Confira estes recursos externos para aprofundar seu
-                  conhecimento.
-                </Text>
-
-                <View style={styles.resourceListContainer}>
-                  {lesson.externalResources.map((resource, idx) => (
-                    <TouchableOpacity
-                      key={idx}
-                      style={styles.resourceBox}
-                      onPress={() => handleLinkPress(resource.url)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={styles.resourceIcon}>{resource.icon}</Text>
-                      <View style={styles.resourceTextContainer}>
-                        <Text style={styles.resourceTitle}>
-                          {resource.title}
-                        </Text>
-                        <Text style={styles.resourceDescription}>
-                          {resource.description}
-                        </Text>
-                      </View>
-                      <ExternalLink color={theme.secondaryFont} size={18} />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            )}
-
-            <AltButtonComponent
-              style={{ width: "95%", height: 60 }}
-              colors={theme.secondary}
-              onPress={navigateToPractice}
-            >
-              <Play size={20} color="white" style={{ marginRight: 6 }} />
-              <Text style={{ color: "white", fontWeight: "600", fontSize: 16 }}>
-                Começar Exercícios
-              </Text>
-            </AltButtonComponent>
-          </ScrollView>
-        </FloatingBackgroundComponent>
-      )}
+        <AltButtonComponent
+          style={{ width: "95%", height: 60 }}
+          colors={theme.secondary}
+          onPress={navigateToPractice}
+        >
+          <Play size={20} color="white" style={{ marginRight: 6 }} />
+          <Text style={{ color: "white", fontWeight: "600", fontSize: 16 }}>
+            Começar Exercícios
+          </Text>
+        </AltButtonComponent>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -284,7 +256,7 @@ const styles = StyleSheet.create({
   lessonHeader: {
     borderRadius: 16,
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 0,
   },
   lessonTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   iconBox: {

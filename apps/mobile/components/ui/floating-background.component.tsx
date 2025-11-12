@@ -12,6 +12,8 @@ import Animated, {
 import { theme } from "@/constants/theme";
 import { ColorHelper } from "@/helpers/color.helper";
 
+import { StatusBatComponent } from "@/components/ui/status-bat.component";
+
 interface FloatingBackgroundProps {
   children: React.ReactNode;
   statusBarColor?: "light" | "dark";
@@ -20,6 +22,8 @@ interface FloatingBackgroundProps {
 
 export function FloatingBackgroundComponent({
   children,
+  statusBarColor,
+  statusBarBgColor,
 }: FloatingBackgroundProps) {
   const floatY1 = useSharedValue(0);
   const floatY2 = useSharedValue(0);
@@ -76,7 +80,11 @@ export function FloatingBackgroundComponent({
   }));
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.background }}>
+    <View style={{ flex: 1, backgroundColor: statusBarBgColor }}>
+      <StatusBatComponent
+        statusBarColor={statusBarColor}
+        statusBarBgColor={statusBarBgColor}
+      />
       <Animated.View
         style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
       >

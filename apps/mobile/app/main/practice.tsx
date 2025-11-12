@@ -64,7 +64,7 @@ export default function PracticePage() {
   const navigateToLesson = () =>
     router.push({
       pathname: "/main/lesson",
-      params: { lessonData: JSON.stringify(lessonData) },
+      params: { unitData: JSON.stringify(lessonData) },
     });
 
   const navigateToModules = () => router.push("/main/dashboard");
@@ -256,7 +256,10 @@ export default function PracticePage() {
         contentContainerStyle={{ padding: 16, paddingBottom: 100, gap: 15 }}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity onPress={navigateToLesson} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.backButton}
+        >
           <ChevronLeft color="white" size={20} />
           <Text style={styles.backText}>Voltar</Text>
         </TouchableOpacity>

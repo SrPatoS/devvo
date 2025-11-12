@@ -117,27 +117,29 @@ export default function Modules() {
         statusBarColor={"light"}
         statusBarBgColor={theme.primary}
       />
-      <FloatingBackgroundComponent>
-        <FlatList
-          data={unitList}
-          renderItem={renderModule}
-          keyExtractor={(item) => item.id}
-          ListHeaderComponent={<HeaderComponent />}
-          contentContainerStyle={{
-            padding: 0,
-            paddingBottom: 60,
-          }}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefreshing}
-              onRefresh={onRefresh}
-              tintColor={theme.primary}
-            />
-          }
-        />
-        <ConnectionStatusBannerComponent />
-      </FloatingBackgroundComponent>
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <FloatingBackgroundComponent>
+          <FlatList
+            data={unitList}
+            renderItem={renderModule}
+            keyExtractor={(item) => item.id}
+            ListHeaderComponent={<HeaderComponent />}
+            contentContainerStyle={{
+              padding: 0,
+              paddingBottom: 60,
+            }}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefreshing}
+                onRefresh={onRefresh}
+                tintColor={theme.primary}
+              />
+            }
+          />
+          <ConnectionStatusBannerComponent />
+        </FloatingBackgroundComponent>
+      </View>
     </SafeAreaView>
   );
 }
