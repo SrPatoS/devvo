@@ -1,7 +1,6 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
-
-import { theme } from "@/constants/theme";
+import { useTheme } from "@react-navigation/native";
 
 export function ProgressComponent({
   value,
@@ -10,6 +9,8 @@ export function ProgressComponent({
   value: number;
   max?: number;
 }) {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const progress = Math.min(value / max, 1);
 
   return (
@@ -19,16 +20,17 @@ export function ProgressComponent({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    height: 10,
-    backgroundColor: "rgba(0,0,0,0.13)",
-    borderRadius: 5,
-    overflow: "hidden",
-  },
-  bar: {
-    height: "100%",
-    backgroundColor: theme.primary,
-  },
-});
+const getStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      width: "100%",
+      height: 10,
+      backgroundColor: "rgba(128, 128, 128, 0.2)",
+      borderRadius: 5,
+      overflow: "hidden",
+    },
+    bar: {
+      height: "100%",
+      backgroundColor: colors.primary,
+    },
+  });

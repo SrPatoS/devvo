@@ -1,9 +1,9 @@
+import { useTheme } from "@react-navigation/native";
 import { ChevronRight, Lock, Star } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { theme } from "@/constants/theme";
 import { useRouter } from "expo-router";
 
 import { IconComponent } from "@/components/icons/icon.component";
@@ -20,6 +20,8 @@ export default function Modules() {
   const { data: unitList, refetch } = useUnit();
   const router = useRouter();
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   const onRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -112,12 +114,12 @@ export default function Modules() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.primary }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.primary }}>
       <StatusBatComponent
         statusBarColor={"light"}
-        statusBarBgColor={theme.primary}
+        statusBarBgColor={colors.primary}
       />
-      <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
         <FloatingBackgroundComponent>
           <FlatList
             data={unitList}
@@ -133,7 +135,7 @@ export default function Modules() {
               <RefreshControl
                 refreshing={isRefreshing}
                 onRefresh={onRefresh}
-                tintColor={theme.primary}
+                tintColor={colors.primary}
               />
             }
           />
@@ -144,46 +146,48 @@ export default function Modules() {
   );
 }
 
-const styles = StyleSheet.create({
-  moduleCard: {
-    backgroundColor: theme.background,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 2,
-    borderColor: theme.border,
-    width: "95%",
-  },
-  moduleHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 12,
-    gap: 12,
-  },
-  moduleIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  moduleTitle: {
-    color: theme.font,
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  progressContainer: {
-    marginBottom: 12,
-  },
-  progressHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  progressText: {
-    color: theme.secondaryFont,
-    fontSize: 12,
-  },
-  btnText: {
-    color: "white",
-    fontWeight: "600",
-  },
-});
+const getStyles = (colors: Record<string, string>) =>
+  StyleSheet.create({
+    moduleCard: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 2,
+      borderColor: colors.border,
+      width: "95%",
+    },
+    moduleHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 12,
+      gap: 12,
+    },
+    moduleIcon: {
+      width: 56,
+      height: 56,
+      borderRadius: 16,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    moduleTitle: {
+      color: colors.text,
+      fontSize: 16,
+      fontWeight: "600",
+    },
+    progressContainer: {
+      marginBottom: 12,
+    },
+    progressHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+    },
+    progressText: {
+      color: colors.text,
+      opacity: 0.7,
+      fontSize: 12,
+    },
+    btnText: {
+      color: "white",
+      fontWeight: "600",
+    },
+  });

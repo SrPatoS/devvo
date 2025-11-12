@@ -6,8 +6,7 @@ import {
   TouchableOpacityProps,
   View,
 } from "react-native";
-
-import { theme } from "@/constants/theme";
+import { useTheme } from "@react-navigation/native";
 
 interface ButtonProps extends TouchableOpacityProps {
   children: React.ReactNode;
@@ -23,7 +22,9 @@ export const Button: React.FC<ButtonProps> = ({
   loading = false,
   ...props
 }) => {
-  const content = loading ? <ActivityIndicator color="#4C1D95" /> : children;
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const content = loading ? <ActivityIndicator color="white" /> : children;
 
   if (gradient) {
     return (
@@ -50,25 +51,26 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  button: {
-    borderRadius: 16,
-    overflow: "hidden",
-    height: 56,
-    justifyContent: "center",
-    alignItems: "center",
-    marginVertical: 4,
-    elevation: 2,
-  },
-  gradient: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    width: "100%",
-    flexDirection: "row",
-    backgroundColor: theme.secondary,
-  },
-  outline: {
-    backgroundColor: "#fff",
-  },
-});
+const getStyles = (colors) =>
+  StyleSheet.create({
+    button: {
+      borderRadius: 16,
+      overflow: "hidden",
+      height: 56,
+      justifyContent: "center",
+      alignItems: "center",
+      marginVertical: 4,
+      elevation: 2,
+    },
+    gradient: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      width: "100%",
+      flexDirection: "row",
+      backgroundColor: colors.primary,
+    },
+    outline: {
+      backgroundColor: colors.card,
+    },
+  });

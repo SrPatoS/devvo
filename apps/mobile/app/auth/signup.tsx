@@ -2,8 +2,8 @@ import { Lock, Mail, Rocket, User } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@react-navigation/native";
 
-import { theme } from "@/constants/theme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import { z } from "zod";
@@ -38,6 +38,9 @@ export default function SignupScreen() {
 
   const { mutateAsync: signup, isPending, error, isSuccess } = useSignup();
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
   const onSuccessLogin = () => {
     router.replace("/main/dashboard");
   };
@@ -69,7 +72,7 @@ export default function SignupScreen() {
                 style={{ width: "100%" }}
                 onPress={() => router.push("/auth/login")}
               >
-                <Rocket color="#4c1d95" size={20} style={{ marginRight: 6 }} />
+                <Rocket color="white" size={20} style={{ marginRight: 6 }} />
                 <Text style={styles.actionText}>Vamos fazer Login</Text>
               </Button>
             </View>
@@ -109,7 +112,7 @@ export default function SignupScreen() {
                   placeholder="Seu nome"
                   value={value}
                   onChangeText={onChange}
-                  icon={<User color={theme.icon} size={20} />}
+                  icon={<User color={colors.text} size={20} />}
                 />
                 {errors.name && (
                   <Text style={styles.errorText}>{errors.name.message}</Text>
@@ -128,7 +131,7 @@ export default function SignupScreen() {
                   placeholder="seu@email.com"
                   value={value}
                   onChangeText={onChange}
-                  icon={<Mail color={theme.icon} size={20} />}
+                  icon={<Mail color={colors.text} size={20} />}
                 />
                 {errors.email && (
                   <Text style={styles.errorText}>{errors.email.message}</Text>
@@ -148,7 +151,7 @@ export default function SignupScreen() {
                   secureTextEntry
                   value={value}
                   onChangeText={onChange}
-                  icon={<Lock color={theme.icon} size={20} />}
+                  icon={<Lock color={colors.text} size={20} />}
                 />
                 {errors.password && (
                   <Text style={styles.errorText}>
@@ -190,63 +193,39 @@ export default function SignupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  logoContainer: { alignItems: "center", marginBottom: 24 },
-  logoCircle: {
-    backgroundColor: "#facc15",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-  },
-  title: {
-    fontSize: 28,
-    color: theme.font,
-    fontWeight: "700",
-    textAlign: "center",
-  },
-  subtitle: {
-    fontSize: 14,
-    color: theme.secondaryFont,
-    textAlign: "center",
-    marginBottom: 16,
-  },
-  fieldContainer: { width: "100%", marginBottom: 12 },
-  label: { color: "#fff", marginBottom: 4 },
-  errorText: {
-    color: theme.errorText,
-    fontSize: 12,
-    marginTop: 4,
-    marginLeft: 8,
-  },
-  actionButton: {
-    borderRadius: 12,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
-    width: "100%",
-    marginBottom: 12,
-  },
-  actionText: { color: "white", fontWeight: "600", fontSize: 16 },
-  dividerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 16,
-    width: "100%",
-  },
-  divider: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.3)" },
-  dividerText: { marginHorizontal: 8, color: theme.font },
-  googleButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    height: 48,
-    marginBottom: 16,
-    width: "100%",
-  },
-  googleText: { color: "#333", marginLeft: 8 },
-  loginText: { color: theme.font, textAlign: "center", marginTop: 10 },
-  loginLink: { color: theme.primary, textDecorationLine: "underline" },
-});
+const getStyles = (colors) =>
+  StyleSheet.create({
+    logoContainer: { alignItems: "center", marginBottom: 24 },
+    title: {
+      fontSize: 28,
+      color: colors.text,
+      fontWeight: "700",
+      textAlign: "center",
+    },
+    subtitle: {
+      fontSize: 14,
+      color: colors.text,
+      opacity: 0.7,
+      textAlign: "center",
+      marginBottom: 16,
+    },
+    fieldContainer: { width: "100%", marginBottom: 12 },
+    label: { color: colors.text, marginBottom: 4 },
+    errorText: {
+      color: colors.notification,
+      fontSize: 12,
+      marginTop: 4,
+      marginLeft: 8,
+    },
+    actionText: { color: "white", fontWeight: "600", fontSize: 16 },
+    dividerContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginVertical: 16,
+      width: "100%",
+    },
+    divider: { flex: 1, height: 1, backgroundColor: "rgba(128, 128, 128, 0.3)" },
+    dividerText: { marginHorizontal: 8, color: colors.text, opacity: 0.7 },
+    loginText: { color: colors.text, textAlign: "center", marginTop: 10, opacity: 0.7 },
+    loginLink: { color: colors.primary, textDecorationLine: "underline" },
+  });

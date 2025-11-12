@@ -7,8 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-
-import { theme } from "@/constants/theme";
+import { useTheme } from "@react-navigation/native";
 
 interface InputProps extends TextInputProps {
   containerStyle?: object;
@@ -23,6 +22,8 @@ export const Input: React.FC<InputProps> = ({
   ...props
 }) => {
   const [isSecure, setIsSecure] = useState(!!secureTextEntry);
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   return (
     <View style={[styles.container, containerStyle]}>
@@ -31,15 +32,15 @@ export const Input: React.FC<InputProps> = ({
         <TextInput
           {...props}
           style={[styles.input, style]}
-          placeholderTextColor={theme.icon}
+          placeholderTextColor={colors.text}
           secureTextEntry={isSecure}
         />
         {secureTextEntry && (
           <TouchableOpacity onPress={() => setIsSecure(!isSecure)}>
             {isSecure ? (
-              <EyeOff size={20} color={theme.icon} />
+              <EyeOff size={20} color={colors.text} />
             ) : (
-              <Eye size={20} color={theme.icon} />
+              <Eye size={20} color={colors.text} />
             )}
           </TouchableOpacity>
         )}
@@ -48,22 +49,23 @@ export const Input: React.FC<InputProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: { width: "100%" },
-  inputWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: theme.container,
-    borderRadius: 15,
-    height: 55,
-    paddingHorizontal: 12,
-    borderWidth: 2,
-    borderColor: theme.border,
-  },
-  icon: { marginRight: 8 },
-  input: {
-    flex: 1,
-    fontSize: 15,
-    color: theme.font,
-  },
-});
+const getStyles = (colors) =>
+  StyleSheet.create({
+    container: { width: "100%" },
+    inputWrapper: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.card,
+      borderRadius: 15,
+      height: 55,
+      paddingHorizontal: 12,
+      borderWidth: 2,
+      borderColor: colors.border,
+    },
+    icon: { marginRight: 8 },
+    input: {
+      flex: 1,
+      fontSize: 15,
+      color: colors.text,
+    },
+  });

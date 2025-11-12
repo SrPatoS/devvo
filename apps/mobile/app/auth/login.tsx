@@ -2,8 +2,8 @@ import { Lock, Mail, Rocket } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@react-navigation/native";
 
-import { theme } from "@/constants/theme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import { z } from "zod";
@@ -36,6 +36,8 @@ export default function LoginScreen() {
   });
   const { mutateAsync: login, isPending, error } = useLogin();
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   const onSubmit = async (data: LoginFormValues) => {
     await login(data)
@@ -80,7 +82,7 @@ export default function LoginScreen() {
                     placeholder="seu@email.com"
                     value={value}
                     onChangeText={onChange}
-                    icon={<Mail color={theme.icon} size={20} />}
+                    icon={<Mail color={colors.text} size={20} />}
                     style={{ marginLeft: 8 }}
                   />
                   {errors.email && (
@@ -101,7 +103,7 @@ export default function LoginScreen() {
                     secureTextEntry
                     value={value}
                     onChangeText={onChange}
-                    icon={<Lock color={theme.icon} size={20} />}
+                    icon={<Lock color={colors.text} size={20} />}
                     style={{ marginLeft: 8 }}
                   />
                   {errors.password && (
@@ -145,101 +147,39 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  serverErrorContainer: {
-    backgroundColor: "rgba(239, 68, 68, 0.2)",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "rgba(239, 68, 68, 0.4)",
-  },
-  errorText: {
-    color: "#FCD34D",
-    fontSize: 12,
-    marginTop: 4,
-    marginLeft: 8,
-  },
-  serverErrorText: {
-    color: "#fca5a5",
-    fontSize: 14,
-    textAlign: "center",
-  },
-  container: { flex: 1 },
-  iconFloat: { position: "absolute" },
-  card: {
-    width: "90%",
-    maxWidth: 360,
-    padding: 24,
-    borderRadius: 24,
-    backgroundColor: "rgba(88,28,135,0.5)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-    shadowColor: "#000",
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 5,
-    alignItems: "center",
-  },
-  logoContainer: { alignItems: "center", marginBottom: 24 },
-  logoCircle: { borderRadius: 16, padding: 16, marginBottom: 12 },
-  title: {
-    fontSize: 28,
-    color: theme.font,
-    fontWeight: "700",
-    textAlign: "center",
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: theme.secondaryFont,
-    textAlign: "center",
-    marginBottom: 16,
-  },
-  label: { color: "#fff", marginBottom: 4 },
-  inputWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.9)",
-    borderRadius: 12,
-    height: 48,
-  },
-  forgot: {
-    color: "#FCD34D",
-    fontSize: 12,
-    textDecorationLine: "underline",
-    alignSelf: "flex-end",
-    marginBottom: 8,
-  },
-  loginButton: {
-    borderRadius: 12,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 12,
-    flexDirection: "row",
-    width: "100%",
-  },
-  loginButtonText: { color: "white", fontWeight: "600", fontSize: 16 },
-  dividerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 16,
-    width: "100%",
-  },
-  divider: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.3)" },
-  dividerText: { marginHorizontal: 8, color: theme.font },
-  googleButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    height: 48,
-    marginBottom: 16,
-    width: "100%",
-  },
-  googleText: { color: "#333", marginLeft: 8 },
-  loginText: { color: theme.font, textAlign: "center", marginTop: 10 },
-  loginLink: { color: theme.primary, textDecorationLine: "underline" },
-});
+const getStyles = (colors) =>
+  StyleSheet.create({
+    errorText: {
+      color: colors.notification,
+      fontSize: 12,
+      marginTop: 4,
+      marginLeft: 8,
+    },
+    logoContainer: { alignItems: "center", marginBottom: 24 },
+    title: {
+      fontSize: 28,
+      color: colors.text,
+      fontWeight: "700",
+      textAlign: "center",
+      marginBottom: 4,
+    },
+    subtitle: {
+      fontSize: 14,
+      color: colors.text,
+      opacity: 0.7,
+      textAlign: "center",
+      marginBottom: 16,
+    },
+    label: { color: colors.text, marginBottom: 4 },
+    loginButtonText: { color: "white", fontWeight: "600", fontSize: 16 },
+    dividerContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginVertical: 16,
+      width: "100%",
+    },
+    divider: { flex: 1, height: 1, backgroundColor: "rgba(128, 128, 128, 0.3)" },
+    dividerText: { marginHorizontal: 8, color: colors.text, opacity: 0.7 },
+    loginText: { color: colors.text, textAlign: "center", marginTop: 10, opacity: 0.7 },
+    loginLink: { color: colors.primary, textDecorationLine: "underline" },
+  });

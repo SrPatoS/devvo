@@ -1,8 +1,7 @@
 import { Award, Sparkles, Trophy } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
 import { StyleSheet } from "react-native";
-
-import { theme } from "@/constants/theme";
+import { useTheme } from "@react-navigation/native";
 
 import { LogoComponent } from "@/components/ui/logo.component";
 
@@ -15,6 +14,9 @@ const mockUrl =
 
 export const HeaderComponent = () => {
   const { data: userLevel } = useUserLevel();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
   const onNavigateToProfile = () => {};
 
   return (
@@ -48,17 +50,17 @@ export const HeaderComponent = () => {
 
         <View style={styles.statsCard}>
           <View style={styles.statItem}>
-            <Trophy color={theme.indicator} size={24} />
+            <Trophy color={colors.primary} size={24} />
             <Text style={styles.statValue}>{userLevel?.stars}</Text>
             <Text style={styles.statLabel}>Estrelas</Text>
           </View>
           <View style={styles.statItem}>
-            <Award color={theme.indicator} size={24} />
+            <Award color={colors.primary} size={24} />
             <Text style={styles.statValue}>{userLevel?.level}</Text>
             <Text style={styles.statLabel}>{userLevel?.levelTitle}</Text>
           </View>
           <View style={styles.statItem}>
-            <Sparkles color={theme.indicator} size={24} />
+            <Sparkles color={colors.primary} size={24} />
             <Text style={styles.statValue}>{userLevel?.xp ?? 0}</Text>
             <Text style={styles.statLabel}>Pontos</Text>
           </View>
@@ -68,52 +70,54 @@ export const HeaderComponent = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: theme.primary,
-    alignItems: "center",
-    paddingVertical: 10,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  title: {
-    color: "white",
-    fontSize: 28,
-    fontWeight: "bold",
-  },
-  subtitle: {
-    color: "white",
-  },
-  profileBtn: {
-    borderRadius: 40,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    padding: 6,
-  },
-  statsCard: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    backgroundColor: theme.background,
-    borderRadius: 15,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: theme.border,
-    marginBottom: 20,
-  },
-  statItem: {
-    alignItems: "center",
-    flex: 1,
-  },
-  statValue: {
-    color: theme.font,
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  statLabel: {
-    color: theme.secondaryFont,
-    fontSize: 12,
-  },
-});
+const getStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      paddingVertical: 10,
+    },
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 20,
+    },
+    title: {
+      color: "white",
+      fontSize: 28,
+      fontWeight: "bold",
+    },
+    subtitle: {
+      color: "white",
+    },
+    profileBtn: {
+      borderRadius: 40,
+      backgroundColor: "rgba(255,255,255,0.1)",
+      padding: 6,
+    },
+    statsCard: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      backgroundColor: colors.card,
+      borderRadius: 15,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginBottom: 20,
+    },
+    statItem: {
+      alignItems: "center",
+      flex: 1,
+    },
+    statValue: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: "600",
+    },
+    statLabel: {
+      color: colors.text,
+      opacity: 0.7,
+      fontSize: 12,
+    },
+  });

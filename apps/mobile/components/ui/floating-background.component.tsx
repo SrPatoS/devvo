@@ -8,8 +8,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
+import { useTheme } from "@react-navigation/native";
 
-import { theme } from "@/constants/theme";
 import { ColorHelper } from "@/helpers/color.helper";
 
 import { StatusBatComponent } from "@/components/ui/status-bat.component";
@@ -25,6 +25,7 @@ export function FloatingBackgroundComponent({
   statusBarColor,
   statusBarBgColor,
 }: FloatingBackgroundProps) {
+  const { colors } = useTheme();
   const floatY1 = useSharedValue(0);
   const floatY2 = useSharedValue(0);
   const rotate1 = useSharedValue(0);
@@ -80,20 +81,20 @@ export function FloatingBackgroundComponent({
   }));
 
   return (
-    <View style={{ flex: 1, backgroundColor: statusBarBgColor }}>
+    <View style={{ flex: 1, backgroundColor: statusBarBgColor || colors.background }}>
       <StatusBatComponent
         statusBarColor={statusBarColor}
-        statusBarBgColor={statusBarBgColor}
+        statusBarBgColor={statusBarBgColor || colors.primary}
       />
       <Animated.View
         style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
       >
-        <Code2 size={60} color={ColorHelper.hexToRgb(theme.secondary, 0.3)} />
+        <Code2 size={60} color={ColorHelper.hexToRgb(colors.notification, 0.3)} />
       </Animated.View>
       <Animated.View
         style={[styles.iconFloat, { bottom: 120, right: 30 }, floatIcon2]}
       >
-        <Trophy size={50} color={ColorHelper.hexToRgb(theme.primary, 0.8)} />
+        <Trophy size={50} color={ColorHelper.hexToRgb(colors.primary, 0.8)} />
       </Animated.View>
 
       {children}

@@ -16,6 +16,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useColorScheme } from "@/components/useColorScheme";
 
 import { useSession } from "@/hooks/use-session";
+import Colors from "@/constants/Colors";
 
 export { ErrorBoundary } from "expo-router";
 
@@ -57,8 +58,32 @@ function RootLayoutNav() {
 
   if (loading) return null;
 
+  const CustomLightTheme = {
+    ...DefaultTheme,
+    colors: {
+      ...DefaultTheme.colors,
+      background: Colors.light.background,
+      text: Colors.light.text,
+      primary: Colors.light.tint,
+      card: Colors.light.background,
+    },
+  };
+
+  const CustomDarkTheme = {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      background: Colors.dark.background,
+      text: Colors.dark.text,
+      primary: Colors.dark.tint,
+      card: Colors.dark.background,
+    },
+  };
+
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+    <ThemeProvider
+      value={colorScheme === "dark" ? CustomDarkTheme : CustomLightTheme}
+    >
       <QueryClientProvider client={queryClient}>
         <Stack
           initialRouteName="welcome"

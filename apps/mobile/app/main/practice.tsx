@@ -20,8 +20,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "@react-navigation/native";
 
-import { theme } from "@/constants/theme";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
@@ -39,9 +39,11 @@ import { Unit } from "@/hooks/use-unit";
 
 export default function PracticePage() {
   const router = useRouter();
-  const searchParams = useLocalSearchParams() as any;
+  const searchParams = useLocalSearchParams();
   const lessonData = JSON.parse(searchParams.lessonData) as Lesson;
   const unitData = JSON.parse(searchParams.unitData) as Unit;
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -155,9 +157,9 @@ export default function PracticePage() {
 
     return (
       <SafeAreaView
-        style={{ backgroundColor: theme.finishedPractice, height: "100%" }}
+        style={{ backgroundColor: colors.notification, height: "100%" }}
       >
-        <StatusBar style="light" backgroundColor={theme.finishedPractice} />
+        <StatusBar style="light" backgroundColor={colors.notification} />
         <View style={styles.completionContainer}>
           <View style={styles.completionCard}>
             <View style={styles.completionTrophyCircle}>
@@ -175,10 +177,10 @@ export default function PracticePage() {
                   key={star}
                   size={48}
                   color={
-                    star <= totalStars ? theme.finishedPractice : theme.border
+                    star <= totalStars ? colors.notification : colors.border
                   }
                   fill={
-                    star <= totalStars ? theme.finishedPractice : "transparent"
+                    star <= totalStars ? colors.notification : "transparent"
                   }
                 />
               ))}
@@ -187,14 +189,14 @@ export default function PracticePage() {
             <View style={styles.completionStats}>
               <View style={styles.statRow}>
                 <View style={styles.statItem}>
-                  <Zap color={theme.primary} size={20} />
+                  <Zap color={colors.primary} size={20} />
                   <Text style={styles.statLabel}>Pontuação</Text>
                 </View>
                 <Text style={styles.statValue}>{finalScore}/100</Text>
               </View>
               <View style={styles.statRow}>
                 <View style={styles.statItem}>
-                  <Sparkles color={theme.primary} size={20} />
+                  <Sparkles color={colors.primary} size={20} />
                   <Text style={styles.statLabel}>XP Conquistado</Text>
                 </View>
                 <Text style={styles.statValue}>+{xpEarned} XP</Text>
@@ -203,7 +205,7 @@ export default function PracticePage() {
 
             {isPending && (
               <View style={styles.statusContainer}>
-                <ActivityIndicator size="small" color={theme.primary} />
+                <ActivityIndicator size="small" color={colors.primary} />
                 <Text style={styles.statusText}>Salvando seu progresso...</Text>
               </View>
             )}
@@ -212,7 +214,7 @@ export default function PracticePage() {
               <>
                 <AltButtonComponent
                   onPress={navigateToModules}
-                  colors={theme.secondary}
+                  colors={colors.primary}
                 >
                   <Trophy size={20} color="white" />
                   <Text style={[styles.btnText, { color: "white" }]}>
@@ -230,15 +232,15 @@ export default function PracticePage() {
 
             {isError && (
               <View style={styles.statusContainer}>
-                <Text style={[styles.statusText, { color: theme.errorText }]}>
+                <Text style={[styles.statusText, { color: colors.notification }]}>
                   Erro ao salvar.
                 </Text>
                 <AltButtonComponent
                   onPress={executeSave}
-                  colors={theme.primary}
+                  colors={colors.primary}
                   style={{ marginTop: 12 }}
                 >
-                  <Text style={[styles.btnText, { color: theme.font }]}>
+                  <Text style={[styles.btnText, { color: colors.text }]}>
                     Tentar Novamente
                   </Text>
                 </AltButtonComponent>
@@ -267,7 +269,7 @@ export default function PracticePage() {
         <View style={styles.headerProgress}>
           <View style={styles.headerInfo}>
             <View style={styles.statItem}>
-              <Rocket color={theme.primary} size={20} />
+              <Rocket color={colors.primary} size={20} />
               <Text style={styles.headerText}>
                 Questão {currentQuestionIndex + 1}/
                 {practiceData.questions.length}
@@ -275,7 +277,7 @@ export default function PracticePage() {
             </View>
             <View style={styles.statItem}>
               <View style={styles.scoreBadge}>
-                <Zap color={theme.primary} size={16} />
+                <Zap color={colors.primary} size={16} />
                 <Text style={styles.scoreText}>{Math.round(score)}</Text>
               </View>
               <View style={styles.heartsContainer}>
@@ -283,8 +285,8 @@ export default function PracticePage() {
                   <Heart
                     key={i}
                     size={20}
-                    color={i < hearts ? theme.errorText : theme.border}
-                    fill={i < hearts ? theme.errorText : "transparent"}
+                    color={i < hearts ? colors.notification : colors.border}
+                    fill={i < hearts ? colors.notification : "transparent"}
                   />
                 ))}
               </View>
@@ -324,10 +326,10 @@ export default function PracticePage() {
                 >
                   <Text style={styles.optionText}>{option}</Text>
                   {showCorrect && (
-                    <CheckCircle2 color={theme.secondary} size={24} />
+                    <CheckCircle2 color={colors.primary} size={24} />
                   )}
                   {showIncorrect && (
-                    <XCircle color={theme.errorText} size={24} />
+                    <XCircle color={colors.notification} size={24} />
                   )}
                 </TouchableOpacity>
               );
@@ -336,7 +338,7 @@ export default function PracticePage() {
         </View>
 
         {showFeedback && (
-          <View style={{ backgroundColor: "white", borderRadius: 30 }}>
+          <View style={{ backgroundColor: colors.background, borderRadius: 30 }}>
             <View
               style={[
                 styles.feedbackBox,
@@ -349,7 +351,7 @@ export default function PracticePage() {
               <Text style={styles.feedbackText}>{question.explanation}</Text>
               <AltButtonComponent
                 onPress={handleNextQuestion}
-                colors={theme.secondary}
+                colors={colors.primary}
                 style={{ marginTop: 12 }}
               >
                 <Text style={[styles.btnText, { color: "white" }]}>
@@ -367,182 +369,181 @@ export default function PracticePage() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {},
-  contentContainer: { backgroundColor: "white", padding: 20, borderRadius: 30 },
-  backButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  backText: { color: "white", marginLeft: 4, fontSize: 16 },
-  headerProgress: {
-    backgroundColor: theme.background,
-    borderRadius: 16,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: theme.border,
-  },
-  headerInfo: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  headerText: { color: theme.font, fontSize: 16 },
-  scoreBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: theme.container,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  scoreText: { color: theme.primary, fontWeight: "bold" },
-  heartsContainer: { flexDirection: "row", gap: 4 },
-  questionCard: {
-    borderRadius: 30,
-    padding: 16,
-    marginBottom: 24,
-  },
-  questionText: {
-    color: theme.font,
-    fontSize: 24,
-    lineHeight: 24,
-    textAlign: "center",
-  },
-  codeBox: {
-    backgroundColor: theme.codeBackground,
-    borderRadius: 10,
-    padding: 12,
-    marginTop: 12,
-  },
-  codeText: { color: theme.codeText, fontFamily: "monospace", fontSize: 14 },
-  optionButton: {
-    backgroundColor: "white",
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: theme.border,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  selectedOption: {
-    borderColor: theme.primary,
-  },
-  correctOption: {
-    borderColor: theme.secondary,
-    backgroundColor: "rgba(34,197,94,0.2)",
-  },
-  incorrectOption: {
-    borderColor: theme.errorRed,
-    backgroundColor: "rgba(239,68,68,0.2)",
-  },
-  optionText: { color: theme.font, fontSize: 16, flex: 1 },
-  feedbackBox: {
-    //marginTop: 24,
-    borderRadius: 30,
-    padding: 16,
-    borderWidth: 2,
-  },
-  correctFeedback: {
-    backgroundColor: "rgba(34,197,94,0.2)",
-    borderColor: theme.secondary,
-  },
-  incorrectFeedback: {
-    backgroundColor: "rgba(239,68,68,0.2)",
-    borderColor: theme.errorRed,
-  },
-  feedbackTitle: {
-    color: theme.font,
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 8,
-  },
-  feedbackText: { color: theme.font, fontSize: 14, lineHeight: 20 },
-  btnText: { color: theme.font, fontWeight: "600", fontSize: 16 },
-  completionContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 16,
-  },
-  completionCard: {
-    backgroundColor: "white",
-    borderRadius: 24,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-    alignItems: "center",
-    width: "100%",
-  },
-  completionTrophyCircle: {
-    backgroundColor: theme.secondary,
-    borderRadius: 50,
-    padding: 16,
-    marginBottom: 16,
-    elevation: 8,
-  },
-  completionTitle: {
-    color: theme.font,
-    fontSize: 28,
-    fontWeight: "bold",
-  },
-  completionSubtitle: {
-    color: theme.secondaryFont,
-    fontSize: 16,
-    marginBottom: 24,
-  },
-  completionStars: {
-    flexDirection: "row",
-    gap: 8,
-    marginBottom: 24,
-  },
-  completionStats: {
-    width: "100%",
-    //backgroundColor: "rgba(0,0,0,0.2)",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 24,
-    gap: 12,
-  },
-  statRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: theme.container,
-    padding: 15,
-    borderRadius: 15,
-    borderColor: theme.border,
-    borderWidth: 1,
-  },
-  statItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  statLabel: { color: theme.font, fontSize: 16 },
-  statValue: { color: theme.primary, fontSize: 16, fontWeight: "bold" },
-  reviewButton: {
-    marginTop: 12,
-    padding: 12,
-  },
-  reviewButtonText: {
-    color: theme.primary,
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  statusContainer: {
-    alignItems: "center",
-    gap: 8,
-    minHeight: 80,
-    justifyContent: "center",
-  },
-  statusText: {
-    color: theme.primary,
-    fontSize: 16,
-    fontWeight: "600",
-  },
-});
+const getStyles = (colors) =>
+  StyleSheet.create({
+    contentContainer: { backgroundColor: colors.card, padding: 20, borderRadius: 30 },
+    backButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 16,
+    },
+    backText: { color: "white", marginLeft: 4, fontSize: 16 },
+    headerProgress: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    headerInfo: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 8,
+    },
+    headerText: { color: colors.text, fontSize: 16 },
+    scoreBadge: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      backgroundColor: "rgba(128, 128, 128, 0.1)",
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 12,
+    },
+    scoreText: { color: colors.primary, fontWeight: "bold" },
+    heartsContainer: { flexDirection: "row", gap: 4 },
+    questionCard: {
+      borderRadius: 30,
+      padding: 16,
+      marginBottom: 24,
+    },
+    questionText: {
+      color: colors.text,
+      fontSize: 24,
+      lineHeight: 24,
+      textAlign: "center",
+    },
+    codeBox: {
+      backgroundColor: "rgba(0, 0, 0, 0.5)",
+      borderRadius: 10,
+      padding: 12,
+      marginTop: 12,
+    },
+    codeText: { color: "#49CC02", fontFamily: "monospace", fontSize: 14 },
+    optionButton: {
+      backgroundColor: colors.background,
+      borderRadius: 12,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    selectedOption: {
+      borderColor: colors.primary,
+    },
+    correctOption: {
+      borderColor: colors.primary,
+      backgroundColor: "rgba(34,197,94,0.2)",
+    },
+    incorrectOption: {
+      borderColor: colors.notification,
+      backgroundColor: "rgba(239,68,68,0.2)",
+    },
+    optionText: { color: colors.text, fontSize: 16, flex: 1 },
+    feedbackBox: {
+      borderRadius: 30,
+      padding: 16,
+      borderWidth: 2,
+    },
+    correctFeedback: {
+      backgroundColor: "rgba(34,197,94,0.2)",
+      borderColor: colors.primary,
+    },
+    incorrectFeedback: {
+      backgroundColor: "rgba(239,68,68,0.2)",
+      borderColor: colors.notification,
+    },
+    feedbackTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: "bold",
+      marginBottom: 8,
+    },
+    feedbackText: { color: colors.text, fontSize: 14, lineHeight: 20 },
+    btnText: { color: colors.text, fontWeight: "600", fontSize: 16 },
+    completionContainer: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 16,
+    },
+    completionCard: {
+      backgroundColor: colors.card,
+      borderRadius: 24,
+      padding: 24,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      width: "100%",
+    },
+    completionTrophyCircle: {
+      backgroundColor: colors.primary,
+      borderRadius: 50,
+      padding: 16,
+      marginBottom: 16,
+      elevation: 8,
+    },
+    completionTitle: {
+      color: colors.text,
+      fontSize: 28,
+      fontWeight: "bold",
+    },
+    completionSubtitle: {
+      color: colors.text,
+      opacity: 0.7,
+      fontSize: 16,
+      marginBottom: 24,
+    },
+    completionStars: {
+      flexDirection: "row",
+      gap: 8,
+      marginBottom: 24,
+    },
+    completionStats: {
+      width: "100%",
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 24,
+      gap: 12,
+    },
+    statRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      backgroundColor: "rgba(128, 128, 128, 0.1)",
+      padding: 15,
+      borderRadius: 15,
+      borderColor: colors.border,
+      borderWidth: 1,
+    },
+    statItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    statLabel: { color: colors.text, fontSize: 16 },
+    statValue: { color: colors.primary, fontSize: 16, fontWeight: "bold" },
+    reviewButton: {
+      marginTop: 12,
+      padding: 12,
+    },
+    reviewButtonText: {
+      color: colors.primary,
+      fontSize: 16,
+      fontWeight: "600",
+    },
+    statusContainer: {
+      alignItems: "center",
+      gap: 8,
+      minHeight: 80,
+      justifyContent: "center",
+    },
+    statusText: {
+      color: colors.primary,
+      fontSize: 16,
+      fontWeight: "600",
+    },
+  });
