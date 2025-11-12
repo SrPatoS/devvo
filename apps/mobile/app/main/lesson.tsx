@@ -131,6 +131,7 @@ export default function LessonPage() {
           paddingBottom: 100,
           alignItems: "center",
           gap: 15,
+          backgroundColor: theme.background,
         }}
         showsVerticalScrollIndicator={false}
       >
