@@ -47,9 +47,6 @@ export class UnitModuleReadUseCase {
       },
     ]).exec();
 
-    console.log(units);
-
-    // define status
     for (const unit of units) {
       if (!unit.prerequisiteUnitId) {
         unit.status = unit.completed ? "completed" : "available";
