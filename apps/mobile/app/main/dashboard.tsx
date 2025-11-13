@@ -12,7 +12,6 @@ import { ConnectionStatusBannerComponent } from "@/components/ui/connection-stat
 import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { HeaderComponent } from "@/components/ui/header.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
-import { StatusBatComponent } from "@/components/ui/status-bat.component";
 
 import { Unit, useUnit } from "@/hooks/use-unit";
 
@@ -114,11 +113,7 @@ export default function Modules() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.primary }}>
-      <StatusBatComponent
-        statusBarColor={"light"}
-        statusBarBgColor={colors.primary}
-      />
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <FloatingBackgroundComponent>
           <FlatList

@@ -1,9 +1,7 @@
+import { useTheme } from "@react-navigation/native";
 import { Award, Sparkles, Trophy } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
 import { StyleSheet } from "react-native";
-import { useTheme } from "@react-navigation/native";
-
-import { LogoComponent } from "@/components/ui/logo.component";
 
 import { useUserLevel } from "@/hooks/use-user-level";
 
@@ -33,8 +31,8 @@ export const HeaderComponent = () => {
             style={{
               flex: 1,
               flexDirection: "row",
-              justifyContent: "center",
-              alignItems: "center",
+              justifyContent: "space-evenly",
+              alignItems: "flex-start",
               gap: 5,
             }}
           >
@@ -44,7 +42,6 @@ export const HeaderComponent = () => {
             >
               <AvatarComponent size={58} src={mockUrl} fallback={"EX"} />
             </TouchableOpacity>
-            <LogoComponent size={25} />
           </View>
         </View>
 
@@ -70,10 +67,10 @@ export const HeaderComponent = () => {
   );
 };
 
-const getStyles = (colors) =>
+const getStyles = (colors: Record<string, any>) =>
   StyleSheet.create({
     container: {
-      backgroundColor: colors.primary,
+      backgroundColor: colors.background,
       alignItems: "center",
       paddingVertical: 10,
     },
@@ -84,12 +81,13 @@ const getStyles = (colors) =>
       marginBottom: 20,
     },
     title: {
-      color: "white",
+      color: colors.text,
       fontSize: 28,
       fontWeight: "bold",
     },
     subtitle: {
-      color: "white",
+      color: colors.text,
+      opacity: 0.7,
     },
     profileBtn: {
       borderRadius: 40,

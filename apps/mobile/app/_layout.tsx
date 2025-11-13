@@ -6,6 +6,7 @@ import {
 } from "@react-navigation/native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { StatusBar } from "react-native"; // Import StatusBar from react-native
 import "react-native-reanimated";
 
 import FontAwesome from "@expo/vector-icons/FontAwesome";
@@ -65,7 +66,9 @@ function RootLayoutNav() {
       background: Colors.light.background,
       text: Colors.light.text,
       primary: Colors.light.tint,
-      card: Colors.light.background,
+      card: Colors.light.card,
+      border: Colors.light.border,
+      notification: '#ff6b6b', // A standard error red
     },
   };
 
@@ -76,14 +79,20 @@ function RootLayoutNav() {
       background: Colors.dark.background,
       text: Colors.dark.text,
       primary: Colors.dark.tint,
-      card: Colors.dark.background,
+      card: Colors.dark.card,
+      border: Colors.dark.border,
+      notification: '#ffc700', // A bright, warning yellow
     },
   };
 
+  const theme = colorScheme === "dark" ? CustomDarkTheme : CustomLightTheme;
+
   return (
-    <ThemeProvider
-      value={colorScheme === "dark" ? CustomDarkTheme : CustomLightTheme}
-    >
+    <ThemeProvider value={theme}>
+      <StatusBar
+        barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={theme.colors.background}
+      />
       <QueryClientProvider client={queryClient}>
         <Stack
           initialRouteName="welcome"

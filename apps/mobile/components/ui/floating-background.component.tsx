@@ -12,18 +12,12 @@ import { useTheme } from "@react-navigation/native";
 
 import { ColorHelper } from "@/helpers/color.helper";
 
-import { StatusBatComponent } from "@/components/ui/status-bat.component";
-
 interface FloatingBackgroundProps {
   children: React.ReactNode;
-  statusBarColor?: "light" | "dark";
-  statusBarBgColor?: string;
 }
 
 export function FloatingBackgroundComponent({
   children,
-  statusBarColor,
-  statusBarBgColor,
 }: FloatingBackgroundProps) {
   const { colors } = useTheme();
   const floatY1 = useSharedValue(0);
@@ -81,11 +75,7 @@ export function FloatingBackgroundComponent({
   }));
 
   return (
-    <View style={{ flex: 1, backgroundColor: statusBarBgColor || colors.background }}>
-      <StatusBatComponent
-        statusBarColor={statusBarColor}
-        statusBarBgColor={statusBarBgColor || colors.primary}
-      />
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Animated.View
         style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
       >
