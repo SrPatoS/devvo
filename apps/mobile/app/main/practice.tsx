@@ -1,3 +1,5 @@
+import { queryClient } from "@/libs/react-query";
+import { useTheme } from "@react-navigation/native";
 import {
   CheckCircle2,
   ChevronLeft,
@@ -20,11 +22,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "@react-navigation/native";
+
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
+
 import { Lesson } from "@/hooks/use-lesson-by-unit";
 import { usePracticeByLesson } from "@/hooks/use-practice-by-lesson";
 import {
@@ -52,14 +55,20 @@ export default function PracticePage() {
   const [saveAttempted, setSaveAttempted] = useState(false);
 
   const { data: practiceData } = usePracticeByLesson(lessonData._id);
-  const { mutateAsync: save, isPending, isSuccess, isError } = useSavePractice();
+  const {
+    mutateAsync: save,
+    isPending,
+    isSuccess,
+    isError,
+  } = useSavePractice();
 
   const navigateToLesson = () => router.back();
   const navigateToModules = () => router.replace("/main/dashboard");
 
   const executeSave = useCallback(async () => {
     const finalScore = Math.round(score);
-    const totalStars = finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
+    const totalStars =
+      finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
     const xpEarned = Math.round((finalScore / 100) * lessonData.practiceXP);
 
     const payload: PracticeResultPayload = {
@@ -73,6 +82,7 @@ export default function PracticePage() {
     };
 
     await save(payload);
+    await queryClient.invalidateQueries({ queryKey: ["unit"] });
   }, [score, recordedAnswers, lessonData, unitData, practiceData, save]);
 
   useEffect(() => {
@@ -91,7 +101,8 @@ export default function PracticePage() {
   }
 
   const question = practiceData.questions[currentQuestionIndex];
-  const progress = ((currentQuestionIndex + 1) / practiceData.questions.length) * 100;
+  const progress =
+    ((currentQuestionIndex + 1) / practiceData.questions.length) * 100;
   const isCorrect = selectedAnswer === question.correctAnswer;
   const pointsPerQuestion = 100 / practiceData.questions.length;
 
@@ -101,6 +112,16 @@ export default function PracticePage() {
     setShowFeedback(true);
 
     const isAnswerCorrect = index === question.correctAnswer;
+
+    const answerData: AnswerPayload = {
+      questionOrder: currentQuestionIndex,
+      questionText: question.question,
+      selectedAnswerIndex: index,
+      selectedAnswerText: question.options[index],
+      isCorrect: isAnswerCorrect,
+    };
+    setRecordedAnswers((prev) => [...prev, answerData]);
+
     if (isAnswerCorrect) {
       setScore((prev) => prev + pointsPerQuestion);
     } else {
@@ -123,7 +144,8 @@ export default function PracticePage() {
 
   if (isCompleted) {
     const finalScore = Math.round(score);
-    const totalStars = finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
+    const totalStars =
+      finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
     const xpEarned = Math.round((finalScore / 100) * lessonData.practiceXP);
 
     return (
@@ -134,7 +156,9 @@ export default function PracticePage() {
               <Trophy size={64} color="white" />
             </View>
             <Text style={styles.completionTitle}>Lição Concluída!</Text>
-            <Text style={styles.completionSubtitle}>Você arrasou, explorador!</Text>
+            <Text style={styles.completionSubtitle}>
+              Você arrasou, explorador!
+            </Text>
 
             <View style={styles.completionStars}>
               {[1, 2, 3].map((star) => (
@@ -172,20 +196,38 @@ export default function PracticePage() {
             )}
             {isSuccess && (
               <>
-                <AltButtonComponent onPress={navigateToModules} colors={colors.primary}>
+                <AltButtonComponent
+                  onPress={navigateToModules}
+                  colors={colors.primary}
+                >
                   <Trophy size={20} color="white" />
-                  <Text style={{ color: "white", fontWeight: "600" }}>Continuar Aprendendo</Text>
+                  <Text style={{ color: "white", fontWeight: "600" }}>
+                    Continuar Aprendendo
+                  </Text>
                 </AltButtonComponent>
-                <TouchableOpacity onPress={navigateToLesson} style={styles.reviewButton}>
+                <TouchableOpacity
+                  onPress={navigateToLesson}
+                  style={styles.reviewButton}
+                >
                   <Text style={styles.reviewButtonText}>Revisar Lição</Text>
                 </TouchableOpacity>
               </>
             )}
             {isError && (
               <View style={styles.statusContainer}>
-                <Text style={[styles.statusText, { color: colors.notification }]}>Erro ao salvar.</Text>
-                <AltButtonComponent onPress={executeSave} colors={colors.primary} style={{ marginTop: 12 }}>
-                  <Text style={[styles.btnText, { color: colors.text }]}>Tentar Novamente</Text>
+                <Text
+                  style={[styles.statusText, { color: colors.notification }]}
+                >
+                  Erro ao salvar.
+                </Text>
+                <AltButtonComponent
+                  onPress={executeSave}
+                  colors={colors.primary}
+                  style={{ marginTop: 12 }}
+                >
+                  <Text style={[styles.btnText, { color: colors.text }]}>
+                    Tentar Novamente
+                  </Text>
                 </AltButtonComponent>
               </View>
             )}
@@ -198,7 +240,10 @@ export default function PracticePage() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.backButton}
+        >
           <ChevronLeft color="white" size={24} />
         </TouchableOpacity>
         <View style={{ flex: 1, paddingHorizontal: 10 }}>
@@ -256,12 +301,25 @@ export default function PracticePage() {
       </ScrollView>
 
       {showFeedback && (
-        <View style={[styles.feedbackBox, isCorrect ? styles.correctFeedback : styles.incorrectFeedback]}>
-          <Text style={styles.feedbackTitle}>{isCorrect ? "Correto! 🎉" : "Ops! Não foi dessa vez"}</Text>
+        <View
+          style={[
+            styles.feedbackBox,
+            isCorrect ? styles.correctFeedback : styles.incorrectFeedback,
+          ]}
+        >
+          <Text style={styles.feedbackTitle}>
+            {isCorrect ? "Correto! 🎉" : "Ops! Não foi dessa vez"}
+          </Text>
           <Text style={styles.feedbackText}>{question.explanation}</Text>
-          <AltButtonComponent onPress={handleNextQuestion} colors={isCorrect ? "#00c853" : "#ff4d4d"} style={{ marginTop: 12 }}>
+          <AltButtonComponent
+            onPress={handleNextQuestion}
+            colors={isCorrect ? "#00c853" : "#ff4d4d"}
+            style={{ marginTop: 12 }}
+          >
             <Text style={{ color: "white", fontWeight: "bold" }}>
-              {currentQuestionIndex < practiceData.questions.length - 1 ? "Próxima Questão" : "Ver Resultados"}
+              {currentQuestionIndex < practiceData.questions.length - 1
+                ? "Próxima Questão"
+                : "Ver Resultados"}
             </Text>
             <ChevronRight color="white" size={20} />
           </AltButtonComponent>
@@ -325,14 +383,24 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       left: 0,
       right: 0,
       padding: 20,
-      paddingBottom: 30,
+      paddingBottom: 50,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
     },
     correctFeedback: { backgroundColor: "#00c853" },
     incorrectFeedback: { backgroundColor: "#ff4d4d" },
-    feedbackTitle: { color: "white", fontSize: 20, fontWeight: "bold", marginBottom: 8 },
-    feedbackText: { color: "white", fontSize: 15, lineHeight: 22, opacity: 0.9 },
+    feedbackTitle: {
+      color: "white",
+      fontSize: 20,
+      fontWeight: "bold",
+      marginBottom: 8,
+    },
+    feedbackText: {
+      color: "white",
+      fontSize: 15,
+      lineHeight: 22,
+      opacity: 0.9,
+    },
     btnText: { color: colors.text, fontWeight: "600", fontSize: 16 },
     completionSafeArea: { flex: 1, backgroundColor: colors.background },
     completionContainer: { flexGrow: 1, justifyContent: "center", padding: 20 },
@@ -351,8 +419,19 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       alignItems: "center",
       marginBottom: 20,
     },
-    completionTitle: { color: colors.text, fontSize: 28, fontWeight: "bold", marginBottom: 8 },
-    completionSubtitle: { color: colors.text, opacity: 0.7, fontSize: 16, marginBottom: 24, textAlign: "center" },
+    completionTitle: {
+      color: colors.text,
+      fontSize: 28,
+      fontWeight: "bold",
+      marginBottom: 8,
+    },
+    completionSubtitle: {
+      color: colors.text,
+      opacity: 0.7,
+      fontSize: 16,
+      marginBottom: 24,
+      textAlign: "center",
+    },
     completionStars: { flexDirection: "row", gap: 8, marginBottom: 24 },
     completionStats: { width: "100%", gap: 12, marginBottom: 24 },
     statRow: {
@@ -367,7 +446,16 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     statLabel: { color: colors.text, fontSize: 16 },
     statValue: { color: colors.primary, fontSize: 16, fontWeight: "bold" },
     reviewButton: { marginTop: 12, padding: 12 },
-    reviewButtonText: { color: colors.primary, fontSize: 16, fontWeight: "600" },
-    statusContainer: { alignItems: "center", gap: 8, minHeight: 80, justifyContent: "center" },
+    reviewButtonText: {
+      color: colors.primary,
+      fontSize: 16,
+      fontWeight: "600",
+    },
+    statusContainer: {
+      alignItems: "center",
+      gap: 8,
+      minHeight: 80,
+      justifyContent: "center",
+    },
     statusText: { color: colors.primary, fontSize: 16, fontWeight: "600" },
   });

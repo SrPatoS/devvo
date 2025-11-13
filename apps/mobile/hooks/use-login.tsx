@@ -28,8 +28,8 @@ export function useLogin(authOption: UserAuthOption = UserAuthOption.DEFAULT) {
     mutationFn: async (credentials: LoginCredentials) => {
       const endpoint =
         authOption === UserAuthOption.GOOGLE
-          ? "/auth/google"
-          : "/auth/google-auth";
+          ? "/auth/google-auth"
+          : "/auth/login";
       const response = await api.post(endpoint, credentials);
       const { token, refreshToken } = response.data.data;
 
