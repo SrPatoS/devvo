@@ -3,54 +3,32 @@ import { UnitModuleModel } from "../unit-module.schema.ts";
 export class UnitModuleReadUseCase {
   async handle(userId: string) {
     const units = await UnitModuleModel.aggregate([
-      {
-        $match: {
-          isActive: true,
-        },
-      },
-      {
-        $sort: {
-          order: 1,
-        },
-      },
+      { $match: { isActive: true } },
+      { $sort: { order: 1 } },
       {
         $lookup: {
           from: "practice-result",
           localField: "_id",
           foreignField: "unitId",
           as: "result",
-          let: { userId: "019a4332-4f5b-775a-9624-043546bb9456" },
-          pipeline: [
-            {
-              $match: {
-                $expr: {
-                  $eq: ["$userId", "$$userId"],
-                },
-              },
-            },
-          ],
+          let: { userId },
+          pipeline: [{ $match: { $expr: { $eq: ["$userId", "$$userId"] } } }],
         },
       },
       {
         $addFields: {
           completed: {
-            $cond: [
+            $gt: [
               {
-                $gt: [
-                  {
-                    $size: {
-                      $filter: {
-                        input: "$result",
-                        as: "r",
-                        cond: { $eq: ["$$r.score", 100] },
-                      },
-                    },
+                $size: {
+                  $filter: {
+                    input: "$result",
+                    as: "r",
+                    cond: { $eq: ["$$r.score", 100] },
                   },
-                  0,
-                ],
+                },
               },
-              true,
-              false,
+              0,
             ],
           },
         },
@@ -69,6 +47,7 @@ export class UnitModuleReadUseCase {
       },
     ]).exec();
 
+    // define status
     for (const unit of units) {
       if (!unit.prerequisiteUnitId) {
         unit.status = unit.completed ? "completed" : "available";
@@ -82,6 +61,16 @@ export class UnitModuleReadUseCase {
       }
     }
 
-    return units;
+    // encontra o índice do último completo
+    const lastCompletedIndex = units
+      .map((u) => u.status)
+      .lastIndexOf("completed");
+
+    // pega os 4: último completo, atual e 2 bloqueadas seguintes
+    const start = Math.max(lastCompletedIndex, 0);
+    const end = start + 4;
+    const visibleUnits = units.slice(start, end);
+
+    return visibleUnits;
   }
 }
