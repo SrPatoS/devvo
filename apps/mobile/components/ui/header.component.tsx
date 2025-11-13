@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native";
 
 import { useUserLevel } from "@/hooks/use-user-level";
+
 import { LogoComponent } from "./logo.component";
 
 export const HeaderComponent = () => {
@@ -19,7 +20,7 @@ export const HeaderComponent = () => {
       <View style={styles.header}>
         <View style={styles.titleContainer}>
           <LogoComponent size={28} />
-          <Text style={styles.title}>CodeQuest</Text>
+          <Text style={styles.title}>Rocket Code</Text>
         </View>
         <View style={styles.statsContainer}>
           <View style={styles.statItem}>

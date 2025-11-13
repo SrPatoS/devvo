@@ -6,9 +6,11 @@ import {
 } from "@react-navigation/native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { StatusBar } from "react-native"; // Import StatusBar from react-native
+import { StatusBar } from "react-native";
+// Import StatusBar from react-native
 import "react-native-reanimated";
 
+import Colors from "@/constants/Colors";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useFonts } from "expo-font";
 import { Stack, useRouter } from "expo-router";
@@ -17,7 +19,6 @@ import * as SplashScreen from "expo-splash-screen";
 import { useColorScheme } from "@/components/useColorScheme";
 
 import { useSession } from "@/hooks/use-session";
-import Colors from "@/constants/Colors";
 
 export { ErrorBoundary } from "expo-router";
 
@@ -53,7 +54,7 @@ function RootLayoutNav() {
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
-      router.replace("/main/dashboard");
+      router.replace("/main");
     }
   }, [isAuthenticated, loading]);
 
@@ -68,7 +69,7 @@ function RootLayoutNav() {
       primary: Colors.light.tint,
       card: Colors.light.card,
       border: Colors.light.border,
-      notification: '#ff6b6b', // A standard error red
+      notification: "#ff6b6b", // A standard error red
     },
   };
 
@@ -81,7 +82,7 @@ function RootLayoutNav() {
       primary: Colors.dark.tint,
       card: Colors.dark.card,
       border: Colors.dark.border,
-      notification: '#ffc700', // A bright, warning yellow
+      notification: "#ffc700", // A bright, warning yellow
     },
   };
 
@@ -90,7 +91,7 @@ function RootLayoutNav() {
   return (
     <ThemeProvider value={theme}>
       <StatusBar
-        barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'}
+        barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
         backgroundColor={theme.colors.background}
       />
       <QueryClientProvider client={queryClient}>
@@ -101,10 +102,7 @@ function RootLayoutNav() {
             animation: "fade_from_bottom",
           }}
         >
-          <Stack.Screen
-            name="main/dashboard"
-            options={{ headerShown: false }}
-          />
+          <Stack.Screen name="main/(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="auth/login" options={{ headerShown: false }} />
           <Stack.Screen name="auth/signup" options={{ headerShown: false }} />
           <Stack.Screen
