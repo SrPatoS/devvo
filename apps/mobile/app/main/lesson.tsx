@@ -1,3 +1,4 @@
+import { useTheme } from "@react-navigation/native";
 import {
   BookOpen,
   ChevronLeft,
@@ -12,16 +13,19 @@ import {
   Alert,
   Linking,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "@react-navigation/native";
-import { useRouter, useLocalSearchParams } from "expo-router";
+
+import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
+import { useColorScheme } from "@/components/useColorScheme";
+
 import { useLessonByUnit } from "@/hooks/use-lesson-by-unit";
 import { ContentBlock, Unit } from "@/hooks/use-unit";
 
@@ -57,6 +61,7 @@ export default function LessonPage() {
   const router = useRouter();
   const { data: lesson } = useLessonByUnit(unitData.id);
   const { colors } = useTheme();
+  const colorScheme = useColorScheme();
   const styles = getStyles(colors, unitData.color);
 
   const navigateToPractice = () => {
@@ -130,6 +135,10 @@ export default function LessonPage() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <StatusBar
+        barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
+        backgroundColor={colors.card}
+      />
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
@@ -139,8 +148,10 @@ export default function LessonPage() {
             onPress={() => router.back()}
             style={styles.backButton}
           >
-            <ChevronLeft color="white" size={20} />
-            <Text style={styles.backText}>Voltar</Text>
+            <ChevronLeft color={colors.text} size={20} />
+            <Text style={[styles.backText, { color: colors.text }]}>
+              Voltar
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.lessonHeader}>
@@ -149,7 +160,9 @@ export default function LessonPage() {
                 <Code2 color={unitData.color} size={28} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.lessonTitle}>{lesson.title}</Text>
+                <Text style={[styles.lessonTitle, { color: colors.text }]}>
+                  {lesson.title}
+                </Text>
               </View>
             </View>
           </View>
@@ -164,7 +177,7 @@ export default function LessonPage() {
           </View>
 
           {lesson.content.map((block, index) =>
-            renderContentBlock(block, index)
+            renderContentBlock(block, index),
           )}
 
           {lesson.tips.map((tip, idx) => (
@@ -185,7 +198,7 @@ export default function LessonPage() {
                   <Text style={styles.codeText}>{ex.code}</Text>
                 </View>
                 {ex.explanation.map((block, index) =>
-                  renderContentBlock(block, index)
+                  renderContentBlock(block, index),
                 )}
               </View>
             ))}
@@ -195,7 +208,9 @@ export default function LessonPage() {
         {lesson.externalResources?.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.iconBox, { backgroundColor: colors.primary }]}>
+              <View
+                style={[styles.iconBox, { backgroundColor: colors.primary }]}
+              >
                 <FileText color="white" size={22} />
               </View>
               <Text style={styles.sectionTitle}>Quer Aprender Mais?</Text>
@@ -250,10 +265,9 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     },
     headerContainer: {
       backgroundColor: unitColor,
-      width: "100%",
-      borderBottomLeftRadius: 20,
-      borderBottomRightRadius: 20,
+      borderRadius: 20,
       paddingBottom: 10,
+      width: "95%",
     },
     backButton: {
       flexDirection: "row",
