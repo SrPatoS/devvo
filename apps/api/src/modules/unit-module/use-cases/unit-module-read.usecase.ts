@@ -42,6 +42,7 @@ export class UnitModuleReadUseCase {
           order: 1,
           prerequisiteUnitId: 1,
           completed: 1,
+          description: 1,
           progress: { $ifNull: [{ $first: "$result.score" }, 0] },
         },
       },
