@@ -3,21 +3,29 @@ import { UnitModuleModel } from "../unit-module.schema.ts";
 export class UnitModuleReadUseCase {
   async handle(userId: string) {
     const units = await UnitModuleModel.aggregate([
-      { $match: { isActive: true } },
-      { $sort: { order: 1 } },
+      {
+        $match: {
+          isActive: true,
+        },
+      },
+      {
+        $sort: {
+          order: 1,
+        },
+      },
       {
         $lookup: {
-          from: "units",
+          from: "practice-result",
           localField: "_id",
           foreignField: "unitId",
-          as: "userProgress",
+          as: "result",
+          let: { userId: "019a4332-4f5b-775a-9624-043546bb9456" },
           pipeline: [
-            { $match: { userId } },
             {
-              $project: {
-                correctAnswersCount: 1,
-                wrongAnswersCount: 1,
-                attemptedAt: 1,
+              $match: {
+                $expr: {
+                  $eq: ["$userId", "$$userId"],
+                },
               },
             },
           ],
@@ -25,41 +33,26 @@ export class UnitModuleReadUseCase {
       },
       {
         $addFields: {
-          progress: {
+          completed: {
             $cond: [
-              { $gt: [{ $size: "$userProgress" }, 0] },
               {
-                $multiply: [
+                $gt: [
                   {
-                    $divide: [
-                      {
-                        $arrayElemAt: ["$userProgress.correctAnswersCount", 0],
+                    $size: {
+                      $filter: {
+                        input: "$result",
+                        as: "r",
+                        cond: { $eq: ["$$r.score", 100] },
                       },
-                      {
-                        $add: [
-                          {
-                            $arrayElemAt: [
-                              "$userProgress.correctAnswersCount",
-                              0,
-                            ],
-                          },
-                          {
-                            $arrayElemAt: [
-                              "$userProgress.wrongAnswersCount",
-                              0,
-                            ],
-                          },
-                        ],
-                      },
-                    ],
+                    },
                   },
-                  100,
+                  0,
                 ],
               },
-              0,
+              true,
+              false,
             ],
           },
-          lastAttempt: { $arrayElemAt: ["$userProgress.attemptedAt", 0] },
         },
       },
       {
@@ -69,56 +62,26 @@ export class UnitModuleReadUseCase {
           icon: 1,
           color: 1,
           order: 1,
-          progress: 1,
           prerequisiteUnitId: 1,
-          lastAttempt: 1,
+          completed: 1,
+          progress: { $ifNull: [{ $first: "$result.score" }, 0] },
         },
       },
     ]).exec();
 
-    // Mapeia por id pra lookup rápido
-    const unitMap = new Map(units.map((u) => [u.id, u]));
-
-    // Define status baseado em prerequisiteUnitId e progresso
-    const enriched = units.map((u) => {
-      let status: "locked" | "available" | "in-progress" | "completed" =
-        "locked";
-
-      if (!u.prerequisiteUnitId) {
-        // primeira unidade
-        status =
-          u.progress === 100
-            ? "completed"
-            : u.progress > 0
-              ? "in-progress"
-              : "available";
+    for (const unit of units) {
+      if (!unit.prerequisiteUnitId) {
+        unit.status = unit.completed ? "completed" : "available";
       } else {
-        const prereq = unitMap.get(u.prerequisiteUnitId);
-        const prereqCompleted = prereq && prereq.progress === 100;
-
-        if (prereqCompleted) {
-          status =
-            u.progress === 100
-              ? "completed"
-              : u.progress > 0
-                ? "in-progress"
-                : "available";
+        const prereq = units.find((u) => u.id === unit.prerequisiteUnitId);
+        if (prereq?.completed) {
+          unit.status = unit.completed ? "completed" : "available";
         } else {
-          status = "locked";
+          unit.status = "locked";
         }
       }
+    }
 
-      return { ...u, status };
-    });
-
-    // Última concluída ou em progresso
-    const last =
-      enriched.find((u) => u.status === "in-progress") ||
-      enriched.filter((u) => u.status === "completed").slice(-1)[0];
-
-    if (!last) return enriched.slice(0, 4); // fallback
-
-    const index = enriched.findIndex((u) => u.id === last.id);
-    return enriched.slice(index - 1 < 0 ? 0 : index - 1, index + 3);
+    return units;
   }
 }
