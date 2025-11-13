@@ -30,6 +30,7 @@ export interface Unit {
   totalStars: number;
   status: "locked" | "available" | "in-progress" | "completed";
   color: string;
+  description: string;
 }
 
 export function useUnit() {

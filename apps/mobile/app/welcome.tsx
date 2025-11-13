@@ -1,7 +1,7 @@
+import { useTheme } from "@react-navigation/native";
 import { Code2, Rocket, Sparkles, Trophy } from "lucide-react-native";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@react-navigation/native";
 
 import { Link, useRouter } from "expo-router";
 
@@ -93,7 +93,7 @@ export default function Welcome() {
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: Record<string, any>) =>
   StyleSheet.create({
     container: {
       flex: 1,

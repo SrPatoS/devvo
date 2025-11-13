@@ -1,13 +1,5 @@
 import { useTheme } from "@react-navigation/native";
-import {
-  CheckCircle2,
-  Lock,
-  Star,
-  Trophy,
-  Flame,
-  BookOpen,
-  Zap,
-} from "lucide-react-native";
+import { CheckCircle2, Flame, Lock, Star } from "lucide-react-native";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   FlatList,
@@ -18,15 +10,15 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 
 import { IconComponent } from "@/components/icons/icon.component";
 import { HeaderComponent } from "@/components/ui/header.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
-import { Unit, useUnit } from "@/hooks/use-unit";
 
-// --- New Components ---
+import { Unit, useUnit } from "@/hooks/use-unit";
 
 const OverallProgress = ({ progress }: { progress: number }) => {
   const { colors } = useTheme();
@@ -92,8 +84,6 @@ const RecentAchievements = () => {
   );
 };
 
-// --- Main Component ---
-
 export default function Modules() {
   const { data: unitList, refetch } = useUnit();
   const router = useRouter();
@@ -118,7 +108,10 @@ export default function Modules() {
 
   const overallProgress = useMemo(() => {
     if (!unitList || unitList.length === 0) return 0;
-    const totalProgress = unitList.reduce((sum, unit) => sum + unit.progress, 0);
+    const totalProgress = unitList.reduce(
+      (sum, unit) => sum + unit.progress,
+      0,
+    );
     return Math.round(totalProgress / unitList.length);
   }, [unitList]);
 
@@ -166,14 +159,16 @@ export default function Modules() {
               </View>
             )}
             {isInProgress && (
-              <View style={{width: '80%'}}>
+              <View style={{ width: "80%" }}>
                 <ProgressComponent value={item.progress} />
               </View>
             )}
             {isLocked && (
               <View style={styles.moduleStatus}>
-                <Lock size={14} color={colors.text} style={{opacity: 0.5}}/>
-                <Text style={[styles.moduleStatusText, {opacity: 0.5}]}>Bloqueado</Text>
+                <Lock size={14} color={colors.text} style={{ opacity: 0.5 }} />
+                <Text style={[styles.moduleStatusText, { opacity: 0.5 }]}>
+                  Bloqueado
+                </Text>
               </View>
             )}
           </View>

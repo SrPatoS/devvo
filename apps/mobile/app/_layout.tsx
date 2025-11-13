@@ -54,7 +54,7 @@ function RootLayoutNav() {
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
-      router.replace("/main");
+      router.replace("/main/(tabs)/dashboard");
     }
   }, [isAuthenticated, loading]);
 
@@ -69,7 +69,7 @@ function RootLayoutNav() {
       primary: Colors.light.tint,
       card: Colors.light.card,
       border: Colors.light.border,
-      notification: "#ff6b6b", // A standard error red
+      notification: "#ff6b6b",
     },
   };
 
@@ -82,7 +82,7 @@ function RootLayoutNav() {
       primary: Colors.dark.tint,
       card: Colors.dark.card,
       border: Colors.dark.border,
-      notification: "#ffc700", // A bright, warning yellow
+      notification: "#ffc700",
     },
   };
 
