@@ -1,68 +1,40 @@
 import { useTheme } from "@react-navigation/native";
-import { Award, Sparkles, Trophy } from "lucide-react-native";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Flame, Star } from "lucide-react-native";
+import { Text, View } from "react-native";
 import { StyleSheet } from "react-native";
 
 import { useUserLevel } from "@/hooks/use-user-level";
-
-import { AvatarComponent } from "./avatar.component";
-
-const mockUrl =
-  "https://static.wikia.nocookie.net/dublagempedia/images/9/9b/Maxresdefault_%282%29lk.jpg/revision/latest?cb=20220929174018&path-prefix=pt-br";
+import { LogoComponent } from "./logo.component";
 
 export const HeaderComponent = () => {
   const { data: userLevel } = useUserLevel();
   const { colors } = useTheme();
   const styles = getStyles(colors);
 
-  const onNavigateToProfile = () => {};
+  // Mock data for streak as it's not in the hook yet
+  const streak = 12;
 
   return (
     <View style={styles.container}>
-      <View style={{ width: "95%" }}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.title}>Sua Jornada</Text>
-            <Text style={styles.subtitle}>
-              Continue explorando o mundo do código
-            </Text>
-          </View>
-          <View
-            style={{
-              flex: 1,
-              flexDirection: "row",
-              justifyContent: "space-evenly",
-              alignItems: "flex-start",
-              gap: 5,
-            }}
-          >
-            <TouchableOpacity
-              onPress={onNavigateToProfile}
-              style={styles.profileBtn}
-            >
-              <AvatarComponent size={58} src={mockUrl} fallback={"EX"} />
-            </TouchableOpacity>
-          </View>
+      <View style={styles.header}>
+        <View style={styles.titleContainer}>
+          <LogoComponent size={28} />
+          <Text style={styles.title}>CodeQuest</Text>
         </View>
-
-        <View style={styles.statsCard}>
+        <View style={styles.statsContainer}>
           <View style={styles.statItem}>
-            <Trophy color={colors.primary} size={24} />
-            <Text style={styles.statValue}>{userLevel?.stars}</Text>
-            <Text style={styles.statLabel}>Estrelas</Text>
+            <Flame color={"#ff9500"} size={16} />
+            <Text style={styles.statValue}>{streak}</Text>
           </View>
           <View style={styles.statItem}>
-            <Award color={colors.primary} size={24} />
-            <Text style={styles.statValue}>{userLevel?.level}</Text>
-            <Text style={styles.statLabel}>{userLevel?.levelTitle}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Sparkles color={colors.primary} size={24} />
+            <Star color={"#ffc700"} size={16} />
             <Text style={styles.statValue}>{userLevel?.xp ?? 0}</Text>
-            <Text style={styles.statLabel}>Pontos</Text>
           </View>
         </View>
       </View>
+      <Text style={styles.subtitle}>
+        Nível {userLevel?.level} - {userLevel?.levelTitle}
+      </Text>
     </View>
   );
 };
@@ -71,51 +43,47 @@ const getStyles = (colors: Record<string, any>) =>
   StyleSheet.create({
     container: {
       backgroundColor: colors.background,
-      alignItems: "center",
-      paddingVertical: 10,
+      paddingTop: 20,
+      paddingBottom: 10,
     },
     header: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      marginBottom: 20,
+      marginBottom: 4,
+    },
+    titleContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
     },
     title: {
       color: colors.text,
-      fontSize: 28,
+      fontSize: 24,
       fontWeight: "bold",
     },
     subtitle: {
       color: colors.text,
       opacity: 0.7,
+      fontSize: 16,
     },
-    profileBtn: {
-      borderRadius: 40,
-      backgroundColor: "rgba(255,255,255,0.1)",
-      padding: 6,
-    },
-    statsCard: {
+    statsContainer: {
       flexDirection: "row",
-      justifyContent: "space-between",
-      backgroundColor: colors.card,
-      borderRadius: 15,
-      padding: 12,
-      borderWidth: 1,
-      borderColor: colors.border,
-      marginBottom: 20,
+      alignItems: "center",
+      gap: 8,
     },
     statItem: {
+      flexDirection: "row",
       alignItems: "center",
-      flex: 1,
+      backgroundColor: colors.card,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 20,
+      gap: 4,
     },
     statValue: {
       color: colors.text,
-      fontSize: 18,
-      fontWeight: "600",
-    },
-    statLabel: {
-      color: colors.text,
-      opacity: 0.7,
-      fontSize: 12,
+      fontWeight: "bold",
+      fontSize: 14,
     },
   });

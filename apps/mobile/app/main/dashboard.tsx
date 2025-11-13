@@ -1,19 +1,98 @@
 import { useTheme } from "@react-navigation/native";
-import { ChevronRight, Lock, Star } from "lucide-react-native";
-import React, { useCallback, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import {
+  CheckCircle2,
+  Lock,
+  Star,
+  Trophy,
+  Flame,
+  BookOpen,
+  Zap,
+} from "lucide-react-native";
+import React, { useCallback, useMemo, useState } from "react";
+import {
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
 import { useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { IconComponent } from "@/components/icons/icon.component";
-import { AltButtonComponent } from "@/components/ui/alt-button.component";
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
-import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { HeaderComponent } from "@/components/ui/header.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
-
 import { Unit, useUnit } from "@/hooks/use-unit";
+
+// --- New Components ---
+
+const OverallProgress = ({ progress }: { progress: number }) => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  return (
+    <View style={styles.overallProgressContainer}>
+      <Text style={styles.sectionTitle}>Progresso Geral</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <ProgressComponent value={progress} />
+        </View>
+        <Text style={styles.progressText}>{progress}%</Text>
+      </View>
+    </View>
+  );
+};
+
+const DailyChallenge = () => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  return (
+    <LinearGradient
+      colors={["#ff9500", "#ff5e3a"]}
+      style={styles.dailyChallengeContainer}
+    >
+      <View style={styles.dailyChallengeHeader}>
+        <Flame color="white" size={20} />
+        <Text style={styles.dailyChallengeTitle}>Desafio Diário</Text>
+      </View>
+      <Text style={styles.dailyChallengeSubtitle}>
+        Resolva 3 exercícios hoje!
+      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <ProgressComponent value={66} />
+        </View>
+        <Text style={styles.dailyChallengeProgressText}>2/3 completos</Text>
+      </View>
+    </LinearGradient>
+  );
+};
+
+const RecentAchievements = () => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const achievements = [
+    { icon: "🏆", label: "Primeira Vitória" },
+    { icon: "✅", label: "5 Dias Seguidos" },
+    { icon: "⭐", label: "Perfeccionista" },
+  ];
+  return (
+    <View style={styles.achievementsContainer}>
+      <Text style={styles.sectionTitle}>Conquistas Recentes</Text>
+      <View style={styles.achievementsGrid}>
+        {achievements.map((ach, index) => (
+          <View key={index} style={styles.achievementCard}>
+            <Text style={styles.achievementIcon}>{ach.icon}</Text>
+            <Text style={styles.achievementLabel}>{ach.label}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+// --- Main Component ---
 
 export default function Modules() {
   const { data: unitList, refetch } = useUnit();
@@ -29,133 +108,182 @@ export default function Modules() {
   }, [refetch]);
 
   const onNavigateToLesson = (data: Unit) => {
-    router.push({
-      pathname: "/main/lesson",
-      params: { unitData: JSON.stringify(data) },
-    });
+    if (data.status !== "locked") {
+      router.push({
+        pathname: "/main/lesson",
+        params: { unitData: JSON.stringify(data) },
+      });
+    }
   };
 
-  const renderModule = ({ item }: { item: Unit }) => (
-    <View style={{ flex: 1, alignItems: "center", marginTop: 10 }}>
-      <View
-        style={[
-          styles.moduleCard,
-          item.status === "locked" && { opacity: 0.5 },
-        ]}
-      >
-        <View style={styles.moduleHeader}>
-          <View style={[styles.moduleIcon, { backgroundColor: item.color }]}>
-            {item.status === "locked" ? (
-              <Lock size={28} color="#fff" />
-            ) : (
-              <IconComponent icon={item.icon} />
-            )}
+  const overallProgress = useMemo(() => {
+    if (!unitList || unitList.length === 0) return 0;
+    const totalProgress = unitList.reduce((sum, unit) => sum + unit.progress, 0);
+    return Math.round(totalProgress / unitList.length);
+  }, [unitList]);
+
+  const renderModule = ({ item, index }: { item: Unit; index: number }) => {
+    const isCompleted = item.status === "completed";
+    const isLocked = item.status === "locked";
+    const isInProgress = item.status === "in-progress";
+
+    return (
+      <View style={styles.timelineItem}>
+        <View style={styles.timelineConnector}>
+          {index !== 0 && <View style={styles.timelineLine} />}
+          <View
+            style={[
+              styles.timelineIconContainer,
+              isCompleted && styles.timelineIconCompleted,
+              isLocked && styles.timelineIconLocked,
+            ]}
+          >
+            {isCompleted && <CheckCircle2 size={24} color="white" />}
+            {isLocked && <Lock size={24} color={colors.text} />}
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.moduleTitle}>{item.title}</Text>
-            <View style={{ flexDirection: "row" }}>
-              {Array.from({ length: item.totalStars }).map((_, i) => (
-                <Star
-                  key={i}
-                  size={16}
-                  color={i < item.stars ? "#facc15" : "#a78bfa"}
-                  fill={i < item.stars ? "#facc15" : "transparent"}
-                />
-              ))}
-            </View>
-          </View>
+          {index !== (unitList?.length ?? 0) - 1 && (
+            <View style={styles.timelineLine} />
+          )}
         </View>
 
-        {item.status !== "locked" && (
-          <View style={styles.progressContainer}>
-            <View style={styles.progressHeader}>
-              <Text style={styles.progressText}>Progresso</Text>
-              <Text style={styles.progressText}>{item.progress}%</Text>
-            </View>
-            <ProgressComponent value={item.progress} />
-          </View>
-        )}
-
-        <AltButtonComponent
-          onPress={() => {
-            if (item.status !== "locked") onNavigateToLesson(item);
-          }}
-          disabled={item.status === "locked"}
-          colors={item.color}
+        <TouchableOpacity
+          style={[styles.moduleCard, isLocked && styles.moduleCardLocked]}
+          onPress={() => onNavigateToLesson(item)}
+          activeOpacity={0.7}
         >
-          {item.status === "locked" && (
-            <>
-              <Lock size={16} color="white" />
-              <Text style={styles.btnText}> Bloqueado</Text>
-            </>
-          )}
-          {item.status === "available" && (
-            <>
-              <Text style={styles.btnText}>Começar </Text>
-              <ChevronRight size={16} color="white" />
-            </>
-          )}
-          {item.status === "in-progress" && (
-            <>
-              <Text style={styles.btnText}>Continuar </Text>
-              <ChevronRight size={16} color="white" />
-            </>
-          )}
-          {item.status === "completed" && (
-            <>
-              <Text style={styles.btnText}>Revisar </Text>
-              <ChevronRight size={16} color="white" />
-            </>
-          )}
-        </AltButtonComponent>
+          <View style={[styles.moduleIcon, { backgroundColor: item.color }]}>
+            <IconComponent icon={item.icon} />
+          </View>
+          <View style={styles.moduleContent}>
+            <Text style={styles.moduleTitle}>{item.title}</Text>
+            <Text style={styles.moduleSubtitle}>{item.description}</Text>
+            {isCompleted && (
+              <View style={styles.moduleStatus}>
+                <Star size={14} color="#ffc700" fill="#ffc700" />
+                <Star size={14} color="#ffc700" fill="#ffc700" />
+                <Star size={14} color="#ffc700" fill="#ffc700" />
+                <Text style={styles.moduleStatusText}>Completo!</Text>
+              </View>
+            )}
+            {isInProgress && (
+              <View style={{width: '80%'}}>
+                <ProgressComponent value={item.progress} />
+              </View>
+            )}
+            {isLocked && (
+              <View style={styles.moduleStatus}>
+                <Lock size={14} color={colors.text} style={{opacity: 0.5}}/>
+                <Text style={[styles.moduleStatusText, {opacity: 0.5}]}>Bloqueado</Text>
+              </View>
+            )}
+          </View>
+        </TouchableOpacity>
       </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <FloatingBackgroundComponent>
-          <FlatList
-            data={unitList}
-            renderItem={renderModule}
-            keyExtractor={(item) => item.id}
-            ListHeaderComponent={<HeaderComponent />}
-            contentContainerStyle={{
-              padding: 0,
-              paddingBottom: 60,
-            }}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={isRefreshing}
-                onRefresh={onRefresh}
-                tintColor={colors.primary}
-              />
-            }
+      <FlatList
+        data={unitList}
+        renderItem={renderModule}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={
+          <>
+            <HeaderComponent />
+            <OverallProgress progress={overallProgress} />
+          </>
+        }
+        ListFooterComponent={
+          <>
+            <DailyChallenge />
+            <RecentAchievements />
+          </>
+        }
+        contentContainerStyle={styles.listContainer}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
           />
-          <ConnectionStatusBannerComponent />
-        </FloatingBackgroundComponent>
-      </View>
+        }
+      />
     </SafeAreaView>
   );
 }
 
-const getStyles = (colors: Record<string, string>) =>
+const getStyles = (colors: Record<string, any>) =>
   StyleSheet.create({
-    moduleCard: {
+    listContainer: {
+      paddingHorizontal: 20,
+      paddingBottom: 60,
+    },
+    sectionTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: "bold",
+      marginBottom: 12,
+    },
+    progressText: {
+      color: colors.text,
+      opacity: 0.7,
+    },
+    // Overall Progress
+    overallProgressContainer: {
       backgroundColor: colors.card,
       borderRadius: 16,
       padding: 16,
+      marginBottom: 20,
+    },
+    // Timeline Module
+    timelineItem: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 12,
+    },
+    timelineConnector: {
+      alignItems: "center",
+      width: 40,
+    },
+    timelineLine: {
+      flex: 1,
+      width: 2,
+      backgroundColor: colors.border,
+    },
+    timelineIconContainer: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: colors.border,
+      justifyContent: "center",
+      alignItems: "center",
+      marginVertical: 4,
+    },
+    timelineIconCompleted: {
+      backgroundColor: "#00c853",
+    },
+    timelineIconLocked: {
+      backgroundColor: colors.card,
       borderWidth: 2,
       borderColor: colors.border,
-      width: "95%",
     },
-    moduleHeader: {
+    moduleCard: {
+      flex: 1,
+      backgroundColor: colors.card,
+      borderRadius: 20,
+      padding: 16,
       flexDirection: "row",
       alignItems: "center",
-      marginBottom: 12,
-      gap: 12,
+      gap: 16,
+      marginBottom: 20,
+      borderWidth: 2,
+      borderColor: colors.border,
+    },
+    moduleCardLocked: {
+      backgroundColor: colors.card,
+      opacity: 0.6,
     },
     moduleIcon: {
       width: 56,
@@ -164,25 +292,79 @@ const getStyles = (colors: Record<string, string>) =>
       justifyContent: "center",
       alignItems: "center",
     },
+    moduleContent: {
+      flex: 1,
+      gap: 4,
+    },
     moduleTitle: {
       color: colors.text,
-      fontSize: 16,
-      fontWeight: "600",
+      fontSize: 18,
+      fontWeight: "bold",
     },
-    progressContainer: {
-      marginBottom: 12,
+    moduleSubtitle: {
+      color: colors.text,
+      opacity: 0.7,
+      fontSize: 14,
     },
-    progressHeader: {
+    moduleStatus: {
       flexDirection: "row",
-      justifyContent: "space-between",
+      alignItems: "center",
+      gap: 4,
+      marginTop: 4,
     },
-    progressText: {
+    moduleStatusText: {
       color: colors.text,
       opacity: 0.7,
       fontSize: 12,
     },
-    btnText: {
+    // Daily Challenge
+    dailyChallengeContainer: {
+      borderRadius: 20,
+      padding: 16,
+      marginBottom: 20,
+      gap: 8,
+    },
+    dailyChallengeHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    dailyChallengeTitle: {
       color: "white",
-      fontWeight: "600",
+      fontSize: 18,
+      fontWeight: "bold",
+    },
+    dailyChallengeSubtitle: {
+      color: "white",
+      opacity: 0.8,
+    },
+    dailyChallengeProgressText: {
+      color: "white",
+      fontSize: 12,
+    },
+    // Recent Achievements
+    achievementsContainer: {
+      marginBottom: 20,
+    },
+    achievementsGrid: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    achievementCard: {
+      flex: 1,
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 16,
+      alignItems: "center",
+      gap: 8,
+    },
+    achievementIcon: {
+      fontSize: 24,
+    },
+    achievementLabel: {
+      color: colors.text,
+      fontSize: 12,
+      textAlign: "center",
     },
   });
