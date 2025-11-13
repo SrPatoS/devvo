@@ -34,7 +34,7 @@ const FormattedText = ({ text, baseStyle, boldStyle, codeStyle }) => {
 
   return (
     <Text style={baseStyle}>
-      {parts.map((part, index) => {
+      {parts.map((part: string, index: number) => {
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
             <Text key={index} style={boldStyle}>
@@ -148,10 +148,8 @@ export default function LessonPage() {
             onPress={() => router.back()}
             style={styles.backButton}
           >
-            <ChevronLeft color={colors.text} size={20} />
-            <Text style={[styles.backText, { color: colors.text }]}>
-              Voltar
-            </Text>
+            <ChevronLeft color="white" size={20} />
+            <Text style={[styles.backText, { color: "white" }]}>Voltar</Text>
           </TouchableOpacity>
 
           <View style={styles.lessonHeader}>
@@ -160,7 +158,7 @@ export default function LessonPage() {
                 <Code2 color={unitData.color} size={28} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.lessonTitle, { color: colors.text }]}>
+                <Text style={[styles.lessonTitle, { color: "white" }]}>
                   {lesson.title}
                 </Text>
               </View>
