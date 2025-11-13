@@ -6,6 +6,7 @@ const unitModuleSchema: SchemaDefinition = {
   icon: { type: String, required: true },
   color: { type: String, required: true },
   prerequisiteUnitId: { type: String, default: null },
+  description: { type: String, default: "" },
   order: { type: Number, required: true },
 };
 
@@ -15,6 +16,7 @@ export type UnitModule = {
   icon: string;
   color: string;
   prerequisiteUnitId: string | null;
+  description: string;
   order: number;
 };
 

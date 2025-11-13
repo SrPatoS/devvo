@@ -50,7 +50,8 @@ ${curriculumContext}
 {
   "unit": {
     "title": "<string real e conciso para o tópico>",
-    "icon": "<string, um nome de ícone em PascalCase da biblioteca lucide-react-native que melhor se encaixe. Ex: 'Code2', 'BrainCircuit', 'Binary'>"
+    "icon": "<string, um nome de ícone em PascalCase da biblioteca lucide-react-native que melhor se encaixe. Ex: 'Code2', 'BrainCircuit', 'Binary'>",
+    "description:" "<string, breve descrição do módulo com duas ou três paralavras ex: Variáveis e tipos>"
   },
   "lesson": {
     "title": "<string, título real e descritivo da lição>",
@@ -166,6 +167,9 @@ export async function seedModules(count = 30) {
         icon: generated.unit?.icon?.trim() || "Code2",
         color: colorPalette[i % colorPalette.length],
         prerequisiteUnitId: previousUnitId,
+        description:
+          generated.unit?.description?.trim() ||
+          "Descrição do módulo em breve.",
         order: i + 1,
       };
 
