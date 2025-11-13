@@ -12,12 +12,22 @@ export class PracticeResultModuleCreateUseCase {
     const correctList = data.answers.filter((item) => item.isCorrect);
     const wrongList = data.answers.filter((item) => !item.isCorrect);
 
-    await PracticeResultModuleModel.create({
-      ...data,
-      userId: userId,
-      correctAnswersCount: correctList.length,
-      wrongAnswersCount: wrongList.length,
-    });
+    await PracticeResultModuleModel.updateOne(
+      {
+        userId: userId,
+        practiceId: data.practiceId,
+        unitId: data.unitId,
+        lessonId: data.lessonId,
+      },
+      {
+        $set: {
+          ...data,
+          correctAnswersCount: correctList.length,
+          wrongAnswersCount: wrongList.length,
+        },
+      },
+      { upsert: true }
+    );
 
     return {
       success: true,
