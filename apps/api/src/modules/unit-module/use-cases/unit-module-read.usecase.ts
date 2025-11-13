@@ -64,8 +64,13 @@ export class UnitModuleReadUseCase {
       .map((u) => u.status)
       .lastIndexOf("completed");
 
-    const nextIndex = lastCompletedIndex + 1;
+    let startIndex = lastCompletedIndex >= 0 ? lastCompletedIndex : 0;
+    if (lastCompletedIndex === -1) {
+      const firstAvailable = units.findIndex((u) => u.status === "available");
+      startIndex = firstAvailable !== -1 ? firstAvailable : 0;
+    }
 
-    return units.slice(lastCompletedIndex, nextIndex + 3);
+    const nextIndex = startIndex + 1;
+    return units.slice(startIndex, nextIndex + 3);
   }
 }
