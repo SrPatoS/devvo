@@ -21,13 +21,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@react-navigation/native";
-
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
-
 import { Lesson } from "@/hooks/use-lesson-by-unit";
 import { usePracticeByLesson } from "@/hooks/use-practice-by-lesson";
 import {
@@ -40,10 +37,10 @@ import { Unit } from "@/hooks/use-unit";
 export default function PracticePage() {
   const router = useRouter();
   const searchParams = useLocalSearchParams();
-  const lessonData = JSON.parse(searchParams.lessonData) as Lesson;
-  const unitData = JSON.parse(searchParams.unitData) as Unit;
+  const lessonData = JSON.parse(searchParams.lessonData as string) as Lesson;
+  const unitData = JSON.parse(searchParams.unitData as string) as Unit;
   const { colors } = useTheme();
-  const styles = getStyles(colors);
+  const styles = getStyles(colors, unitData.color);
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -55,26 +52,14 @@ export default function PracticePage() {
   const [saveAttempted, setSaveAttempted] = useState(false);
 
   const { data: practiceData } = usePracticeByLesson(lessonData._id);
+  const { mutateAsync: save, isPending, isSuccess, isError } = useSavePractice();
 
-  const {
-    mutateAsync: save,
-    isPending,
-    isSuccess,
-    isError,
-  } = useSavePractice();
-
-  const navigateToLesson = () =>
-    router.push({
-      pathname: "/main/lesson",
-      params: { unitData: JSON.stringify(lessonData) },
-    });
-
-  const navigateToModules = () => router.push("/main/dashboard");
+  const navigateToLesson = () => router.back();
+  const navigateToModules = () => router.replace("/main/dashboard");
 
   const executeSave = useCallback(async () => {
     const finalScore = Math.round(score);
-    const totalStars =
-      finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
+    const totalStars = finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
     const xpEarned = Math.round((finalScore / 100) * lessonData.practiceXP);
 
     const payload: PracticeResultPayload = {
@@ -98,42 +83,29 @@ export default function PracticePage() {
   }, [isCompleted, saveAttempted, executeSave]);
 
   if (!practiceData) {
-    return null;
+    return (
+      <SafeAreaView style={styles.container}>
+        <ActivityIndicator color={colors.primary} />
+      </SafeAreaView>
+    );
   }
 
   const question = practiceData.questions[currentQuestionIndex];
-  const progress =
-    ((currentQuestionIndex + 1) / practiceData.questions.length) * 100;
+  const progress = ((currentQuestionIndex + 1) / practiceData.questions.length) * 100;
   const isCorrect = selectedAnswer === question.correctAnswer;
   const pointsPerQuestion = 100 / practiceData.questions.length;
 
   const handleAnswerSelect = (index: number) => {
     if (showFeedback) return;
-
     setSelectedAnswer(index);
     setShowFeedback(true);
 
     const isAnswerCorrect = index === question.correctAnswer;
-    const selectedText = question.options[index];
-
-    setRecordedAnswers((prev) => [
-      ...prev,
-      {
-        questionOrder: question.order,
-        questionText: question.question,
-        selectedAnswerIndex: index,
-        selectedAnswerText: selectedText,
-        isCorrect: isAnswerCorrect,
-      },
-    ]);
-
     if (isAnswerCorrect) {
       setScore((prev) => prev + pointsPerQuestion);
     } else {
-      if (hearts > 1) {
-        setHearts((prev) => prev - 1);
-      } else {
-        setHearts(0);
+      setHearts((prev) => Math.max(0, prev - 1));
+      if (hearts <= 1) {
         setIsCompleted(true);
       }
     }
@@ -151,37 +123,26 @@ export default function PracticePage() {
 
   if (isCompleted) {
     const finalScore = Math.round(score);
-    const totalStars =
-      finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
+    const totalStars = finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
     const xpEarned = Math.round((finalScore / 100) * lessonData.practiceXP);
 
     return (
-      <SafeAreaView
-        style={{ backgroundColor: colors.notification, height: "100%" }}
-      >
-        <StatusBar style="light" backgroundColor={colors.notification} />
-        <View style={styles.completionContainer}>
+      <SafeAreaView style={styles.completionSafeArea}>
+        <ScrollView contentContainerStyle={styles.completionContainer}>
           <View style={styles.completionCard}>
             <View style={styles.completionTrophyCircle}>
               <Trophy size={64} color="white" />
             </View>
-
             <Text style={styles.completionTitle}>Lição Concluída!</Text>
-            <Text style={styles.completionSubtitle}>
-              Você arrasou, explorador!
-            </Text>
+            <Text style={styles.completionSubtitle}>Você arrasou, explorador!</Text>
 
             <View style={styles.completionStars}>
               {[1, 2, 3].map((star) => (
                 <Star
                   key={star}
                   size={48}
-                  color={
-                    star <= totalStars ? colors.notification : colors.border
-                  }
-                  fill={
-                    star <= totalStars ? colors.notification : "transparent"
-                  }
+                  color={star <= totalStars ? "#ffc700" : colors.border}
+                  fill={star <= totalStars ? "#ffc700" : "transparent"}
                 />
               ))}
             </View>
@@ -209,341 +170,204 @@ export default function PracticePage() {
                 <Text style={styles.statusText}>Salvando seu progresso...</Text>
               </View>
             )}
-
             {isSuccess && (
               <>
-                <AltButtonComponent
-                  onPress={navigateToModules}
-                  colors={colors.primary}
-                >
+                <AltButtonComponent onPress={navigateToModules} colors={colors.primary}>
                   <Trophy size={20} color="white" />
-                  <Text style={[styles.btnText, { color: "white" }]}>
-                    Continuar Aprendendo
-                  </Text>
+                  <Text style={{ color: "white", fontWeight: "600" }}>Continuar Aprendendo</Text>
                 </AltButtonComponent>
-                <TouchableOpacity
-                  onPress={navigateToLesson}
-                  style={styles.reviewButton}
-                >
+                <TouchableOpacity onPress={navigateToLesson} style={styles.reviewButton}>
                   <Text style={styles.reviewButtonText}>Revisar Lição</Text>
                 </TouchableOpacity>
               </>
             )}
-
             {isError && (
               <View style={styles.statusContainer}>
-                <Text style={[styles.statusText, { color: colors.notification }]}>
-                  Erro ao salvar.
-                </Text>
-                <AltButtonComponent
-                  onPress={executeSave}
-                  colors={colors.primary}
-                  style={{ marginTop: 12 }}
-                >
-                  <Text style={[styles.btnText, { color: colors.text }]}>
-                    Tentar Novamente
-                  </Text>
+                <Text style={[styles.statusText, { color: colors.notification }]}>Erro ao salvar.</Text>
+                <AltButtonComponent onPress={executeSave} colors={colors.primary} style={{ marginTop: 12 }}>
+                  <Text style={[styles.btnText, { color: colors.text }]}>Tentar Novamente</Text>
                 </AltButtonComponent>
               </View>
             )}
           </View>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={{ backgroundColor: unitData.color, flex: 1 }}>
-      <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 100, gap: 15 }}
-        showsVerticalScrollIndicator={false}
-      >
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={styles.backButton}
-        >
-          <ChevronLeft color="white" size={20} />
-          <Text style={styles.backText}>Voltar</Text>
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <ChevronLeft color="white" size={24} />
         </TouchableOpacity>
-
-        <View style={styles.headerProgress}>
-          <View style={styles.headerInfo}>
-            <View style={styles.statItem}>
-              <Rocket color={colors.primary} size={20} />
-              <Text style={styles.headerText}>
-                Questão {currentQuestionIndex + 1}/
-                {practiceData.questions.length}
-              </Text>
-            </View>
-            <View style={styles.statItem}>
-              <View style={styles.scoreBadge}>
-                <Zap color={colors.primary} size={16} />
-                <Text style={styles.scoreText}>{Math.round(score)}</Text>
-              </View>
-              <View style={styles.heartsContainer}>
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Heart
-                    key={i}
-                    size={20}
-                    color={i < hearts ? colors.notification : colors.border}
-                    fill={i < hearts ? colors.notification : "transparent"}
-                  />
-                ))}
-              </View>
-            </View>
-          </View>
+        <View style={{ flex: 1, paddingHorizontal: 10 }}>
           <ProgressComponent value={progress} />
         </View>
-
-        <View style={styles.contentContainer}>
-          <View style={styles.questionCard}>
-            <Text style={styles.questionText}>{question.question}</Text>
-            {question.code && (
-              <View style={styles.codeBox}>
-                <Text style={styles.codeText}>{question.code}</Text>
-              </View>
-            )}
-          </View>
-
-          <View style={{ gap: 12 }}>
-            {question.options.map((option, index) => {
-              const isSelected = selectedAnswer === index;
-              const isCorrectOption = index === question.correctAnswer;
-              const showCorrect = showFeedback && isCorrectOption;
-              const showIncorrect = showFeedback && isSelected && !isCorrect;
-
-              return (
-                <TouchableOpacity
-                  key={index}
-                  disabled={showFeedback}
-                  onPress={() => handleAnswerSelect(index)}
-                  style={[
-                    styles.optionButton,
-                    showCorrect && styles.correctOption,
-                    showIncorrect && styles.incorrectOption,
-                    isSelected && !showFeedback && styles.selectedOption,
-                  ]}
-                >
-                  <Text style={styles.optionText}>{option}</Text>
-                  {showCorrect && (
-                    <CheckCircle2 color={colors.primary} size={24} />
-                  )}
-                  {showIncorrect && (
-                    <XCircle color={colors.notification} size={24} />
-                  )}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+        <View style={styles.heartsContainer}>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Heart
+              key={i}
+              size={24}
+              color={i < hearts ? "#ff4d4d" : colors.border}
+              fill={i < hearts ? "#ff4d4d" : "transparent"}
+            />
+          ))}
         </View>
+      </View>
 
-        {showFeedback && (
-          <View style={{ backgroundColor: colors.background, borderRadius: 30 }}>
-            <View
-              style={[
-                styles.feedbackBox,
-                isCorrect ? styles.correctFeedback : styles.incorrectFeedback,
-              ]}
-            >
-              <Text style={styles.feedbackTitle}>
-                {isCorrect ? "Correto! 🎉" : "Ops! Não foi dessa vez"}
-              </Text>
-              <Text style={styles.feedbackText}>{question.explanation}</Text>
-              <AltButtonComponent
-                onPress={handleNextQuestion}
-                colors={colors.primary}
-                style={{ marginTop: 12 }}
-              >
-                <Text style={[styles.btnText, { color: "white" }]}>
-                  {currentQuestionIndex < practiceData.questions.length - 1
-                    ? "Próxima Questão"
-                    : "Ver Resultados"}
-                </Text>
-                <ChevronRight color="white" size={20} />
-              </AltButtonComponent>
-            </View>
+      <ScrollView
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.questionText}>{question.question}</Text>
+        {question.code && (
+          <View style={styles.codeBox}>
+            <Text style={styles.codeText}>{question.code}</Text>
           </View>
         )}
+
+        <View style={styles.optionsContainer}>
+          {question.options.map((option, index) => {
+            const isSelected = selectedAnswer === index;
+            const isCorrectOption = index === question.correctAnswer;
+            const showCorrect = showFeedback && isCorrectOption;
+            const showIncorrect = showFeedback && isSelected && !isCorrect;
+
+            return (
+              <TouchableOpacity
+                key={index}
+                disabled={showFeedback}
+                onPress={() => handleAnswerSelect(index)}
+                style={[
+                  styles.optionButton,
+                  isSelected && !showFeedback && styles.selectedOption,
+                  showCorrect && styles.correctOption,
+                  showIncorrect && styles.incorrectOption,
+                ]}
+              >
+                <Text style={styles.optionText}>{option}</Text>
+                {showCorrect && <CheckCircle2 color={"#00c853"} size={24} />}
+                {showIncorrect && <XCircle color={"#ff4d4d"} size={24} />}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </ScrollView>
+
+      {showFeedback && (
+        <View style={[styles.feedbackBox, isCorrect ? styles.correctFeedback : styles.incorrectFeedback]}>
+          <Text style={styles.feedbackTitle}>{isCorrect ? "Correto! 🎉" : "Ops! Não foi dessa vez"}</Text>
+          <Text style={styles.feedbackText}>{question.explanation}</Text>
+          <AltButtonComponent onPress={handleNextQuestion} colors={isCorrect ? "#00c853" : "#ff4d4d"} style={{ marginTop: 12 }}>
+            <Text style={{ color: "white", fontWeight: "bold" }}>
+              {currentQuestionIndex < practiceData.questions.length - 1 ? "Próxima Questão" : "Ver Resultados"}
+            </Text>
+            <ChevronRight color="white" size={20} />
+          </AltButtonComponent>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: Record<string, any>, unitColor: string) =>
   StyleSheet.create({
-    contentContainer: { backgroundColor: colors.card, padding: 20, borderRadius: 30 },
-    backButton: {
+    container: { flex: 1, backgroundColor: unitColor },
+    header: {
       flexDirection: "row",
       alignItems: "center",
-      marginBottom: 16,
+      paddingHorizontal: 16,
+      paddingVertical: 10,
     },
-    backText: { color: "white", marginLeft: 4, fontSize: 16 },
-    headerProgress: {
-      backgroundColor: colors.card,
-      borderRadius: 16,
-      padding: 12,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    headerInfo: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 8,
-    },
-    headerText: { color: colors.text, fontSize: 16 },
-    scoreBadge: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 4,
-      backgroundColor: "rgba(128, 128, 128, 0.1)",
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 12,
-    },
-    scoreText: { color: colors.primary, fontWeight: "bold" },
-    heartsContainer: { flexDirection: "row", gap: 4 },
-    questionCard: {
-      borderRadius: 30,
-      padding: 16,
-      marginBottom: 24,
+    backButton: { padding: 4 },
+    heartsContainer: { flexDirection: "row", gap: 6 },
+    contentContainer: {
+      flexGrow: 1,
+      backgroundColor: colors.background,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      padding: 20,
+      paddingTop: 30,
     },
     questionText: {
       color: colors.text,
-      fontSize: 24,
-      lineHeight: 24,
+      fontSize: 22,
+      fontWeight: "bold",
       textAlign: "center",
+      marginBottom: 20,
     },
     codeBox: {
-      backgroundColor: "rgba(0, 0, 0, 0.5)",
-      borderRadius: 10,
-      padding: 12,
-      marginTop: 12,
-    },
-    codeText: { color: "#49CC02", fontFamily: "monospace", fontSize: 14 },
-    optionButton: {
-      backgroundColor: colors.background,
+      backgroundColor: "#000",
       borderRadius: 12,
       padding: 16,
-      borderWidth: 1,
+      marginVertical: 12,
+    },
+    codeText: { color: "#49CC02", fontFamily: "monospace", fontSize: 14 },
+    optionsContainer: { gap: 12, marginTop: 20 },
+    optionButton: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 2,
       borderColor: colors.border,
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
     },
-    selectedOption: {
-      borderColor: colors.primary,
-    },
-    correctOption: {
-      borderColor: colors.primary,
-      backgroundColor: "rgba(34,197,94,0.2)",
-    },
-    incorrectOption: {
-      borderColor: colors.notification,
-      backgroundColor: "rgba(239,68,68,0.2)",
-    },
+    selectedOption: { borderColor: colors.primary },
+    correctOption: { borderColor: "#00c853" },
+    incorrectOption: { borderColor: "#ff4d4d" },
     optionText: { color: colors.text, fontSize: 16, flex: 1 },
     feedbackBox: {
-      borderRadius: 30,
-      padding: 16,
-      borderWidth: 2,
+      position: "absolute",
+      bottom: 0,
+      left: 0,
+      right: 0,
+      padding: 20,
+      paddingBottom: 30,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
     },
-    correctFeedback: {
-      backgroundColor: "rgba(34,197,94,0.2)",
-      borderColor: colors.primary,
-    },
-    incorrectFeedback: {
-      backgroundColor: "rgba(239,68,68,0.2)",
-      borderColor: colors.notification,
-    },
-    feedbackTitle: {
-      color: colors.text,
-      fontSize: 18,
-      fontWeight: "bold",
-      marginBottom: 8,
-    },
-    feedbackText: { color: colors.text, fontSize: 14, lineHeight: 20 },
+    correctFeedback: { backgroundColor: "#00c853" },
+    incorrectFeedback: { backgroundColor: "#ff4d4d" },
+    feedbackTitle: { color: "white", fontSize: 20, fontWeight: "bold", marginBottom: 8 },
+    feedbackText: { color: "white", fontSize: 15, lineHeight: 22, opacity: 0.9 },
     btnText: { color: colors.text, fontWeight: "600", fontSize: 16 },
-    completionContainer: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-      padding: 16,
-    },
+    completionSafeArea: { flex: 1, backgroundColor: colors.background },
+    completionContainer: { flexGrow: 1, justifyContent: "center", padding: 20 },
     completionCard: {
       backgroundColor: colors.card,
       borderRadius: 24,
       padding: 24,
-      borderWidth: 1,
-      borderColor: colors.border,
       alignItems: "center",
-      width: "100%",
     },
     completionTrophyCircle: {
       backgroundColor: colors.primary,
+      width: 100,
+      height: 100,
       borderRadius: 50,
-      padding: 16,
-      marginBottom: 16,
-      elevation: 8,
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: 20,
     },
-    completionTitle: {
-      color: colors.text,
-      fontSize: 28,
-      fontWeight: "bold",
-    },
-    completionSubtitle: {
-      color: colors.text,
-      opacity: 0.7,
-      fontSize: 16,
-      marginBottom: 24,
-    },
-    completionStars: {
-      flexDirection: "row",
-      gap: 8,
-      marginBottom: 24,
-    },
-    completionStats: {
-      width: "100%",
-      borderRadius: 16,
-      padding: 16,
-      marginBottom: 24,
-      gap: 12,
-    },
+    completionTitle: { color: colors.text, fontSize: 28, fontWeight: "bold", marginBottom: 8 },
+    completionSubtitle: { color: colors.text, opacity: 0.7, fontSize: 16, marginBottom: 24, textAlign: "center" },
+    completionStars: { flexDirection: "row", gap: 8, marginBottom: 24 },
+    completionStats: { width: "100%", gap: 12, marginBottom: 24 },
     statRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      backgroundColor: "rgba(128, 128, 128, 0.1)",
-      padding: 15,
-      borderRadius: 15,
-      borderColor: colors.border,
-      borderWidth: 1,
+      backgroundColor: colors.background,
+      padding: 16,
+      borderRadius: 16,
     },
-    statItem: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-    },
+    statItem: { flexDirection: "row", alignItems: "center", gap: 8 },
     statLabel: { color: colors.text, fontSize: 16 },
     statValue: { color: colors.primary, fontSize: 16, fontWeight: "bold" },
-    reviewButton: {
-      marginTop: 12,
-      padding: 12,
-    },
-    reviewButtonText: {
-      color: colors.primary,
-      fontSize: 16,
-      fontWeight: "600",
-    },
-    statusContainer: {
-      alignItems: "center",
-      gap: 8,
-      minHeight: 80,
-      justifyContent: "center",
-    },
-    statusText: {
-      color: colors.primary,
-      fontSize: 16,
-      fontWeight: "600",
-    },
+    reviewButton: { marginTop: 12, padding: 12 },
+    reviewButtonText: { color: colors.primary, fontSize: 16, fontWeight: "600" },
+    statusContainer: { alignItems: "center", gap: 8, minHeight: 80, justifyContent: "center" },
+    statusText: { color: colors.primary, fontSize: 16, fontWeight: "600" },
   });

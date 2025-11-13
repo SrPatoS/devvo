@@ -19,13 +19,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@react-navigation/native";
-
-import { useRouter } from "expo-router";
-import { useLocalSearchParams } from "expo-router/build/hooks";
-import { StatusBar } from "expo-status-bar";
+import { useRouter, useLocalSearchParams } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
-
 import { useLessonByUnit } from "@/hooks/use-lesson-by-unit";
 import { ContentBlock, Unit } from "@/hooks/use-unit";
 
@@ -57,7 +53,7 @@ const FormattedText = ({ text, baseStyle, boldStyle, codeStyle }) => {
 
 export default function LessonPage() {
   const searchParams = useLocalSearchParams();
-  const unitData = JSON.parse(searchParams.unitData) as Unit;
+  const unitData = JSON.parse(searchParams.unitData as string) as Unit;
   const router = useRouter();
   const { data: lesson } = useLessonByUnit(unitData.id);
   const { colors } = useTheme();
@@ -73,7 +69,7 @@ export default function LessonPage() {
     });
   };
 
-  const handleLinkPress = async (url) => {
+  const handleLinkPress = async (url: string) => {
     const supported = await Linking.canOpenURL(url);
     if (supported) {
       await Linking.openURL(url);
@@ -82,7 +78,7 @@ export default function LessonPage() {
     }
   };
 
-  const renderContentBlock = (block, index) => {
+  const renderContentBlock = (block: ContentBlock, index: number) => {
     switch (block.type) {
       case "heading":
         const headingStyle =
@@ -96,7 +92,7 @@ export default function LessonPage() {
         return (
           <FormattedText
             key={index}
-            text={block.content}
+            text={block.content as string}
             baseStyle={styles.paragraph}
             boldStyle={styles.boldText}
             codeStyle={styles.inlineCodeText}
@@ -133,8 +129,7 @@ export default function LessonPage() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: unitData.color }}>
-      <StatusBar style="light" backgroundColor={unitData.color} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
@@ -174,7 +169,7 @@ export default function LessonPage() {
 
           {lesson.tips.map((tip, idx) => (
             <View key={idx} style={styles.tipBox}>
-              <Lightbulb color={colors.primary} size={18} />
+              <Lightbulb color={colors.notification} size={18} />
               <Text style={styles.tipText}>{tip}</Text>
             </View>
           ))}
@@ -200,7 +195,7 @@ export default function LessonPage() {
         {lesson.externalResources?.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.iconBox, { backgroundColor: colors.notification }]}>
+              <View style={[styles.iconBox, { backgroundColor: colors.primary }]}>
                 <FileText color="white" size={22} />
               </View>
               <Text style={styles.sectionTitle}>Quer Aprender Mais?</Text>
@@ -246,17 +241,19 @@ export default function LessonPage() {
   );
 }
 
-const getStyles = (colors, unitColor) =>
+const getStyles = (colors: Record<string, any>, unitColor: string) =>
   StyleSheet.create({
     scrollContainer: {
-      paddingBottom: 100,
+      paddingBottom: 40,
       alignItems: "center",
       gap: 15,
-      backgroundColor: colors.background,
     },
     headerContainer: {
       backgroundColor: unitColor,
       width: "100%",
+      borderBottomLeftRadius: 20,
+      borderBottomRightRadius: 20,
+      paddingBottom: 10,
     },
     backButton: {
       flexDirection: "row",
@@ -265,23 +262,20 @@ const getStyles = (colors, unitColor) =>
     },
     backText: { color: "white", marginLeft: 4 },
     lessonHeader: {
-      borderRadius: 16,
-      padding: 16,
-      marginBottom: 0,
+      paddingHorizontal: 16,
     },
-    lessonTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+    lessonTitleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
     lessonIconBox: {
-      padding: 8,
-      borderRadius: 10,
-      marginRight: 8,
-      backgroundColor: "white",
+      padding: 12,
+      borderRadius: 16,
+      backgroundColor: colors.card,
     },
-    lessonTitle: { color: "white", fontSize: 20, fontWeight: "600" },
+    lessonTitle: { color: "white", fontSize: 24, fontWeight: "bold", flex: 1 },
     section: {
       backgroundColor: colors.card,
       borderColor: colors.border,
       borderWidth: 1,
-      borderRadius: 16,
+      borderRadius: 20,
       padding: 16,
       width: "95%",
     },
@@ -292,49 +286,47 @@ const getStyles = (colors, unitColor) =>
     },
     iconBox: {
       padding: 8,
-      borderRadius: 10,
-      marginRight: 8,
+      borderRadius: 12,
+      marginRight: 12,
       backgroundColor: colors.primary,
     },
     sectionTitle: {
       color: colors.text,
-      fontSize: 18,
-      fontWeight: "600",
-      marginBottom: 10,
+      fontSize: 20,
+      fontWeight: "bold",
     },
     sectionSubtitle: {
       color: colors.text,
       opacity: 0.7,
-      fontSize: 13,
+      fontSize: 14,
       marginBottom: 16,
     },
     heading1: {
       color: colors.text,
       fontSize: 22,
-      fontWeight: "600",
+      fontWeight: "bold",
       marginBottom: 8,
       marginTop: 12,
     },
     heading2: {
       color: colors.primary,
       fontSize: 18,
-      fontWeight: "600",
+      fontWeight: "bold",
       marginBottom: 8,
       marginTop: 10,
     },
     heading3: {
       color: colors.text,
       fontSize: 16,
-      fontWeight: "600",
+      fontWeight: "bold",
       marginBottom: 6,
       marginTop: 8,
     },
     paragraph: {
       color: colors.text,
-      fontSize: 14,
-      lineHeight: 22,
-      textAlign: "justify",
-      marginBottom: 16,
+      fontSize: 15,
+      lineHeight: 24,
+      opacity: 0.8,
     },
     listItemContainer: {
       flexDirection: "row",
@@ -344,14 +336,14 @@ const getStyles = (colors, unitColor) =>
     listItemBullet: {
       color: colors.primary,
       marginRight: 8,
-      fontSize: 14,
-      lineHeight: 22,
+      fontSize: 15,
+      lineHeight: 24,
     },
     listItemText: {
       color: colors.text,
-      opacity: 0.7,
-      fontSize: 14,
-      lineHeight: 22,
+      opacity: 0.8,
+      fontSize: 15,
+      lineHeight: 24,
       flex: 1,
     },
     boldText: {
@@ -359,7 +351,7 @@ const getStyles = (colors, unitColor) =>
       color: colors.primary,
     },
     inlineCodeText: {
-      backgroundColor: "rgba(128, 128, 128, 0.2)",
+      backgroundColor: colors.border,
       color: colors.text,
       fontFamily: "monospace",
       borderRadius: 4,
@@ -368,48 +360,46 @@ const getStyles = (colors, unitColor) =>
     },
     tipBox: {
       flexDirection: "row",
-      backgroundColor: "rgba(252, 211, 77, 0.1)",
-      borderRadius: 12,
-      padding: 12,
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 16,
       marginTop: 16,
-      borderColor: "rgba(252, 211, 77, 0.3)",
+      borderColor: colors.notification,
       borderWidth: 1,
-      gap: 10,
+      gap: 12,
       alignItems: "center",
     },
     tipText: {
       color: colors.text,
       opacity: 0.8,
-      fontSize: 13,
+      fontSize: 14,
       flex: 1,
-      lineHeight: 18,
+      lineHeight: 20,
     },
     exampleBox: {
-      backgroundColor: "rgba(128, 128, 128, 0.1)",
+      backgroundColor: colors.background,
       borderRadius: 16,
       padding: 12,
       marginTop: 14,
     },
     exampleTitle: { color: colors.text, fontWeight: "500", marginBottom: 8 },
     codeBox: {
-      backgroundColor: "rgba(0, 0, 0, 0.5)",
-      borderRadius: 15,
-      padding: 12,
+      backgroundColor: "#000",
+      borderRadius: 12,
+      padding: 16,
       marginBottom: 6,
-      borderWidth: 1,
-      borderColor: colors.border,
     },
-    codeText: { color: "#49CC02", fontFamily: "monospace", fontSize: 13 },
+    codeText: { color: "#49CC02", fontFamily: "monospace", fontSize: 14 },
     resourceListContainer: {
       gap: 12,
     },
     resourceBox: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: "rgba(128, 128, 128, 0.1)",
+      backgroundColor: colors.background,
       borderColor: colors.border,
       borderWidth: 1,
-      borderRadius: 12,
+      borderRadius: 16,
       padding: 12,
       gap: 12,
     },
@@ -421,8 +411,8 @@ const getStyles = (colors, unitColor) =>
     },
     resourceTitle: {
       color: colors.text,
-      fontWeight: "600",
-      fontSize: 14,
+      fontWeight: "bold",
+      fontSize: 15,
       marginBottom: 2,
     },
     resourceDescription: {
