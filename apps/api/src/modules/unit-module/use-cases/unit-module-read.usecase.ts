@@ -47,6 +47,8 @@ export class UnitModuleReadUseCase {
       },
     ]).exec();
 
+    console.log(units);
+
     // define status
     for (const unit of units) {
       if (!unit.prerequisiteUnitId) {
@@ -61,16 +63,12 @@ export class UnitModuleReadUseCase {
       }
     }
 
-    // encontra o índice do último completo
     const lastCompletedIndex = units
       .map((u) => u.status)
       .lastIndexOf("completed");
 
-    // pega os 4: último completo, atual e 2 bloqueadas seguintes
-    const start = Math.max(lastCompletedIndex, 0);
-    const end = start + 4;
-    const visibleUnits = units.slice(start, end);
+    const nextIndex = lastCompletedIndex + 1;
 
-    return visibleUnits;
+    return units.slice(lastCompletedIndex, nextIndex + 3);
   }
 }
