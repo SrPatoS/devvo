@@ -24,6 +24,7 @@ const practiceResultModuleSchema: SchemaDefinition = {
   attemptedAt: { type: Date, default: Date.now },
   wrongAnswersCount: { type: Number, required: false, default: 0 },
   correctAnswersCount: { type: Number, required: false, default: 0 },
+  isCompleted: { type: Boolean, required: false, default: false },
 };
 
 export type PracticeResultModule = {
@@ -44,6 +45,7 @@ export type PracticeResultModule = {
     isCorrect: boolean;
   }[];
   attemptedAt: Date;
+  isCompleted: boolean;
 };
 
 export const PracticeResultModuleModel = applicationModel<PracticeResultModule>(

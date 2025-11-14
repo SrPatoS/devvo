@@ -12,6 +12,18 @@ export class PracticeResultModuleCreateUseCase {
     const correctList = data.answers.filter((item) => item.isCorrect);
     const wrongList = data.answers.filter((item) => !item.isCorrect);
 
+    const scoreToComplete = 70;
+
+    const exist = await PracticeResultModuleModel.findOne({
+      userId: userId,
+      practiceId: data.practiceId,
+      unitId: data.unitId,
+      lessonId: data.lessonId,
+    }).exec();
+
+    const alreadyCompleted = exist && exist.isCompleted;
+    const currentScore = exist ? exist.score : 0;
+
     await PracticeResultModuleModel.updateOne(
       {
         userId: userId,
@@ -24,6 +36,20 @@ export class PracticeResultModuleCreateUseCase {
           ...data,
           correctAnswersCount: correctList.length,
           wrongAnswersCount: wrongList.length,
+          isCompleted: alreadyCompleted ? true : data.score >= scoreToComplete,
+          score:
+            alreadyCompleted && currentScore > data.score
+              ? currentScore
+              : data.score,
+          stars:
+            alreadyCompleted && currentScore > data.score
+              ? exist!.stars
+              : data.stars,
+          xpEarned:
+            alreadyCompleted && currentScore > data.score
+              ? exist!.xpEarned
+              : data.xpEarned,
+          answers: alreadyCompleted ? exist!.answers : data.answers,
         },
       },
       { upsert: true }

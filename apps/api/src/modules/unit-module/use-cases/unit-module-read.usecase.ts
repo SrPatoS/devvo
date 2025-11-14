@@ -24,7 +24,7 @@ export class UnitModuleReadUseCase {
                   $filter: {
                     input: "$result",
                     as: "r",
-                    cond: { $eq: ["$$r.score", 100] },
+                    cond: { $eq: ["$$r.isCompleted", true] },
                   },
                 },
               },
