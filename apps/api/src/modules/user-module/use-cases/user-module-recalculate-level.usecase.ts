@@ -73,7 +73,7 @@ export class UserModuleRecalculateLevelUseCase {
           level: result.level,
           levelId: result.levelId,
           levelTitle: result.levelTitle,
-          totalXp: result.xp,
+          xp: result.xp,
           stars: result.stars,
         },
       }

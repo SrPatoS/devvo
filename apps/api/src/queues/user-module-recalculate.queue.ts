@@ -1,4 +1,5 @@
 import { UserModuleRecalculateLevelUseCase } from "../modules/user-module/use-cases/user-module-recalculate-level.usecase.ts";
+import { UserProgressionModuleCreateUseCase } from "../modules/user-progression-module/use-cases/user-progression-module-create.usecase.ts";
 import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
 import { QueueName } from "../queue.ts";
 
@@ -7,8 +8,12 @@ export class UserModuleRecalculateQueue implements IQueue {
   batchSize = 3;
   delayToNextProcessMs = 2000;
 
-  async consumer(userId: string) {
-    const useCase = new UserModuleRecalculateLevelUseCase();
-    await useCase.handle(userId);
+  async consumer(date: Date, userId: string) {
+    const userModuleRecalculateLevelUseCase =
+      new UserModuleRecalculateLevelUseCase();
+    const userProgressionModuleCreateUseCase =
+      new UserProgressionModuleCreateUseCase();
+    await userModuleRecalculateLevelUseCase.handle(userId);
+    await userProgressionModuleCreateUseCase.handle(date, userId);
   }
 }

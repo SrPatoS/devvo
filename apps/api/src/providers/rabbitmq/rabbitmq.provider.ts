@@ -9,7 +9,7 @@ export interface IQueue {
   name: QueueName;
   delayToNextProcessMs: number;
   batchSize: number;
-  consumer: (payload: any) => Promise<void>;
+  consumer: (date: Date, payload: any) => Promise<void>;
 }
 
 export class RabbitmqProvider implements IProvider {
@@ -31,9 +31,11 @@ export class RabbitmqProvider implements IProvider {
         if (!msg) return;
 
         const payload = JSON.parse(msg.content.toString());
+        const date = new Date();
+        date.setHours(12, 0, 0, 0);
 
         try {
-          await queue.consumer(payload);
+          await queue.consumer(date, payload);
           this.channel!.ack(msg);
         } catch (err) {
           logger.error(`[${queue.name}] Erro on queue:`);
