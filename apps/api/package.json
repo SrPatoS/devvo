@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "devDependencies": {
+    "@types/amqplib": "^0.10.8",
     "@types/bun": "latest",
     "@types/luxon": "^3.7.1",
     "@types/nodemailer": "^7.0.3",
@@ -16,14 +17,17 @@
     "dev": "bun run --env-file=.env.develop --watch src/main.ts",
     "database": "docker compose -f docker-database.yml up -d",
     "cache": "docker compose -f docker-cache.yml up -d",
+    "queue": "docker compose -f docker-queue.yml up -d",
     "up:database:dev": "bun run --env-file=.env.develop database",
     "up:cache:dev": "bun run --env-file=.env.develop cache",
+    "up:queue:dev": "bun run --env-file=.env.develop queue",
     "create:module": "bun run src/application/cli/module/module.cli.ts",
     "build": "bun build src/main.ts --compile --outfile build/api"
   },
   "dependencies": {
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/jsonwebtoken": "^9.0.10",
+    "amqplib": "^0.10.9",
     "argon2": "^0.44.0",
     "google-auth-library": "^10.5.0",
     "hono": "^4.9.9",

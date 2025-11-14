@@ -1,5 +1,7 @@
 import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { QueryHelper } from "../../../application/helper/query.helper.ts";
+import { RabbitmqProvider } from "../../../providers/rabbitmq/rabbitmq.provider.ts";
+import { QueueName } from "../../../queue.ts";
 import {
   type PracticeResultModule,
   PracticeResultModuleModel,
@@ -56,6 +58,8 @@ export class PracticeResultModuleCreateUseCase {
       },
       { upsert: true }
     );
+
+    await RabbitmqProvider.addQueue(QueueName.USER_MODULE_RECALCULATE, userId);
 
     return {
       success: true,

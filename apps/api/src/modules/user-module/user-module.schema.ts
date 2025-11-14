@@ -21,6 +21,13 @@ export const UserModuleSchema: SchemaDefinition = {
     enum: UserAuthOption,
     default: "default",
   },
+  levelId: { type: String, required: false, default: null, index: true },
+  level: { type: Number, required: false, default: 1 },
+  xp: { type: Number, required: false, default: 0 },
+  stars: { type: Number, required: false, default: 0 },
+  levelTitle: { type: String, required: false, default: null },
+  leagueId: { type: String, required: false, default: null, index: true },
+  leagueTitle: { type: String, required: false, default: null },
 };
 
 export type UserModule = {
@@ -31,6 +38,13 @@ export type UserModule = {
   device?: string | null;
   isActive: boolean;
   auth: UserAuthOption;
+  levelId: string | null;
+  level: number;
+  xp: number;
+  stars: number;
+  levelTitle: string | null;
+  leagueId: string | null;
+  leagueTitle: string | null;
 } & BaseProperties;
 
 export const UserModuleModel = applicationModel<UserModule>(

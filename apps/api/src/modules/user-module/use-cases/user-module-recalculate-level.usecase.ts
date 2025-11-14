@@ -1,0 +1,82 @@
+import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
+import { UserModuleModel } from "../user-module.schema.ts";
+
+export class UserModuleRecalculateLevelUseCase {
+  async handle(userId: string) {
+    const result = await PracticeResultModuleModel.aggregate([
+      {
+        $match: {
+          isActive: true,
+          userId: userId,
+        },
+      },
+      {
+        $group: {
+          _id: "$userId",
+          userId: { $first: "$userId" },
+          xpEarned: { $sum: "$xpEarned" },
+          stars: { $sum: "$stars" },
+        },
+      },
+      {
+        $lookup: {
+          from: "user-level",
+          let: { xp: "$xpEarned" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    {
+                      $lte: ["$xpRequired", "$$xp"],
+                    },
+                  ],
+                },
+              },
+            },
+            {
+              $sort: {
+                xpRequired: -1,
+              },
+            },
+            {
+              $limit: 1,
+            },
+          ],
+          as: "level",
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          xp: "$xpEarned",
+          stars: { $trunc: ["$stars", 1] },
+          levelTitle: { $first: "$level.title" },
+          level: { $first: "$level.level" },
+          levelId: { $first: "$level._id" },
+        },
+      },
+    ])
+      .exec()
+      .then((res) => (res.length ? res[0] : null));
+
+    if (!result) {
+      return;
+    }
+
+    await UserModuleModel.updateOne(
+      {
+        _id: userId,
+      },
+      {
+        $set: {
+          level: result.level,
+          levelId: result.levelId,
+          levelTitle: result.levelTitle,
+          totalXp: result.xp,
+          stars: result.stars,
+        },
+      }
+    ).exec();
+  }
+}

@@ -1,0 +1,81 @@
+import amqp from "amqplib";
+import type { Channel, ChannelModel } from "amqplib";
+import { environment } from "../../environment.ts";
+import { logger } from "../../logger.ts";
+import { queueList, QueueName } from "../../queue.ts";
+import type { IProvider } from "../provider.ts";
+
+export interface IQueue {
+  name: QueueName;
+  delayToNextProcessMs: number;
+  batchSize: number;
+  consumer: (payload: any) => Promise<void>;
+}
+
+export class RabbitmqProvider implements IProvider {
+  static instance: RabbitmqProvider;
+
+  private conn: ChannelModel | null = null;
+  private channel: Channel | null = null;
+
+  async awake() {
+    this.conn = await amqp.connect(environment.rabbitURI);
+    this.channel = await this.conn.createChannel();
+
+    for (const queue of queueList) {
+      await this.channel.assertQueue(queue.name, { durable: true });
+
+      this.channel.prefetch(queue.batchSize);
+
+      this.channel.consume(queue.name, async (msg) => {
+        if (!msg) return;
+
+        const payload = JSON.parse(msg.content.toString());
+
+        try {
+          await queue.consumer(payload);
+          this.channel!.ack(msg);
+        } catch (err) {
+          logger.error(`[${queue.name}] Erro on queue:`);
+          this.channel!.nack(msg, false, true);
+        }
+
+        if (queue.delayToNextProcessMs > 0) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, queue.delayToNextProcessMs)
+          );
+        }
+      });
+    }
+
+    RabbitmqProvider.instance = this;
+
+    logger.info("RabbitMQ connected");
+  }
+
+  getChannel() {
+    if (!this.channel) throw new Error("RabbitMQ channel não iniciado.");
+    return this.channel;
+  }
+
+  async destroy() {
+    await this.channel?.close();
+  }
+
+  async add(queueName: QueueName, payload: Record<string, any>) {
+    if (!this.channel) throw new Error("RabbitMQ not initialized.");
+
+    await this.channel.assertQueue(queueName, { durable: true });
+
+    this.channel.sendToQueue(queueName, Buffer.from(JSON.stringify(payload)), {
+      persistent: true,
+    });
+  }
+
+  static async addQueue(queueName: QueueName, payload: any) {
+    if (!RabbitmqProvider.instance) {
+      logger.error("RabbitMQ instance empty.");
+    }
+    await RabbitmqProvider.instance.add(queueName, payload);
+  }
+}

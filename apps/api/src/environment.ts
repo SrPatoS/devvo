@@ -27,4 +27,6 @@ export const environment = {
   smtpPort: parseInt(process.env.SMTP_PORT ?? "1025"),
   smtpEmail: process.env.SMTP_USER ?? "",
   smtpPassword: process.env.SMTP_PASSWORD ?? "",
+  rabbitURI: `amqp://${process.env.RABBITMQ_USER ?? "guest"}:${process.env.RABBITMQ_PASS ?? "guest"}@${process.env.RABBIT_HOST ?? "localhost"}:${process.env.RABBITMQ_PORT ?? 5672}`,
+  rabbitManagementPort: process.env.RABBITMQ_MANAGEMENT_PORT ?? "15672",
 };
