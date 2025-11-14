@@ -3,7 +3,6 @@ import { Flame, Star } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native";
 
-import { useDashboardIndicators } from "@/hooks/use-dashboard-indicators";
 import { useUserLevel } from "@/hooks/use-user-level";
 
 import { LogoComponent } from "./logo.component";
@@ -12,7 +11,6 @@ export const HeaderComponent = () => {
   const { data: userLevel } = useUserLevel();
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const { data: indicators } = useDashboardIndicators();
 
   const streak = 12;
 

@@ -1,7 +1,6 @@
-import { useMutation } from "@tanstack/react-query";
-
 import api from "@/libs/axios";
 import { ApiErrorResponse } from "@/types/api-response.type";
+import { useCustomMutation } from "@/hooks/use-custom-mutation";
 
 export interface AnswerPayload {
   questionOrder: number;
@@ -26,7 +25,7 @@ interface SavePracticeResponse {
 }
 
 export function useSavePractice() {
-  return useMutation<
+  return useCustomMutation<
     SavePracticeResponse,
     ApiErrorResponse,
     PracticeResultPayload
@@ -35,5 +34,6 @@ export function useSavePractice() {
       const { data } = await api.post("/practice-result/complete", payload);
       return data;
     },
+    queryKeysToInvalidate: ["unit", "dashboard-indicators"],
   });
 }

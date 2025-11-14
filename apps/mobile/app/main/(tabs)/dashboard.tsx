@@ -1,6 +1,6 @@
 import { useTheme } from "@react-navigation/native";
 import { CheckCircle2, Flame, Lock, Star } from "lucide-react-native";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   FlatList,
   RefreshControl,

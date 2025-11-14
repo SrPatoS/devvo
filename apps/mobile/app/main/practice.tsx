@@ -1,11 +1,9 @@
-import { queryClient } from "@/libs/react-query";
 import { useTheme } from "@react-navigation/native";
 import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Heart,
-  Rocket,
   Sparkles,
   Star,
   Trophy,
@@ -82,10 +80,6 @@ export default function PracticePage() {
     };
 
     await save(payload);
-
-    await queryClient.invalidateQueries({
-      queryKey: ["unit", "dashboard-indicators"],
-    });
   }, [score, recordedAnswers, lessonData, unitData, practiceData, save]);
 
   useEffect(() => {
