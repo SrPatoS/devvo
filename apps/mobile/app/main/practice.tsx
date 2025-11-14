@@ -82,7 +82,10 @@ export default function PracticePage() {
     };
 
     await save(payload);
-    await queryClient.invalidateQueries({ queryKey: ["unit"] });
+
+    await queryClient.invalidateQueries({
+      queryKey: ["unit", "dashboard-indicators"],
+    });
   }, [score, recordedAnswers, lessonData, unitData, practiceData, save]);
 
   useEffect(() => {

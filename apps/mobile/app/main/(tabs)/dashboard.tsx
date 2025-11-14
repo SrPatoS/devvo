@@ -18,6 +18,7 @@ import { IconComponent } from "@/components/icons/icon.component";
 import { HeaderComponent } from "@/components/ui/header.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
+import { useDashboardIndicators } from "@/hooks/use-dashboard-indicators";
 import { Unit, useUnit } from "@/hooks/use-unit";
 
 const OverallProgress = ({ progress }: { progress: number }) => {
@@ -90,6 +91,7 @@ export default function Modules() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { data: indicators } = useDashboardIndicators();
 
   const onRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -105,15 +107,6 @@ export default function Modules() {
       });
     }
   };
-
-  const overallProgress = useMemo(() => {
-    if (!unitList || unitList.length === 0) return 0;
-    const totalProgress = unitList.reduce(
-      (sum, unit) => sum + unit.progress,
-      0,
-    );
-    return Math.round(totalProgress / unitList.length);
-  }, [unitList]);
 
   const renderModule = ({ item, index }: { item: Unit; index: number }) => {
     const isCompleted = item.status === "completed";
@@ -186,7 +179,7 @@ export default function Modules() {
         ListHeaderComponent={
           <>
             <HeaderComponent />
-            <OverallProgress progress={overallProgress} />
+            <OverallProgress progress={indicators?.adherence ?? 0} />
           </>
         }
         ListFooterComponent={
