@@ -6,7 +6,6 @@ export class LessonModuleController {
     const useCase = new LessonModuleGetByUserUseCase();
     const userId = context.get("userId") as string;
     const unitId = context.req.param("id");
-    console.log(unitId);
     const result = await useCase.handle(unitId, userId);
     return context.json(result);
   }

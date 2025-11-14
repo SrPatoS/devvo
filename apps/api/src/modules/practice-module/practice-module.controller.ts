@@ -5,7 +5,6 @@ export class PracticeModuleController {
   async byLesson(context: Context) {
     const useCase = new PracticeModuleGetByLessonUseCase();
     const lessonId = context.req.param("id");
-    console.log(lessonId);
     const result = await useCase.handle(lessonId);
     return context.json(result);
   }
