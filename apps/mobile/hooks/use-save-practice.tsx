@@ -1,5 +1,6 @@
 import api from "@/libs/axios";
 import { ApiErrorResponse } from "@/types/api-response.type";
+
 import { useCustomMutation } from "@/hooks/use-custom-mutation";
 
 export interface AnswerPayload {
@@ -18,6 +19,7 @@ export interface PracticeResultPayload {
   stars: number;
   xpEarned: number;
   answers: AnswerPayload[];
+  date: Date;
 }
 
 interface SavePracticeResponse {

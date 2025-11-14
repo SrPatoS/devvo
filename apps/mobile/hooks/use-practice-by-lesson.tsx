@@ -17,7 +17,6 @@ export interface PracticeItem {
 }
 
 export function usePracticeByLesson(lessonId: string) {
-  console.log(lessonId);
   return useQuery({
     staleTime: 1000 * 60 * 10,
     queryKey: [`practice-by-lesson-${lessonId}`],

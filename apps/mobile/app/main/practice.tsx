@@ -69,6 +69,9 @@ export default function PracticePage() {
       finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
     const xpEarned = Math.round((finalScore / 100) * lessonData.practiceXP);
 
+    const now = new Date();
+    now.setHours(now.getHours() - 3);
+
     const payload: PracticeResultPayload = {
       unitId: unitData.id,
       lessonId: lessonData._id,
@@ -77,6 +80,7 @@ export default function PracticePage() {
       stars: totalStars,
       xpEarned,
       answers: recordedAnswers,
+      date: now,
     };
 
     await save(payload);
