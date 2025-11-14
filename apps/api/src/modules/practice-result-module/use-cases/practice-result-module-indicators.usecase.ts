@@ -13,7 +13,7 @@ export class PracticeResultModuleIndicatorsUseCase {
         {
           $match: {
             isCompleted: true,
-            attemptedAt: date,
+            date: date,
             userId: userId,
             isActive: true,
           },

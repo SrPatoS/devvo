@@ -16,6 +16,11 @@ export const PracticeResultValidationSchema = z.object({
   stars: z.number().min(0).max(3),
   xpEarned: z.number().min(0),
   answers: z.array(AnswerValidationSchema).min(1),
+  date: z.preprocess((arg) => {
+    if (typeof arg === "string" || arg instanceof Date) {
+      return new Date(arg);
+    }
+  }, z.date()),
 });
 
 export type PracticeResultValidation = z.infer<

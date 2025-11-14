@@ -21,7 +21,7 @@ const practiceResultModuleSchema: SchemaDefinition = {
   stars: { type: Number, required: true },
   xpEarned: { type: Number, required: true },
   answers: { type: [AnswerSchema], required: true },
-  attemptedAt: { type: Date, default: Date.now },
+  date: { type: Date, required: true },
   wrongAnswersCount: { type: Number, required: false, default: 0 },
   correctAnswersCount: { type: Number, required: false, default: 0 },
   isCompleted: { type: Boolean, required: false, default: false },
@@ -44,7 +44,7 @@ export type PracticeResultModule = {
     selectedAnswerText: string;
     isCorrect: boolean;
   }[];
-  attemptedAt: Date;
+  date: Date;
   isCompleted: boolean;
 };
 
