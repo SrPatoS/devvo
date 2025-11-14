@@ -11,3 +11,7 @@ practiceResultModuleRoute.post(
   validationMiddleware(PracticeResultValidationSchema),
   controller.create.bind(controller)
 );
+practiceResultModuleRoute.get(
+  "/indicators",
+  controller.indicators.bind(controller)
+);

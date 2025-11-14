@@ -1,4 +1,5 @@
 import type { ApiResponse } from "../../../application/api/application.api.ts";
+import { QueryHelper } from "../../../application/helper/query.helper.ts";
 import {
   type PracticeResultModule,
   PracticeResultModuleModel,
@@ -50,6 +51,7 @@ export class PracticeResultModuleCreateUseCase {
               ? exist!.xpEarned
               : data.xpEarned,
           answers: alreadyCompleted ? exist!.answers : data.answers,
+          attemptedAt: QueryHelper.toLocalDate(new Date()),
         },
       },
       { upsert: true }

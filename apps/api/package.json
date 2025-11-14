@@ -5,6 +5,7 @@
   "private": true,
   "devDependencies": {
     "@types/bun": "latest",
+    "@types/luxon": "^3.7.1",
     "@types/nodemailer": "^7.0.3",
     "prettier": "^3.6.2"
   },
@@ -28,6 +29,7 @@
     "hono": "^4.9.9",
     "ioredis": "^5.8.0",
     "jsonwebtoken": "^9.0.2",
+    "luxon": "^3.7.2",
     "mongoose": "^8.19.0",
     "nodemailer": "^7.0.10",
     "pino": "^10.0.0",

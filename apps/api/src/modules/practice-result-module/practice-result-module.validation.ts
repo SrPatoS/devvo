@@ -21,3 +21,9 @@ export const PracticeResultValidationSchema = z.object({
 export type PracticeResultValidation = z.infer<
   typeof PracticeResultValidationSchema
 >;
+
+export interface AdherenceResult {
+  completedCount: number;
+  notCompletedCount: number;
+  adherence: number;
+}
