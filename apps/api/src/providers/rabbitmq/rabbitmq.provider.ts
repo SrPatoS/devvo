@@ -10,6 +10,7 @@ export interface IQueue {
   delayToNextProcessMs: number;
   batchSize: number;
   consumer: (date: Date, payload: any) => Promise<void>;
+  retryOnFail?: boolean;
 }
 
 export class RabbitmqProvider implements IProvider {
@@ -39,7 +40,11 @@ export class RabbitmqProvider implements IProvider {
           this.channel!.ack(msg);
         } catch (err) {
           logger.error(`[${queue.name}] Erro on queue consumer: ${err}`);
-          this.channel!.nack(msg, false, true);
+          if (queue.retryOnFail) {
+            this.channel!.nack(msg, false, true);
+          } else {
+            this.channel!.ack(msg);
+          }
         }
 
         if (queue.delayToNextProcessMs > 0) {
