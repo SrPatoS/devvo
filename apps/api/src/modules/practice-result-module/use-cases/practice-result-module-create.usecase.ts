@@ -27,6 +27,8 @@ export class PracticeResultModuleCreateUseCase {
     const alreadyCompleted = exist && exist.isCompleted;
     const currentScore = exist ? exist.score : 0;
 
+    const isCompleted = alreadyCompleted ? true : data.score >= scoreToComplete;
+
     await PracticeResultModuleModel.updateOne(
       {
         userId: userId,
@@ -39,7 +41,7 @@ export class PracticeResultModuleCreateUseCase {
           ...data,
           correctAnswersCount: correctList.length,
           wrongAnswersCount: wrongList.length,
-          isCompleted: alreadyCompleted ? true : data.score >= scoreToComplete,
+          isCompleted: isCompleted,
           score:
             alreadyCompleted && currentScore > data.score
               ? currentScore
@@ -59,7 +61,12 @@ export class PracticeResultModuleCreateUseCase {
       { upsert: true }
     );
 
-    await RabbitmqProvider.addQueue(QueueName.USER_MODULE_RECALCULATE, userId);
+    if (isCompleted) {
+      await RabbitmqProvider.addQueue(
+        QueueName.USER_MODULE_RECALCULATE,
+        userId
+      );
+    }
 
     return {
       success: true,
