@@ -3,7 +3,7 @@ import { UserProgressionModuleCreateUseCase } from "../modules/user-progression-
 import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
 import { QueueName } from "../queue.ts";
 
-export class UserModuleRecalculateQueue implements IQueue {
+export class UserRecalculateProgressionQueue implements IQueue {
   name = QueueName.USER_MODULE_RECALCULATE;
   batchSize = 3;
   delayToNextProcessMs = 2000;
