@@ -4,7 +4,7 @@ import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
 import { QueueName } from "../queue.ts";
 
 export class UserRecalculateProgressionQueue implements IQueue {
-  name = QueueName.USER_MODULE_RECALCULATE;
+  name = QueueName.USER_RECALCULATE_PROGRESSION;
   batchSize = 3;
   delayToNextProcessMs = 2000;
 

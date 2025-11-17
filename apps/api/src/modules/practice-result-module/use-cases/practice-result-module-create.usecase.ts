@@ -62,10 +62,17 @@ export class PracticeResultModuleCreateUseCase {
     );
 
     if (isCompleted) {
-      await RabbitmqProvider.addQueue(
-        QueueName.USER_MODULE_RECALCULATE,
-        userId
-      );
+      await Promise.all([
+        await RabbitmqProvider.addQueue(
+          QueueName.USER_RECALCULATE_PROGRESSION,
+          userId
+        ),
+        await RabbitmqProvider.addQueue(QueueName.USER_CREATE_ACHIEVEMENTS, {
+          practiceId: data.practiceId,
+          userId: userId,
+          date: data.date,
+        }),
+      ]);
     }
 
     return {

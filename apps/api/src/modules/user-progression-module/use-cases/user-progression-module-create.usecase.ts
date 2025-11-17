@@ -22,6 +22,8 @@ export class UserProgressionModuleCreateUseCase {
       throw new Error("User not found");
     }
 
+    delete user._id;
+
     await UserProgressionModuleModel.updateOne(
       {
         userId: userId,

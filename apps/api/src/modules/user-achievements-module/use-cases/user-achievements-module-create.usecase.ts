@@ -1,0 +1,40 @@
+import { logger } from "../../../logger.ts";
+import { type PracticeModule, PracticeModuleModel } from "../../practice-module/practice-module.schema.ts";
+import { type UserAchievementsModule, UserAchievementsModuleModel } from "../user-achievements-module.schema.ts";
+import { HashHelper } from "../../../application/helper/hash.helper.ts";
+
+type CreatedAchievement = {
+  practiceId: string;
+  userId: string;
+  date: Date;
+}
+
+export class UserAchievementsModuleCreateUseCase {
+  async handle(data: CreatedAchievement) {
+    const practice =<PracticeModule> await PracticeModuleModel.findOne({
+      _id: data.practiceId,
+    })
+      .select({ achievements: true })
+      .exec();
+
+    if (!practice || !practice.achievements) {
+      logger.error(
+        `User AchievementsModuleCreateUseCase does not exist: ${data.practiceId}`
+      );
+      return;
+    }
+
+    const achievements: UserAchievementsModule[] = practice.achievements.map((achievement) => {
+      return {
+        name: achievement.name,
+        icon: achievement.icon,
+        practiceId: data.practiceId,
+        userId: data.userId,
+        date: data.date,
+        hash: HashHelper.hashMd5(`${data.userId}-${data.practiceId}-${achievement.name}`),
+      }
+    });
+
+    await UserAchievementsModuleModel.insertMany(achievements);
+  }
+}

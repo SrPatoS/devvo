@@ -14,6 +14,10 @@ export interface PracticeModule {
   title: string;
   lessonId: string;
   questions: Question[];
+  achievements?: {
+    name: string;
+    icon: string;
+  }[];
 }
 
 const QuestionSchema = new Schema<Question>(
