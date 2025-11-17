@@ -1,3 +1,4 @@
+import { logger } from "../../../logger.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 
@@ -58,7 +59,11 @@ export class UserModuleRecalculateLevelUseCase {
       },
     ])
       .exec()
-      .then((res) => (res.length ? res[0] : null));
+      .then((res) => (res.length ? res[0] : null))
+      .catch((err) => {
+        logger.error("Error in aggregating practice results:", err);
+        return null;
+      });
 
     if (!result) {
       return;

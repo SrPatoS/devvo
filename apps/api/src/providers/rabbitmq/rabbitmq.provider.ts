@@ -38,7 +38,7 @@ export class RabbitmqProvider implements IProvider {
           await queue.consumer(date, payload);
           this.channel!.ack(msg);
         } catch (err) {
-          logger.error(`[${queue.name}] Erro on queue:`);
+          logger.error(`[${queue.name}] Erro on queue consumer: ${err}`);
           this.channel!.nack(msg, false, true);
         }
 
