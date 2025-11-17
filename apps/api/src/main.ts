@@ -3,6 +3,7 @@ import z from "zod";
 import { pt } from "zod/v4/locales";
 import { apiKeyMiddleware } from "./application/middlewares/api-key.middleware.ts";
 import { errorMiddleware } from "./application/middlewares/error.middleware.ts";
+import { configureScheduled } from "./application/node-cron/node-cron.ts";
 import { environment } from "./environment.ts";
 import { logger } from "./logger.ts";
 import { providers } from "./providers/provider.ts";
@@ -19,6 +20,8 @@ const main = async () => {
       return provider.awake();
     })
   );
+
+  configureScheduled();
 
   server.route("/", route);
 
