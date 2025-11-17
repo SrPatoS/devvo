@@ -68,7 +68,7 @@ const ExternalResourceSchema = new Schema<ExternalResource>(
 
 const lessonSchema: SchemaDefinition = {
   title: { type: String, required: true },
-  unitId: { type: String, required: true },
+  unitId: { type: String, required: true, index: true },
   unitTitle: { type: String, required: true },
   content: { type: [ContentBlockSchema], required: true },
   tips: { type: [String], default: [] },

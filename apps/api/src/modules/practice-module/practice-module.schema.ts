@@ -44,7 +44,7 @@ const achievement = new Schema(
 
 const practiceModuleScheme: SchemaDefinition = {
   title: { type: String, required: true },
-  lessonId: { type: String, required: true },
+  lessonId: { type: String, required: true, index: true },
   questions: { type: [QuestionSchema], default: [] },
   achievements: { type: [achievement], required: false },
 };
