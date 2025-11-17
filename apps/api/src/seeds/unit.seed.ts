@@ -103,7 +103,12 @@ ${curriculumContext}
         "explanation": "<string, explicação detalhada do porquê a resposta está correta>",
         "order": 1
       }
-    ]
+    ],
+    "achievements": [
+    {
+    "name": "<string, nome da conquista por completar o exercício>",
+    "icon": "<string, nome do ícone em PascalCase da biblioteca lucide-react-native>"
+    }]
   }
 }
 
@@ -227,6 +232,13 @@ export async function seedModules(count = 30) {
           explanation:
             q.explanation?.trim() || "Explicação detalhada da resposta.",
           order: typeof q.order === "number" ? q.order : idx + 1,
+        })),
+        achievements: (Array.isArray(generated.practice?.achievements)
+          ? generated.practice.achievements
+          : []
+        ).map((a: any, idx: number) => ({
+          name: a.name?.trim() || `Conquista ${idx + 1}`,
+          icon: a.icon?.trim() || "Trophy",
         })),
       };
 
