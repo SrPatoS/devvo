@@ -35,6 +35,12 @@ export class UserAchievementsModuleCreateUseCase {
       }
     });
 
-    await UserAchievementsModuleModel.insertMany(achievements);
+    await Promise.all(achievements.map(async achievement => {
+      await UserAchievementsModuleModel.updateOne({
+        hash: achievement.hash
+      }, {
+        $set: achievement
+      }, { upsert: true}).exec();
+    }));
   }
 }
