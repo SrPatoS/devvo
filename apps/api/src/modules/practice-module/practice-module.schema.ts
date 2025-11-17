@@ -28,10 +28,21 @@ const QuestionSchema = new Schema<Question>(
   { _id: false }
 );
 
+const achievement = new Schema(
+  {
+    name: { type: String, required: true },
+    icon: { type: String, required: true },
+  },
+  {
+    _id: false,
+  }
+);
+
 const practiceModuleScheme: SchemaDefinition = {
   title: { type: String, required: true },
   lessonId: { type: String, required: true },
   questions: { type: [QuestionSchema], default: [] },
+  achievements: { type: [achievement], required: false },
 };
 
 export const PracticeModuleModel = applicationModel<PracticeModule>(
