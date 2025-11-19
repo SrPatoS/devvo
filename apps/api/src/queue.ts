@@ -5,6 +5,7 @@ import { UserRecalculateProgressionQueue } from "./queues/user-recalculate-progr
 export enum QueueName {
   USER_RECALCULATE_PROGRESSION = "user-recalculate-progression",
   USER_CREATE_ACHIEVEMENTS = "user-create-achievements",
+  USER_SET_LEAGUE = "user-set-league",
 }
 
 export const queueList: IQueue[] = [
