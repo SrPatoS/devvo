@@ -39,22 +39,24 @@ export class UserLeagueResetModuleSetUseCase {
           leagueId: "$league._id",
         },
       },
-    ])
-      .exec()
-      .then((result) => result[0] ?? null);
+    ]).exec();
 
-    if (!result) {
+    if (!result.length) {
       return null;
     }
 
-    await UserModuleModel.updateOne(
-      { userId: userId },
-      {
-        $set: {
-          leagueId: result.leagueId,
-          leagueTitle: result.leagueName,
-        },
-      }
-    ).exec();
+    await Promise.all(
+      result.map(async (item) => {
+        await UserModuleModel.updateOne(
+          { _id: userId },
+          {
+            $set: {
+              leagueId: item.leagueId,
+              leagueTitle: item.leagueName,
+            },
+          }
+        ).exec();
+      })
+    );
   }
 }

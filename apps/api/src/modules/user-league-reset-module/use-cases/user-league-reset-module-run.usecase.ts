@@ -9,8 +9,27 @@ export class UserLeagueResetModuleRunUseCase {
       { $group: { _id: "$userId" } },
     ]).cursor({ batchSize: 100 });
 
+    const parallelLimit = 10;
+    let batch: any[] = [];
+
     for await (const item of cursor) {
-      await RabbitmqProvider.addQueue(QueueName.USER_SET_LEAGUE, item._id);
+      batch.push(item);
+      if (batch.length === parallelLimit) {
+        await Promise.all(
+          batch.map((u) =>
+            RabbitmqProvider.addQueue(QueueName.USER_SET_LEAGUE, u._id)
+          )
+        );
+        batch = [];
+      }
+    }
+
+    if (batch.length > 0) {
+      await Promise.all(
+        batch.map((u) =>
+          RabbitmqProvider.addQueue(QueueName.USER_SET_LEAGUE, u._id)
+        )
+      );
     }
   }
 }
