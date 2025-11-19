@@ -6,10 +6,14 @@ import { Alert } from "react-native";
 
 import { environment } from "@/environment/environment";
 
-import { useLogin } from "@/hooks/use-login";
+import { UserAuthOption, useLogin } from "@/hooks/use-login";
 
 export function useGoogleAuth() {
-  const { mutateAsync: login, isPending, error } = useLogin();
+  const {
+    mutateAsync: login,
+    isPending,
+    error,
+  } = useLogin(UserAuthOption.GOOGLE);
 
   const handlerSingIn = async (onSuccess?: Function) => {
     try {
@@ -29,10 +33,12 @@ export function useGoogleAuth() {
             onSuccess();
           }
         } catch (error) {
+          console.log(error);
           Alert.alert("Erro ao entrar com o Google");
         }
       }
     } catch (err) {
+      console.log(err);
       Alert.alert("Erro ao entrar com o Google");
     }
   };
