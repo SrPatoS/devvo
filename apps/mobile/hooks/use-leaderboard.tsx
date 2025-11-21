@@ -1,0 +1,32 @@
+import { useQuery } from "@tanstack/react-query";
+
+import api from "@/libs/axios";
+
+export interface LeaderboardEntry {
+  name: string;
+  profilePicture: string;
+  xp: number;
+  rank: number;
+}
+
+export interface LeaderboardResponse {
+  league: string;
+  seasonEndsAt: string;
+  ranking: LeaderboardEntry[];
+  userRank: number;
+  promotionCutoff: number;
+  demotionCutoff: number;
+}
+
+async function fetchLeaderboard(): Promise<LeaderboardResponse> {
+  const response = await api.get("/league/leaderboard");
+  return response.data.data;
+}
+
+export function useLeaderboard() {
+  return useQuery({
+    staleTime: 1000 * 60 * 10,
+    queryKey: ["leaderboard"],
+    queryFn: fetchLeaderboard,
+  });
+}
