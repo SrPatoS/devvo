@@ -19,6 +19,12 @@ export const UpdateProfileValidationSchema = z.object({
   bio: z.string().optional(),
 });
 
+export const ChangePasswordValidationSchema = z.object({
+  currentPassword: z.string().min(6),
+  newPassword: z.string().min(6).max(128),
+});
+
 export type CreateUserInput = z.infer<typeof CreateUserValidationSchema>;
 export type UpdateUserInput = z.infer<typeof UpdateUserValidationSchema>;
 export type UpdateProfileInput = z.infer<typeof UpdateProfileValidationSchema>;
+export type ChangePasswordInput = z.infer<typeof ChangePasswordValidationSchema>;

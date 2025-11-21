@@ -16,15 +16,16 @@ export class UserGetProfileUseCase {
     return {
       id: user._id.toString(),
       name: user.name,
-      username: user.username || null,
+      username: user.username,
       email: user.email,
-      bio: user.bio || null,
+      bio: user.bio,
       profilePicture: avatarUrl,
       level: user.level,
       xp: user.xp,
       stars: user.stars,
       levelTitle: user.levelTitle,
       leagueTitle: user.leagueTitle,
+      auth: user.auth,
     };
   }
 }

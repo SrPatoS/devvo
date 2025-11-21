@@ -5,6 +5,7 @@ import { UserModuleController } from "./user-module.controller.ts";
 import {
   CreateUserValidationSchema,
   UpdateProfileValidationSchema,
+  ChangePasswordValidationSchema,
 } from "./user-module.validation.ts";
 
 const controller = new UserModuleController();
@@ -35,4 +36,11 @@ userModuleRoute.get(
   "/activity-stats",
   authMiddleware,
   controller.getActivityStats.bind(controller)
+);
+
+userModuleRoute.post(
+  "/change-password",
+  authMiddleware,
+  validationMiddleware(ChangePasswordValidationSchema),
+  controller.changePassword.bind(controller)
 );
