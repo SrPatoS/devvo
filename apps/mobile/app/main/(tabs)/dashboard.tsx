@@ -20,6 +20,7 @@ import { ProgressComponent } from "@/components/ui/progress.component";
 
 import { useDashboardIndicators } from "@/hooks/use-dashboard-indicators";
 import { Unit, useUnit } from "@/hooks/use-unit";
+import { useUserAchievements } from "@/hooks/use-user-achievements";
 
 const OverallProgress = ({ progress }: { progress: number }) => {
   const { colors } = useTheme();
@@ -65,19 +66,25 @@ const DailyChallenge = () => {
 const RecentAchievements = () => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const achievements = [
-    { icon: "🏆", label: "Primeira Vitória" },
-    { icon: "✅", label: "5 Dias Seguidos" },
-    { icon: "⭐", label: "Perfeccionista" },
-  ];
+  const { data: achievements, isLoading } = useUserAchievements();
+
+  // Get only the 3 most recent achievements
+  const recentAchievements = achievements?.slice(0, 3) || [];
+
+  if (isLoading || recentAchievements.length === 0) {
+    return null;
+  }
+
   return (
     <View style={styles.achievementsContainer}>
       <Text style={styles.sectionTitle}>Conquistas Recentes</Text>
       <View style={styles.achievementsGrid}>
-        {achievements.map((ach, index) => (
+        {recentAchievements.map((ach, index) => (
           <View key={index} style={styles.achievementCard}>
-            <Text style={styles.achievementIcon}>{ach.icon}</Text>
-            <Text style={styles.achievementLabel}>{ach.label}</Text>
+            <View style={styles.achievementIconContainer}>
+              <IconComponent icon={ach.icon} size={20} />
+            </View>
+            <Text style={styles.achievementLabel}>{ach.name}</Text>
           </View>
         ))}
       </View>
@@ -342,13 +349,18 @@ const getStyles = (colors: Record<string, any>) =>
     achievementCard: {
       flex: 1,
       backgroundColor: colors.card,
-      borderRadius: 16,
-      padding: 16,
+      borderRadius: 12,
+      padding: 12,
       alignItems: "center",
       gap: 8,
     },
-    achievementIcon: {
-      fontSize: 24,
+    achievementIconContainer: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.primary,
+      justifyContent: "center",
+      alignItems: "center",
     },
     achievementLabel: {
       color: colors.text,

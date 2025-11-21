@@ -1,15 +1,395 @@
-import React from 'react';
-import { Text, View } from 'react-native';
-import { useTheme } from '@react-navigation/native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from "@react-navigation/native";
+import { Target, TrendingUp, Trophy, Star } from "lucide-react-native";
+import React from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  Image,
+  TouchableOpacity,
+  Dimensions,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+
+import { useUserProfile } from "@/hooks/use-user-profile";
+import { useUserAchievements } from "@/hooks/use-user-achievements";
+import { ProgressComponent } from "@/components/ui/progress.component";
+import { IconComponent } from "@/components/icons/icon.component";
+import { useActivityStats } from "@/hooks/use-activity-stats";
+
+const { width } = Dimensions.get("window");
+
+const StatCard = ({
+  icon: Icon,
+  label,
+  value,
+  color,
+}: {
+  icon: any;
+  label: string;
+  value: string | number;
+  color: string;
+}) => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
+  return (
+    <View style={styles.statCard}>
+      <View style={[styles.statIconContainer, { backgroundColor: color }]}>
+        <Icon color="white" size={20} />
+      </View>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue}>{value}</Text>
+    </View>
+  );
+};
+
+const DailyGoal = () => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const { data: activityStats } = useActivityStats();
+  
+  const current = activityStats?.dailyXp || 0;
+  const goal = activityStats?.dailyGoal || 100;
+  const progress = Math.min((current / goal) * 100, 100);
+
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Target color={colors.primary} size={20} />
+        <Text style={styles.sectionTitle}>Meta Diária</Text>
+      </View>
+      <Text style={styles.goalText}>
+        {current} / {goal} XP hoje
+      </Text>
+      <ProgressComponent value={progress} />
+    </View>
+  );
+};
+
+const WeeklyActivity = () => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const { data: activityStats } = useActivityStats();
+
+  const weekData = activityStats?.weeklyActivity || [];
+  const maxXp = Math.max(...weekData.map((d) => d.xp), 1);
+
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <TrendingUp color={colors.primary} size={20} />
+        <Text style={styles.sectionTitle}>Atividade Semanal</Text>
+      </View>
+      <View style={styles.chartContainer}>
+        {weekData.map((item, index) => (
+          <View key={index} style={styles.barContainer}>
+            <View style={styles.barWrapper}>
+              <View
+                style={[
+                  styles.bar,
+                  {
+                    height: `${(item.xp / maxXp) * 100}%`,
+                    backgroundColor: item.xp > 0 ? colors.primary : colors.border,
+                  },
+                ]}
+              />
+            </View>
+            <Text style={styles.barLabel}>{item.day}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+const Achievements = () => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const { data: achievements, isLoading } = useUserAchievements();
+
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Trophy color={colors.primary} size={20} />
+        <Text style={styles.sectionTitle}>Conquistas</Text>
+      </View>
+      {isLoading ? (
+        <Text style={styles.loadingText}>Carregando conquistas...</Text>
+      ) : achievements && achievements.length > 0 ? (
+        <View style={styles.achievementsGrid}>
+          {achievements.map((achievement, index) => (
+            <View key={index} style={styles.achievementCard}>
+              <View style={styles.achievementIconContainer}>
+                <IconComponent icon={achievement.icon} />
+              </View>
+              <Text style={styles.achievementLabel}>{achievement.name}</Text>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <Text style={styles.emptyText}>
+          Nenhuma conquista desbloqueada ainda. Continue praticando!
+        </Text>
+      )}
+    </View>
+  );
+};
 
 export default function ProfileScreen() {
   const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const router = useRouter();
+  const { data: profile, isLoading } = useUserProfile();
+
+  if (isLoading || !profile) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Carregando...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <Text style={{ color: colors.text, fontSize: 24 }}>Profile Screen</Text>
-      </View>
+    <SafeAreaView style={styles.container}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Profile Header */}
+        <View style={styles.profileHeader}>
+          <Image
+            source={{ uri: profile.profilePicture }}
+            style={styles.avatar}
+          />
+          <Text style={styles.name}>{profile.name}</Text>
+          {profile.username && (
+            <Text style={styles.username}>@{profile.username}</Text>
+          )}
+          {profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() => router.push("/main/edit-profile")}
+          >
+            <Text style={styles.editButtonText}>Editar Perfil</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Stats Cards */}
+        <View style={styles.statsContainer}>
+          <StatCard
+            icon={Star}
+            label="Estrelas"
+            value={profile.stars}
+            color="#FFD700"
+          />
+          <StatCard
+            icon={Trophy}
+            label="XP Total"
+            value={profile.xp}
+            color="#7F5AF0"
+          />
+        </View>
+
+        {/* Daily Goal */}
+        <DailyGoal />
+
+        {/* Weekly Activity */}
+        <WeeklyActivity />
+
+        {/* Achievements */}
+        <Achievements />
+      </ScrollView>
     </SafeAreaView>
   );
 }
+
+const getStyles = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: 20,
+      paddingBottom: 40,
+    },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    loadingText: {
+      color: colors.text,
+      fontSize: 16,
+    },
+    profileHeader: {
+      alignItems: "center",
+      paddingVertical: 20,
+      gap: 8,
+    },
+    avatar: {
+      width: 100,
+      height: 100,
+      borderRadius: 50,
+      backgroundColor: colors.border,
+    },
+    name: {
+      fontSize: 24,
+      fontWeight: "bold",
+      color: colors.text,
+    },
+    username: {
+      fontSize: 16,
+      color: colors.text,
+      opacity: 0.7,
+    },
+    bio: {
+      fontSize: 14,
+      color: colors.text,
+      opacity: 0.6,
+      textAlign: "center",
+      marginTop: 4,
+    },
+    editButton: {
+      marginTop: 12,
+      paddingHorizontal: 24,
+      paddingVertical: 10,
+      backgroundColor: colors.primary,
+      borderRadius: 20,
+    },
+    editButtonText: {
+      color: "white",
+      fontSize: 14,
+      fontWeight: "600",
+    },
+    statsContainer: {
+      flexDirection: "row",
+      gap: 12,
+      marginBottom: 20,
+    },
+    statCard: {
+      flex: 1,
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 16,
+      alignItems: "center",
+      gap: 8,
+    },
+    statIconContainer: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    statLabel: {
+      fontSize: 12,
+      color: colors.text,
+      opacity: 0.7,
+    },
+    statValue: {
+      fontSize: 24,
+      fontWeight: "bold",
+      color: colors.text,
+    },
+    section: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 16,
+    },
+    sectionHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 12,
+    },
+    sectionTitle: {
+      fontSize: 16,
+      fontWeight: "bold",
+      color: colors.text,
+    },
+    goalText: {
+      fontSize: 14,
+      color: colors.text,
+      marginBottom: 8,
+    },
+    chartContainer: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-end",
+      height: 120,
+      marginTop: 8,
+    },
+    barContainer: {
+      flex: 1,
+      alignItems: "center",
+      gap: 4,
+    },
+    barWrapper: {
+      flex: 1,
+      width: "70%",
+      justifyContent: "flex-end",
+    },
+    bar: {
+      width: "100%",
+      borderRadius: 4,
+      minHeight: 4,
+    },
+    barLabel: {
+      fontSize: 10,
+      color: colors.text,
+      opacity: 0.6,
+    },
+    achievementsGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 12,
+    },
+    achievementCard: {
+      width: (width - 40 - 32 - 24) / 3,
+      aspectRatio: 1,
+      backgroundColor: colors.background,
+      borderRadius: 12,
+      borderWidth: 2,
+      borderColor: "#FFD700",
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 8,
+    },
+    achievementIconContainer: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: colors.primary,
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: 8,
+    },
+    achievementLocked: {
+      borderColor: colors.border,
+      opacity: 0.5,
+    },
+    achievementLabel: {
+      fontSize: 10,
+      color: colors.text,
+      textAlign: "center",
+      lineHeight: 12,
+    },
+    emptyText: {
+      color: colors.text,
+      opacity: 0.5,
+      textAlign: "center",
+      fontSize: 14,
+      padding: 20,
+    },
+  });

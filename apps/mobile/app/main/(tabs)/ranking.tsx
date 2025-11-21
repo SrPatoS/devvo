@@ -180,8 +180,16 @@ export default function RankingScreen() {
           ListEmptyComponent={
             !isLoading ? (
               <View style={styles.emptyContainer}>
+                <Trophy color={colors.text} size={48} style={{ opacity: 0.3 }} />
+                <Text style={styles.emptyTitle}>
+                  {data?.league === "Sem Liga" 
+                    ? "Bem-vindo ao Ranking!" 
+                    : "Nenhum participante encontrado"}
+                </Text>
                 <Text style={styles.emptyText}>
-                  Nenhum participante encontrado nesta liga.
+                  {data?.league === "Sem Liga"
+                    ? "Complete algumas lições para entrar em uma liga e competir com outros jogadores!"
+                    : "Nenhum participante encontrado nesta liga."}
                 </Text>
               </View>
             ) : null
@@ -319,10 +327,19 @@ const getStyles = (colors: any) =>
     emptyContainer: {
       padding: 40,
       alignItems: "center",
+      gap: 12,
+    },
+    emptyTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: "bold",
+      textAlign: "center",
+      marginTop: 16,
     },
     emptyText: {
       color: colors.text,
       opacity: 0.5,
       textAlign: "center",
+      fontSize: 14,
     },
   });
