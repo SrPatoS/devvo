@@ -7,10 +7,18 @@ export class LeagueBucketModuleController {
     const result = await new LeagueBucketGetLeaderboardUseCase().handle(userId);
     
     if (!result) {
+        // Return a default/placeholder ranking for new users
         return c.json({
             success: true,
-            data: null,
-            message: "User is not in a league yet."
+            data: {
+                league: "Sem Liga",
+                seasonEndsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+                ranking: [],
+                userRank: 0,
+                promotionCutoff: 0,
+                demotionCutoff: 0,
+            },
+            message: "Você ainda não está em uma liga. Complete algumas lições para entrar!"
         });
     }
 

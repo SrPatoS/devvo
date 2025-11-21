@@ -23,3 +23,21 @@ userModuleRoute.put(
   validationMiddleware(UpdateUserValidationSchema),
   controller.update.bind(controller)
 );
+
+userModuleRoute.get(
+  "/profile",
+  authMiddleware,
+  controller.getProfile.bind(controller)
+);
+
+userModuleRoute.put(
+  "/profile",
+  authMiddleware,
+  controller.updateProfile.bind(controller)
+);
+
+userModuleRoute.get(
+  "/activity-stats",
+  authMiddleware,
+  controller.getActivityStats.bind(controller)
+);

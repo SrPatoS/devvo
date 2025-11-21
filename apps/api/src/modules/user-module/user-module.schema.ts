@@ -11,8 +11,10 @@ export enum UserAuthOption {
 
 export const UserModuleSchema: SchemaDefinition = {
   name: { type: String, required: true },
+  username: { type: String, required: false, unique: true, sparse: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
+  bio: { type: String, required: false, default: null },
   profilePicture: { type: String, required: false, default: null },
   device: { type: String, required: false, default: null },
   auth: {
@@ -32,8 +34,10 @@ export const UserModuleSchema: SchemaDefinition = {
 
 export type UserModule = {
   name: string;
+  username?: string | null;
   email: string;
   password: string;
+  bio?: string | null;
   profilePicture?: string | null;
   device?: string | null;
   isActive: boolean;

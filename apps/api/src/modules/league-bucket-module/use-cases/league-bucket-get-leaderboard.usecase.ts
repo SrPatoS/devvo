@@ -2,6 +2,7 @@ import { BadRequestError } from "../../../application/error/application.error.ts
 import { LeagueSeasonModuleModel } from "../../league-season-module/league-season-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { LeagueBucketModuleModel } from "../league-bucket-module.schema.ts";
+import { UserLeagueModuleModel } from "../../user-league-module/user-league-module.schema.ts";
 
 export class LeagueBucketGetLeaderboardUseCase {
   async handle(userId: string) {
@@ -24,23 +25,45 @@ export class LeagueBucketGetLeaderboardUseCase {
 
     const sortedUsers = bucket.users.sort((a, b) => b.xp - a.xp);
 
+    const userIndex = sortedUsers.findIndex((u) => u.userId === userId);
+    const userRank = userIndex !== -1 ? userIndex + 1 : 0;
+
     const ranking = sortedUsers.map((u, index) => ({
-      userId: u.userId,
       name: u.name,
       profilePicture: u.profilePicture,
       xp: u.xp,
       rank: index + 1,
     }));
 
-    const userEntry = ranking.find((u) => u.userId === userId);
-
     const user = await UserModuleModel.findById(userId);
+
+    // Determine promotion/demotion zones
+    const leagues = await UserLeagueModuleModel.find().sort({ order: 1 });
+    const currentLeague = leagues.find((l) => l._id.toString() === bucket.leagueId);
+    
+    let promotionCutoff = 0;
+    let demotionCutoff = 0;
+
+    if (currentLeague) {
+        const nextLeague = leagues.find((l) => l.order === currentLeague.order + 1);
+        const prevLeague = leagues.find((l) => l.order === currentLeague.order - 1);
+
+        if (nextLeague) {
+            promotionCutoff = 5;
+        }
+
+        if (prevLeague && ranking.length > 10) {
+             demotionCutoff = ranking.length - 5;
+        }
+    }
 
     return {
       league: user?.leagueTitle || "Unknown",
       seasonEndsAt: activeSeason.endDate,
       ranking: ranking,
-      userRank: userEntry?.rank || 0,
+      userRank: userRank,
+      promotionCutoff,
+      demotionCutoff,
     };
   }
 }

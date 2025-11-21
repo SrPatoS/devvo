@@ -1,6 +1,9 @@
 import { UserModuleCreateUseCase } from "./use-cases/user-module-create.usecase.ts";
 import type { Context } from "hono";
 import { UserModuleUpdateUseCase } from "./use-cases/user-module-update.usecase.ts";
+import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";
+import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
+import { UserGetActivityStatsUseCase } from "./use-cases/user-get-activity-stats.usecase.ts";
 
 export class UserModuleController {
   async create(context: Context) {
@@ -16,5 +19,27 @@ export class UserModuleController {
     const id = context.req.param("id");
     const result = await useCase.handle(id, body);
     return context.json(result);
+  }
+
+  async getProfile(context: Context) {
+    const userId = context.get("userId") as string;
+    const useCase = new UserGetProfileUseCase();
+    const result = await useCase.handle(userId);
+    return context.json({ success: true, data: result });
+  }
+
+  async updateProfile(context: Context) {
+    const userId = context.get("userId") as string;
+    const body = await context.req.json();
+    const useCase = new UserUpdateProfileUseCase();
+    const result = await useCase.handle(userId, body);
+    return context.json({ success: true, data: result });
+  }
+
+  async getActivityStats(context: Context) {
+    const userId = context.get("userId") as string;
+    const useCase = new UserGetActivityStatsUseCase();
+    const result = await useCase.handle(userId);
+    return context.json({ success: true, data: result });
   }
 }

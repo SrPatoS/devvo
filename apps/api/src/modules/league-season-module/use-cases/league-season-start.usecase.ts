@@ -13,10 +13,16 @@ export class LeagueSeasonStartUseCase {
 
     // 2. Calculate dates
     // Start: Now
-    // End: 7 days from now
+    // End: Next Sunday at 23:59:59
     const now = new Date();
     const endDate = new Date(now);
-    endDate.setDate(endDate.getDate() + 7);
+    
+    // Calculate days until next Sunday (0 = Sunday, 1 = Monday, ..., 6 = Saturday)
+    const currentDay = endDate.getDay();
+    const daysUntilSunday = currentDay === 0 ? 7 : 7 - currentDay;
+    
+    endDate.setDate(endDate.getDate() + daysUntilSunday);
+    endDate.setHours(23, 59, 59, 999);
 
     // 3. Get next season number
     const lastSeason = await LeagueSeasonModuleModel.findOne().sort({
