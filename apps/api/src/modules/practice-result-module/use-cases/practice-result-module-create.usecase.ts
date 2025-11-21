@@ -6,6 +6,8 @@ import {
   type PracticeResultModule,
   PracticeResultModuleModel,
 } from "../practice-result-module.schema.ts";
+import { LeagueBucketJoinUseCase } from "../../league-bucket-module/use-cases/league-bucket-join.usecase.ts";
+import { LeagueBucketAddXpUseCase } from "../../league-bucket-module/use-cases/league-bucket-add-xp.usecase.ts";
 
 export class PracticeResultModuleCreateUseCase {
   async handle(
@@ -73,6 +75,14 @@ export class PracticeResultModuleCreateUseCase {
           date: data.date,
         }),
       ]);
+
+      // League Integration
+      try {
+        await new LeagueBucketJoinUseCase().handle(userId);
+        await new LeagueBucketAddXpUseCase().handle(userId, data.xpEarned);
+      } catch (error) {
+        console.error("Error updating league:", error);
+      }
     }
 
     return {
