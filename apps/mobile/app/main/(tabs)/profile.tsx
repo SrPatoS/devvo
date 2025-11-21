@@ -1,5 +1,5 @@
 import { useTheme } from "@react-navigation/native";
-import { Star, Target, TrendingUp, Trophy } from "lucide-react-native";
+import { LogOut, Star, Target, TrendingUp, Trophy } from "lucide-react-native";
 import React from "react";
 import {
   Dimensions,
@@ -20,6 +20,7 @@ import { ProgressComponent } from "@/components/ui/progress.component";
 import { useActivityStats } from "@/hooks/use-activity-stats";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
 import { useUserProfile } from "@/hooks/use-user-profile";
+import { useAuth } from "@/hooks/use-auth";
 
 const { width } = Dimensions.get("window");
 
@@ -146,6 +147,7 @@ export default function ProfileScreen() {
   const styles = getStyles(colors);
   const router = useRouter();
   const { data: profile, isLoading } = useUserProfile();
+  const { signOut } = useAuth();
 
   if (isLoading || !profile) {
     return (
@@ -180,6 +182,14 @@ export default function ProfileScreen() {
             onPress={() => router.push("/main/edit-profile")}
           >
             <Text style={styles.editButtonText}>Editar Perfil</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={signOut}
+          >
+            <LogOut color={colors.text} size={20} style={{ opacity: 0.7 }} />
+            <Text style={styles.logoutText}>Sair</Text>
           </TouchableOpacity>
         </View>
 
@@ -274,6 +284,19 @@ const getStyles = (colors: any) =>
       color: "white",
       fontSize: 14,
       fontWeight: "600",
+    },
+    logoutButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginTop: 16,
+      padding: 8,
+    },
+    logoutText: {
+      fontSize: 14,
+      color: colors.text,
+      opacity: 0.7,
+      fontWeight: "500",
     },
     statsContainer: {
       flexDirection: "row",

@@ -4,6 +4,7 @@ import {
   Camera,
   ChevronLeft,
   Mail,
+  Trash2,
   User,
 } from "lucide-react-native";
 import React, { useState } from "react";
@@ -175,6 +176,7 @@ export default function EditProfileScreen() {
             <Text style={styles.settingText}>Alterar Senha</Text>
           </TouchableOpacity>
 
+
           <TouchableOpacity
             style={styles.settingItem}
             onPress={() => router.push("/main/privacy")}
@@ -193,7 +195,11 @@ export default function EditProfileScreen() {
             Ao excluir sua conta, todos os seus dados serão permanentemente
             removidos. Esta ação não pode ser desfeita.
           </Text>
-          <TouchableOpacity style={styles.dangerButton}>
+          <TouchableOpacity
+            style={styles.dangerButton}
+            onPress={() => router.push("/main/delete-account")}
+          >
+            <Trash2 color="#FF5252" size={20} />
             <Text style={styles.dangerButtonText}>Excluir Conta</Text>
           </TouchableOpacity>
         </View>

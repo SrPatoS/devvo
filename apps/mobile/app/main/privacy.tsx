@@ -7,10 +7,33 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
+import { usePrivacyTerms } from "@/hooks/use-privacy-terms";
+
 export default function PrivacyScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const router = useRouter();
+  const { data: privacyTerms, isLoading } = usePrivacyTerms();
+
+  const renderContent = () => {
+    if (!privacyTerms?.content) return null;
+
+    // Split content by sections (using ## as delimiter)
+    const sections = privacyTerms.content.split('\n## ').filter(s => s.trim());
+    
+    return sections.map((section, index) => {
+      const lines = section.split('\n');
+      const title = lines[0].replace('# ', '').replace('## ', '');
+      const content = lines.slice(1).join('\n');
+
+      return (
+        <View key={index}>
+          <Text style={styles.subtitle}>{title}</Text>
+          <Text style={styles.paragraph}>{content}</Text>
+        </View>
+      );
+    });
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={["bottom"]}>
@@ -39,66 +62,21 @@ export default function PrivacyScreen() {
             <Text style={styles.sectionTitle}>Política de Privacidade</Text>
           </View>
 
-          <Text style={styles.paragraph}>
-            <Text style={styles.bold}>Última atualização:</Text> {new Date().toLocaleDateString('pt-BR')}
-          </Text>
-
-          <Text style={styles.subtitle}>1. Coleta de Informações</Text>
-          <Text style={styles.paragraph}>
-            Coletamos informações que você nos fornece diretamente, como nome,
-            e-mail e progresso de aprendizado. Essas informações são utilizadas
-            para personalizar sua experiência e melhorar nossos serviços.
-          </Text>
-
-          <Text style={styles.subtitle}>2. Uso das Informações</Text>
-          <Text style={styles.paragraph}>
-            Utilizamos suas informações para:{"\n"}
-            • Fornecer e melhorar nossos serviços{"\n"}
-            • Personalizar sua experiência de aprendizado{"\n"}
-            • Enviar notificações importantes{"\n"}
-            • Analisar o uso do aplicativo
-          </Text>
-
-          <Text style={styles.subtitle}>3. Compartilhamento de Dados</Text>
-          <Text style={styles.paragraph}>
-            Não vendemos, alugamos ou compartilhamos suas informações pessoais
-            com terceiros para fins de marketing. Podemos compartilhar dados
-            agregados e anônimos para fins de análise.
-          </Text>
-
-          <Text style={styles.subtitle}>4. Segurança</Text>
-          <Text style={styles.paragraph}>
-            Implementamos medidas de segurança para proteger suas informações
-            pessoais contra acesso não autorizado, alteração, divulgação ou
-            destruição.
-          </Text>
-
-          <Text style={styles.subtitle}>5. Seus Direitos</Text>
-          <Text style={styles.paragraph}>
-            Você tem o direito de:{"\n"}
-            • Acessar suas informações pessoais{"\n"}
-            • Corrigir dados incorretos{"\n"}
-            • Solicitar a exclusão de sua conta{"\n"}
-            • Optar por não receber comunicações
-          </Text>
-
-          <Text style={styles.subtitle}>6. Cookies e Tecnologias Similares</Text>
-          <Text style={styles.paragraph}>
-            Utilizamos cookies e tecnologias similares para melhorar a
-            funcionalidade do aplicativo e analisar o uso.
-          </Text>
-
-          <Text style={styles.subtitle}>7. Alterações nesta Política</Text>
-          <Text style={styles.paragraph}>
-            Podemos atualizar esta política periodicamente. Notificaremos você
-            sobre mudanças significativas através do aplicativo.
-          </Text>
-
-          <Text style={styles.subtitle}>8. Contato</Text>
-          <Text style={styles.paragraph}>
-            Se você tiver dúvidas sobre esta política de privacidade, entre em
-            contato conosco através do e-mail: privacidade@codequest.com
-          </Text>
+          {isLoading ? (
+            <Text style={styles.paragraph}>Carregando...</Text>
+          ) : (
+            <>
+              {privacyTerms && (
+                <Text style={styles.paragraph}>
+                  <Text style={styles.bold}>Versão:</Text> {privacyTerms.version}
+                  {"\n"}
+                  <Text style={styles.bold}>Última atualização:</Text>{" "}
+                  {new Date(privacyTerms.effectiveDate).toLocaleDateString('pt-BR')}
+                </Text>
+              )}
+              {renderContent()}
+            </>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
