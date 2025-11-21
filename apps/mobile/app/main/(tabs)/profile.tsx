@@ -18,9 +18,9 @@ import { IconComponent } from "@/components/icons/icon.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
 import { useActivityStats } from "@/hooks/use-activity-stats";
+import { useAuth } from "@/hooks/use-auth";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
 import { useUserProfile } from "@/hooks/use-user-profile";
-import { useAuth } from "@/hooks/use-auth";
 
 const { width } = Dimensions.get("window");
 
@@ -166,7 +166,6 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Profile Header */}
         <View style={styles.profileHeader}>
           <Image
             source={{ uri: profile.profilePicture }}
@@ -183,17 +182,8 @@ export default function ProfileScreen() {
           >
             <Text style={styles.editButtonText}>Editar Perfil</Text>
           </TouchableOpacity>
-          
-          <TouchableOpacity
-            style={styles.logoutButton}
-            onPress={signOut}
-          >
-            <LogOut color={colors.text} size={20} style={{ opacity: 0.7 }} />
-            <Text style={styles.logoutText}>Sair</Text>
-          </TouchableOpacity>
         </View>
 
-        {/* Stats Cards */}
         <View style={styles.statsContainer}>
           <StatCard
             icon={Star}
@@ -209,14 +199,17 @@ export default function ProfileScreen() {
           />
         </View>
 
-        {/* Daily Goal */}
         <DailyGoal />
 
-        {/* Weekly Activity */}
         <WeeklyActivity />
 
-        {/* Achievements */}
         <Achievements />
+        <View style={{ flex: 1, alignItems: "center", marginBottom: 30 }}>
+          <TouchableOpacity style={styles.logoutButton} onPress={signOut}>
+            <LogOut color={colors.text} size={20} style={{ opacity: 0.7 }} />
+            <Text style={styles.logoutText}>Sair</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
