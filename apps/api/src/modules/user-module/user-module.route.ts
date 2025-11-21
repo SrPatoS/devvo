@@ -1,11 +1,11 @@
-import {
-  CreateUserValidationSchema,
-  UpdateUserValidationSchema,
-} from "./user-module.validation.ts";
-import { UserModuleController } from "./user-module.controller.ts";
-import { validationMiddleware } from "../../application/middlewares/validation.middleware.ts";
 import { Hono } from "hono";
 import { authMiddleware } from "../../application/middlewares/auth.middleware.ts";
+import { validationMiddleware } from "../../application/middlewares/validation.middleware.ts";
+import { UserModuleController } from "./user-module.controller.ts";
+import {
+  CreateUserValidationSchema,
+  UpdateProfileValidationSchema,
+} from "./user-module.validation.ts";
 
 const controller = new UserModuleController();
 
@@ -17,13 +17,7 @@ userModuleRoute.post(
   controller.create.bind(controller)
 );
 
-userModuleRoute.put(
-  "/:id",
-  authMiddleware,
-  validationMiddleware(UpdateUserValidationSchema),
-  controller.update.bind(controller)
-);
-
+// Specific routes must come BEFORE parameterized routes
 userModuleRoute.get(
   "/profile",
   authMiddleware,
@@ -33,6 +27,7 @@ userModuleRoute.get(
 userModuleRoute.put(
   "/profile",
   authMiddleware,
+  validationMiddleware(UpdateProfileValidationSchema),
   controller.updateProfile.bind(controller)
 );
 

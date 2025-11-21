@@ -13,7 +13,7 @@ export const UserModuleSchema: SchemaDefinition = {
   name: { type: String, required: true },
   username: { type: String, required: false, unique: true, sparse: true },
   email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
+  password: { type: String },
   bio: { type: String, required: false, default: null },
   profilePicture: { type: String, required: false, default: null },
   device: { type: String, required: false, default: null },

@@ -13,5 +13,12 @@ export const UpdateUserValidationSchema = z.object({
   email: z.email(),
 });
 
+export const UpdateProfileValidationSchema = z.object({
+  name: z.string().optional(),
+  username: z.string().optional(),
+  bio: z.string().optional(),
+});
+
 export type CreateUserInput = z.infer<typeof CreateUserValidationSchema>;
 export type UpdateUserInput = z.infer<typeof UpdateUserValidationSchema>;
+export type UpdateProfileInput = z.infer<typeof UpdateProfileValidationSchema>;
