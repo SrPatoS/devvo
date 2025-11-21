@@ -168,15 +168,17 @@ export default function EditProfileScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Configurações da Conta</Text>
 
-          <TouchableOpacity style={styles.settingItem}>
+          <TouchableOpacity
+            style={styles.settingItem}
+            onPress={() => router.push("/main/change-password")}
+          >
             <Text style={styles.settingText}>Alterar Senha</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.settingItem}>
-            <Text style={styles.settingText}>Notificações</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.settingItem}>
+          <TouchableOpacity
+            style={styles.settingItem}
+            onPress={() => router.push("/main/privacy")}
+          >
             <Text style={styles.settingText}>Privacidade</Text>
           </TouchableOpacity>
         </View>

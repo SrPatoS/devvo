@@ -13,6 +13,7 @@ export interface UserProfile {
   stars: number;
   levelTitle: string | null;
   leagueTitle: string | null;
+  auth: "default" | "google";
 }
 
 async function fetchUserProfile(): Promise<UserProfile> {
