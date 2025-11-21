@@ -1,23 +1,25 @@
 import { useTheme } from "@react-navigation/native";
-import { Target, TrendingUp, Trophy, Star } from "lucide-react-native";
+import { Star, Target, TrendingUp, Trophy } from "lucide-react-native";
 import React from "react";
 import {
+  Dimensions,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
-  View,
-  Image,
   TouchableOpacity,
-  Dimensions,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
 import { useRouter } from "expo-router";
 
-import { useUserProfile } from "@/hooks/use-user-profile";
-import { useUserAchievements } from "@/hooks/use-user-achievements";
-import { ProgressComponent } from "@/components/ui/progress.component";
 import { IconComponent } from "@/components/icons/icon.component";
+import { ProgressComponent } from "@/components/ui/progress.component";
+
 import { useActivityStats } from "@/hooks/use-activity-stats";
+import { useUserAchievements } from "@/hooks/use-user-achievements";
+import { useUserProfile } from "@/hooks/use-user-profile";
 
 const { width } = Dimensions.get("window");
 
@@ -50,7 +52,7 @@ const DailyGoal = () => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const { data: activityStats } = useActivityStats();
-  
+
   const current = activityStats?.dailyXp || 0;
   const goal = activityStats?.dailyGoal || 100;
   const progress = Math.min((current / goal) * 100, 100);
@@ -92,7 +94,8 @@ const WeeklyActivity = () => {
                   styles.bar,
                   {
                     height: `${(item.xp / maxXp) * 100}%`,
-                    backgroundColor: item.xp > 0 ? colors.primary : colors.border,
+                    backgroundColor:
+                      item.xp > 0 ? colors.primary : colors.border,
                   },
                 ]}
               />
@@ -217,6 +220,7 @@ const getStyles = (colors: any) =>
     },
     scrollView: {
       flex: 1,
+      marginBottom: 20,
     },
     scrollContent: {
       paddingHorizontal: 20,
