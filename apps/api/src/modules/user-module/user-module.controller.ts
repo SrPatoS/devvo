@@ -5,6 +5,7 @@ import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";
 import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
 import { UserGetActivityStatsUseCase } from "./use-cases/user-get-activity-stats.usecase.ts";
 import { UserChangePasswordUseCase } from "./use-cases/user-change-password.usecase.ts";
+import { UserRequestAccountDeletionUseCase } from "./use-cases/user-request-account-deletion.usecase.ts";
 
 export class UserModuleController {
   async create(context: Context) {
@@ -51,6 +52,17 @@ export class UserModuleController {
     try {
       const result = await useCase.handle(userId, body.currentPassword, body.newPassword);
       return context.json(result);
+    } catch (error: any) {
+      return context.json({ success: false, message: error.message }, 400);
+    }
+  }
+
+  async requestAccountDeletion(context: Context) {
+    const userId = context.get("userId") as string;
+    const useCase = new UserRequestAccountDeletionUseCase();
+    try {
+      const result = await useCase.handle(userId);
+      return context.json({ success: true, data: result });
     } catch (error: any) {
       return context.json({ success: false, message: error.message }, 400);
     }

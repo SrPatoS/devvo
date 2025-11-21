@@ -10,15 +10,48 @@ import { AuthModuleModel } from "../auth-module.schema.ts";
 
 export class AuthModuleLoginUseCase {
   async handle(data: AuthLoginValidation, auth: UserAuthOption = UserAuthOption.DEFAULT): Promise<ApiResponse> {
-    const findUser = <UserModule>await UserModuleModel.findOne({
+    let findUser = <UserModule>await UserModuleModel.findOne({
       email: data.email,
-      isActive: true,
     }).lean();
 
     if (!findUser) {
       throw new NotFoundError({
         message: "Email ou senha incorreta!",
       });
+    }
+
+    // Check if user is inactive and NOT scheduled for deletion (banned or manually deactivated)
+    if (!findUser.isActive && !findUser.deletionScheduledAt) {
+       throw new BadRequestError({
+        message: "Conta desativada. Entre em contato com o suporte.",
+      });
+    }
+
+    // If user is scheduled for deletion, check if grace period is valid
+    if (findUser.deletionScheduledAt) {
+      const now = new Date();
+      const deletionDate = new Date(findUser.deletionScheduledAt);
+      
+      if (now > deletionDate) {
+         throw new NotFoundError({
+          message: "Conta excluída permanentemente.",
+        });
+      }
+
+      // Reactivate account
+      await UserModuleModel.updateOne(
+        { _id: findUser._id },
+        { 
+          $set: { 
+            isActive: true, 
+            deletionScheduledAt: null 
+          } 
+        }
+      );
+      
+      // Update local user object for password verification
+      findUser.isActive = true;
+      findUser.deletionScheduledAt = null;
     }
 
     if(auth === UserAuthOption.DEFAULT) {

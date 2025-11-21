@@ -45,6 +45,7 @@ export class AuthModuleGoogleUseCase {
           profilePicture: payload.picture!,
           auth: "google",
           isActive: true,
+          deletionScheduledAt: null,
         },
       },
       { upsert: true }

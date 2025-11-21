@@ -30,6 +30,7 @@ export const UserModuleSchema: SchemaDefinition = {
   levelTitle: { type: String, required: false, default: null },
   leagueId: { type: String, required: false, default: null, index: true },
   leagueTitle: { type: String, required: false, default: null },
+  deletionScheduledAt: { type: Date, required: false, default: null },
 };
 
 export type UserModule = {
@@ -49,6 +50,7 @@ export type UserModule = {
   levelTitle: string | null;
   leagueId: string | null;
   leagueTitle: string | null;
+  deletionScheduledAt?: Date | null;
 } & BaseProperties;
 
 export const UserModuleModel = applicationModel<UserModule>(

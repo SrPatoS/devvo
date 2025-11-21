@@ -4,8 +4,8 @@ import { validationMiddleware } from "../../application/middlewares/validation.m
 import { UserModuleController } from "./user-module.controller.ts";
 import {
   CreateUserValidationSchema,
-  UpdateProfileValidationSchema,
   ChangePasswordValidationSchema,
+  UpdateProfileValidationSchema,
 } from "./user-module.validation.ts";
 
 const controller = new UserModuleController();
@@ -43,4 +43,10 @@ userModuleRoute.post(
   authMiddleware,
   validationMiddleware(ChangePasswordValidationSchema),
   controller.changePassword.bind(controller)
+);
+
+userModuleRoute.delete(
+  "/account",
+  authMiddleware,
+  controller.requestAccountDeletion.bind(controller)
 );

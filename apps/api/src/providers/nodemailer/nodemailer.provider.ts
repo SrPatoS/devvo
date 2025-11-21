@@ -24,12 +24,18 @@ export class NodemailerProvider implements IProvider {
     });
   }
 
-  async sendEmail(to: string, subject: string, html: string) {
+  async sendEmail(
+    to: string,
+    subject: string,
+    html: string,
+    attachments?: { filename: string; content: string | Buffer }[]
+  ) {
     return await this.transporter.sendMail({
       from: environment.smtpEmail,
       to,
       subject,
       html,
+      attachments,
     });
   }
 }
