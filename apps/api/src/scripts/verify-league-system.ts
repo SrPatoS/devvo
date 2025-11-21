@@ -4,6 +4,7 @@ import { LeagueSeasonStartUseCase } from "../modules/league-season-module/use-ca
 import { LeagueSeasonCloseUseCase } from "../modules/league-season-module/use-cases/league-season-close.usecase.ts";
 import { LeagueBucketJoinUseCase } from "../modules/league-bucket-module/use-cases/league-bucket-join.usecase.ts";
 import { LeagueBucketAddXpUseCase } from "../modules/league-bucket-module/use-cases/league-bucket-add-xp.usecase.ts";
+import { LeagueBucketGetLeaderboardUseCase } from "../modules/league-bucket-module/use-cases/league-bucket-get-leaderboard.usecase.ts";
 import { UserModuleModel } from "../modules/user-module/user-module.schema.ts";
 import { UserLeagueModuleModel } from "../modules/user-league-module/user-league-module.schema.ts";
 import { LeagueSeasonModuleModel } from "../modules/league-season-module/league-season-module.schema.ts";
@@ -15,6 +16,7 @@ async function run() {
   await mongo.awake();
 
   try {
+    let success = true;
     console.log("Cleaning up old test data...");
     await LeagueSeasonModuleModel.deleteMany({});
     await LeagueBucketModuleModel.deleteMany({});
@@ -50,7 +52,16 @@ async function run() {
     // User 14 = 1400 XP
     for (let i = 0; i < users.length; i++) {
         const xp = i * 100; 
-        await new LeagueBucketAddXpUseCase().handle(users[i]._id.toString(), xp);
+        await new LeagueBucketAddXpUseCase().handle(users[i]!._id.toString(), xp);
+    }
+
+    console.log("Verifying Leaderboard...");
+    const leaderboard = await new LeagueBucketGetLeaderboardUseCase().handle(users[14]!._id.toString());
+    if (leaderboard && leaderboard.userRank === 1 && leaderboard.ranking[0].userId === users[14]!._id.toString()) {
+        console.log("SUCCESS: Leaderboard ranking is correct.");
+    } else {
+        console.error("FAILURE: Leaderboard ranking is incorrect.");
+        success = false;
     }
 
     console.log("Closing Season...");
@@ -60,16 +71,14 @@ async function run() {
     // User 14 (Top) should be promoted.
     // User 0 (Bottom) should be demoted (or stay if lowest).
     
-    const topUser = await UserModuleModel.findById(users[14]._id);
-    const bottomUser = await UserModuleModel.findById(users[0]._id);
+    const topUser = await UserModuleModel.findById(users[14]!._id);
+    const bottomUser = await UserModuleModel.findById(users[0]!._id);
 
     console.log(`Top User League: ${topUser?.leagueTitle}`);
     console.log(`Bottom User League: ${bottomUser?.leagueTitle}`);
 
     // Since everyone started at "Terminal" (lowest), bottom shouldn't drop.
     // Top should move to "Debug".
-
-    let success = true;
 
     if (topUser?.leagueTitle === "Debug") {
         console.log("SUCCESS: Top user promoted!");

@@ -8,6 +8,7 @@ import { practiceResultModuleRoute } from "./modules/practice-result-module/prac
 import { unitModuleRoute } from "./modules/unit-module/unit-module.route.ts";
 import { userLevelModuleRoute } from "./modules/user-level-module/user-level-module.route.ts";
 import { userModuleRoute } from "./modules/user-module/user-module.route.ts";
+import { leagueBucketModuleRoute } from "./modules/league-bucket-module/league-bucket-module.route.ts";
 
 export const route = new Hono();
 
@@ -20,3 +21,4 @@ route.route("/practice-result", practiceResultModuleRoute);
 route.route("/user-level", userLevelModuleRoute);
 route.route("/lesson", lessonModuleRoute);
 route.route("/practice", practiceModuleRoute);
+route.route("/league", leagueBucketModuleRoute);
