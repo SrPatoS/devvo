@@ -16,4 +16,14 @@ export class QueryHelper {
   static toLocalDate(date: Date) {
     return DateTime.fromJSDate(date).setZone(tz);
   }
+
+  static getNextSunday() {
+    const today = new Date();
+    const dayOfWeek = today.getDay();
+    const daysUntilSunday = (7 - dayOfWeek) % 7 || 7;
+    const nextSunday = new Date(today);
+    nextSunday.setDate(today.getDate() + daysUntilSunday);
+    nextSunday.setHours(0, 0, 0, 0);
+    return nextSunday;
+  }
 }

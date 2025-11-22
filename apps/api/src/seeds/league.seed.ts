@@ -14,7 +14,11 @@ export async function leagueSeed() {
 
   await Promise.all(
     userLeagueList.map(async (league) => {
-      await UserLeagueModuleModel.create(league);
+      await UserLeagueModuleModel.updateOne(
+        { title: league.title },
+        { $set: league },
+        { upsert: true }
+      );
     })
   );
 }
