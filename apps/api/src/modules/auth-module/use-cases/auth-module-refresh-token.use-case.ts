@@ -1,11 +1,11 @@
-import type { AuthRefreshValidation } from "../auth-module.validation.ts";
-import type { ApiResponse } from "../../../application/api/application.api.ts";
-import { AuthModuleModel } from "../auth-module.schema.ts";
-import { environment } from "../../../environment.ts";
-import argon2 from "argon2";
-import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import jwt from "jsonwebtoken";
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
+import { HashHelper } from "../../../application/helper/hash.helper.ts";
+import { environment } from "../../../environment.ts";
+import { AuthModuleModel } from "../auth-module.schema.ts";
+import type { AuthRefreshValidation } from "../auth-module.validation.ts";
 
 export class AuthModuleRefreshTokenUseCase {
   async handle(data: AuthRefreshValidation): Promise<ApiResponse> {
@@ -44,10 +44,11 @@ export class AuthModuleRefreshTokenUseCase {
     if (tokenRecord.expiresAt < new Date())
       throw new BadRequestError({ message: "Refresh token inválido" });
 
-    const isValid = await argon2.verify(
+    const isValid = await HashHelper.passwordVerify(
       tokenRecord.refreshToken,
       data.refreshToken
     );
+
     if (!isValid)
       throw new BadRequestError({ message: "Refresh token inválido" });
 
@@ -56,7 +57,7 @@ export class AuthModuleRefreshTokenUseCase {
     });
 
     const newRefreshToken = crypto.randomBytes(64).toString("hex");
-    const newRefreshTokenHash = await argon2.hash(newRefreshToken);
+    const newRefreshTokenHash = await HashHelper.passwordHash(newRefreshToken);
 
     tokenRecord.isValid = false;
     await tokenRecord.save();

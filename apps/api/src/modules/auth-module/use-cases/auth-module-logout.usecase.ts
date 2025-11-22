@@ -1,6 +1,6 @@
-import argon2 from "argon2";
-import { AuthModuleModel } from "../auth-module.schema.ts";
 import type { ApiResponse } from "../../../application/api/application.api.ts";
+import { HashHelper } from "../../../application/helper/hash.helper.ts";
+import { AuthModuleModel } from "../auth-module.schema.ts";
 
 export class AuthModuleLogoutUseCase {
   async handle(userId: string, refreshToken: string): Promise<ApiResponse> {
@@ -13,7 +13,10 @@ export class AuthModuleLogoutUseCase {
       return { success: true, message: "Logout realizado", data: null };
     }
 
-    const isValid = await argon2.verify(tokenRecord.refreshToken, refreshToken);
+    const isValid = await HashHelper.passwordVerify(
+      tokenRecord.refreshToken,
+      refreshToken
+    );
 
     if (isValid) {
       tokenRecord.isValid = false;

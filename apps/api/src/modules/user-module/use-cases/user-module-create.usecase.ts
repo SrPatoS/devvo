@@ -1,7 +1,6 @@
-import argon2 from "argon2";
 import type { ApiResponse } from "../../../application/api/application.api.ts";
-import { argon2Config } from "../../../application/config/argon2.config.ts";
 import { ConflictError } from "../../../application/error/application.error.ts";
+import { HashHelper } from "../../../application/helper/hash.helper.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 import type { CreateUserInput } from "../user-module.validation.ts";
 
@@ -18,7 +17,7 @@ export class UserModuleCreateUseCase {
       });
     }
 
-    const hash = await argon2.hash(data.password, argon2Config);
+    const hash = await HashHelper.passwordHash(data.password);
 
     const checkDisabled = await UserModuleModel.findOne({
       email: data.email,

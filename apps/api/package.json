@@ -31,7 +31,6 @@
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/jsonwebtoken": "^9.0.10",
     "amqplib": "^0.10.9",
-    "argon2": "^0.44.0",
     "google-auth-library": "^10.5.0",
     "hono": "^4.9.9",
     "io-logger": "^1.2.0",

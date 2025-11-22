@@ -1,12 +1,12 @@
 import type { AuthLoginValidation } from "../auth-module.validation.ts";
 import { UserAuthOption, type UserModule, UserModuleModel, } from "../../user-module/user-module.schema.ts";
 import { BadRequestError, NotFoundError, } from "../../../application/error/application.error.ts";
-import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import { environment } from "../../../environment.ts";
 import type { ApiResponse } from "../../../application/api/application.api.ts";
 import crypto from "crypto";
 import { AuthModuleModel } from "../auth-module.schema.ts";
+import { HashHelper } from "../../../application/helper/hash.helper.ts";
 
 export class AuthModuleLoginUseCase {
   async handle(data: AuthLoginValidation, auth: UserAuthOption = UserAuthOption.DEFAULT): Promise<ApiResponse> {
@@ -31,7 +31,7 @@ export class AuthModuleLoginUseCase {
     if (findUser.deletionScheduledAt) {
       const now = new Date();
       const deletionDate = new Date(findUser.deletionScheduledAt);
-      
+
       if (now > deletionDate) {
          throw new NotFoundError({
           message: "Conta excluída permanentemente.",
@@ -41,21 +41,21 @@ export class AuthModuleLoginUseCase {
       // Reactivate account
       await UserModuleModel.updateOne(
         { _id: findUser._id },
-        { 
-          $set: { 
-            isActive: true, 
-            deletionScheduledAt: null 
-          } 
+        {
+          $set: {
+            isActive: true,
+            deletionScheduledAt: null
+          }
         }
       );
-      
+
       // Update local user object for password verification
       findUser.isActive = true;
       findUser.deletionScheduledAt = null;
     }
 
     if(auth === UserAuthOption.DEFAULT) {
-      const checkPassword = await argon2.verify(findUser.password, data.password);
+      const checkPassword = await HashHelper.passwordVerify(findUser.password, data.password);
 
       if (!checkPassword) {
         throw new BadRequestError({
@@ -74,7 +74,7 @@ export class AuthModuleLoginUseCase {
 
     const token = jwt.sign(payload, environment.jwtSecret, config);
     const refreshToken = crypto.randomBytes(64).toString("hex");
-    const refreshTokenHash = await argon2.hash(refreshToken);
+    const refreshTokenHash = await HashHelper.passwordHash(refreshToken);
 
     await AuthModuleModel.updateMany(
       {
