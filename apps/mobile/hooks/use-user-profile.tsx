@@ -33,9 +33,9 @@ async function updateUserProfile(data: {
 
 export function useUserProfile() {
   return useQuery({
-    queryKey: [`user-activity-stats`],
+    queryKey: [`user-profile`],
     queryFn: fetchUserProfile,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60,
   });
 }
 

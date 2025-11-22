@@ -1,22 +1,21 @@
 import { useTheme } from "@react-navigation/native";
+import { Image } from "expo-image";
 import {
-  AlertTriangle,
-  Camera,
-  ChevronLeft,
-  Mail,
-  Trash2,
-  User,
+    AlertTriangle,
+    ChevronLeft,
+    Mail,
+    Trash2,
+    User
 } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import {
-  Alert,
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 

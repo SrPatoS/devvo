@@ -1,21 +1,21 @@
 import { useTheme } from "@react-navigation/native";
+import { Image } from "expo-image";
 import { LogOut, Star, Target, TrendingUp, Trophy } from "lucide-react-native";
 import React from "react";
 import {
-  Dimensions,
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Dimensions,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useRouter } from "expo-router";
 
 import { IconComponent } from "@/components/icons/icon.component";
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
@@ -148,8 +148,22 @@ export default function ProfileScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const router = useRouter();
-  const { data: profile, isLoading } = useUserProfile();
+  const { data: profile, isLoading, refetch: refetchProfile } = useUserProfile();
+  const { refetch: refetchStats } = useActivityStats();
+  const { refetch: refetchAchievements } = useUserAchievements();
   const { signOut } = useAuth();
+
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([
+      refetchProfile(),
+      refetchStats(),
+      refetchAchievements(),
+    ]);
+    setRefreshing(false);
+  }, [refetchProfile, refetchStats, refetchAchievements]);
 
   if (isLoading || !profile) {
     return (
@@ -171,6 +185,9 @@ export default function ProfileScreen() {
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
         <View style={styles.profileHeader}>
           <Image
