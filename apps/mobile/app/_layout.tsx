@@ -1,11 +1,11 @@
 import { queryClient } from "@/libs/react-query";
 import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
+    DarkTheme,
+    DefaultTheme,
+    ThemeProvider,
 } from "@react-navigation/native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { StatusBar } from "react-native";
 // Import StatusBar from react-native
 import "react-native-reanimated";
@@ -18,8 +18,9 @@ import * as SplashScreen from "expo-splash-screen";
 
 import { useColorScheme } from "@/components/useColorScheme";
 
-import { useSession } from "@/hooks/use-session";
+import { AnimatedSplashScreen } from "@/components/ui/animated-splash-screen.component";
 import { ErrorProvider } from "@/contexts/error.context";
+import { useSession } from "@/hooks/use-session";
 
 export { ErrorBoundary } from "expo-router";
 
@@ -30,6 +31,8 @@ export default function RootLayout() {
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     ...FontAwesome.font,
   });
+  const [isSplashAnimationComplete, setSplashAnimationComplete] =
+    useState(false);
 
   useEffect(() => {
     if (error) throw error;
@@ -41,8 +44,15 @@ export default function RootLayout() {
     }
   }, [loaded]);
 
-  if (!loaded) {
-    return null;
+  if (!loaded || !isSplashAnimationComplete) {
+    return (
+      <AnimatedSplashScreen
+        isAppReady={loaded}
+        onAnimationComplete={() => {
+          setSplashAnimationComplete(true);
+        }}
+      />
+    );
   }
 
   return <RootLayoutNav />;
