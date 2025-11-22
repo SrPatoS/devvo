@@ -23,7 +23,7 @@
     "up:queue:dev": "bun run --env-file=.env.develop queue",
     "create:module": "bun run src/application/cli/module/module.cli.ts",
     "seed:privacy-terms": "bun run --env-file=.env.develop src/scripts/seed-privacy-terms.ts",
-    "build": "bun build src/main.ts --compile --outfile build/api",
+    "build": "bun --env-file=.env.prod build src/main.ts --compile --outfile build/api",
     "benchmark": "locust -f locustfile.py",
     "deploy": "docker compose --env-file=.env.prod -f docker-compose.infra.yml up -d --build"
   },

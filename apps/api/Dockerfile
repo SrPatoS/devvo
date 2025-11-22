@@ -5,6 +5,7 @@ COPY package.json bun.lock ./
 RUN bun install
 
 COPY . .
+COPY .env.prod .env.prod
 RUN bun run build
 
 FROM debian:stable-slim
