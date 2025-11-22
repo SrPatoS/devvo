@@ -23,8 +23,7 @@ export class UserRequestAccountDeletionUseCase {
     await user.save();
 
     // Publish to queue to send email with export
-    const rabbitMQ = new RabbitmqProvider();
-    await rabbitMQ.add(QueueName.USER_ACCOUNT_DELETION_REQUEST, { userId });
+    await RabbitmqProvider.addQueue(QueueName.USER_ACCOUNT_DELETION_REQUEST, { userId });
 
     return {
       message: "Account scheduled for deletion.",

@@ -1,25 +1,16 @@
-import { UserModuleCreateUseCase } from "./use-cases/user-module-create.usecase.ts";
 import type { Context } from "hono";
-import { UserModuleUpdateUseCase } from "./use-cases/user-module-update.usecase.ts";
-import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";
-import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
-import { UserGetActivityStatsUseCase } from "./use-cases/user-get-activity-stats.usecase.ts";
 import { UserChangePasswordUseCase } from "./use-cases/user-change-password.usecase.ts";
+import { UserGetActivityStatsUseCase } from "./use-cases/user-get-activity-stats.usecase.ts";
+import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";
+import { UserModuleCreateUseCase } from "./use-cases/user-module-create.usecase.ts";
 import { UserRequestAccountDeletionUseCase } from "./use-cases/user-request-account-deletion.usecase.ts";
+import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
 
 export class UserModuleController {
   async create(context: Context) {
     const useCase = new UserModuleCreateUseCase();
     const body = await context.req.json();
     const result = await useCase.handle(body);
-    return context.json(result);
-  }
-
-  async update(context: Context) {
-    const useCase = new UserModuleUpdateUseCase();
-    const body = await context.req.json();
-    const id = context.req.param("id");
-    const result = await useCase.handle(id, body);
     return context.json(result);
   }
 
@@ -50,7 +41,11 @@ export class UserModuleController {
     const body = await context.req.json();
     const useCase = new UserChangePasswordUseCase();
     try {
-      const result = await useCase.handle(userId, body.currentPassword, body.newPassword);
+      const result = await useCase.handle(
+        userId,
+        body.currentPassword,
+        body.newPassword
+      );
       return context.json(result);
     } catch (error: any) {
       return context.json({ success: false, message: error.message }, 400);
