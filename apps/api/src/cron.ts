@@ -1,4 +1,11 @@
 import type { IScheduled } from "./application/node-cron/node-cron.ts";
 import { UserLeagueScheduled } from "./scheduled/user-league.scheduled.ts";
 
-export const cronList: IScheduled[] = [new UserLeagueScheduled()];
+import { UserDeletionCleanupScheduled } from "./scheduled/user-deletion-cleanup.scheduled.ts";
+import { LeagueSeasonScheduled } from "./scheduled/league-season.scheduled.ts";
+
+export const cronList: IScheduled[] = [
+  new UserLeagueScheduled(),
+  new UserDeletionCleanupScheduled(),
+  new LeagueSeasonScheduled(),
+];

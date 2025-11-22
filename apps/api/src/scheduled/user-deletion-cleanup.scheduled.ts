@@ -1,10 +1,12 @@
-import cron from "node-cron";
+import type { IScheduled } from "../application/node-cron/node-cron.ts";
 import { UserModuleModel } from "../modules/user-module/user-module.schema.ts";
 import { UserDeleteAccountUseCase } from "../modules/user-module/use-cases/user-delete-account.usecase.ts";
 
-export function startUserDeletionCleanupJob() {
+export class UserDeletionCleanupScheduled implements IScheduled {
   // Run every day at midnight
-  cron.schedule("0 0 * * *", async () => {
+  cron = "0 0 * * *";
+
+  async consumer() {
     console.log("Running User Deletion Cleanup Job...");
     
     const now = new Date();
@@ -27,5 +29,5 @@ export function startUserDeletionCleanupJob() {
         console.error(`Failed to delete user ${user._id}:`, error);
       }
     }
-  });
+  }
 }
