@@ -19,6 +19,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useColorScheme } from "@/components/useColorScheme";
 
 import { useSession } from "@/hooks/use-session";
+import { ErrorProvider } from "@/contexts/error.context";
 
 export { ErrorBoundary } from "expo-router";
 
@@ -89,12 +90,13 @@ function RootLayoutNav() {
   const theme = colorScheme === "dark" ? CustomDarkTheme : CustomLightTheme;
 
   return (
-    <ThemeProvider value={theme}>
-      <StatusBar
-        barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
-        backgroundColor={theme.colors.background}
-      />
-      <QueryClientProvider client={queryClient}>
+    <ErrorProvider>
+      <ThemeProvider value={theme}>
+        <StatusBar
+          barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
+          backgroundColor={theme.colors.background}
+        />
+        <QueryClientProvider client={queryClient}>
         <Stack
           initialRouteName="welcome"
           screenOptions={{
@@ -116,5 +118,6 @@ function RootLayoutNav() {
         </Stack>
       </QueryClientProvider>
     </ThemeProvider>
+    </ErrorProvider>
   );
 }
