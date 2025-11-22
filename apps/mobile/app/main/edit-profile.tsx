@@ -107,15 +107,15 @@ export default function EditProfileScreen() {
                 source={{ uri: profile.profilePicture }}
                 style={styles.avatar}
               />
-              <View style={styles.cameraIconContainer}>
+              {/*<View style={styles.cameraIconContainer}>
                 <Camera color="white" size={16} />
-              </View>
+              </View>*/}
             </View>
             <View style={styles.avatarTextContainer}>
               <Text style={styles.avatarTitle}>Foto do Perfil</Text>
-              <Text style={styles.avatarSubtitle}>
+              {/*<Text style={styles.avatarSubtitle}>
                 Clique no ícone para alterar sua foto
-              </Text>
+              </Text>*/}
             </View>
           </View>
         </View>
