@@ -73,7 +73,7 @@ export class UserLevelModuleReadUseCase {
       ]).exec()) as UserLevelRead[],
     ]);
 
-    const res = {
+    return {
       message: "",
       success: true,
       data: result.length
@@ -85,7 +85,5 @@ export class UserLevelModuleReadUseCase {
             levelTitle: firstLevel?.title ?? "Sem Nível",
           },
     };
-
-    return res;
   }
 }
