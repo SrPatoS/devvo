@@ -10,7 +10,7 @@ services:
       - dragonfly
       - rabbitmq
     deploy:
-      replicas: 3
+      replicas: 2
       resources:
         limits:
           cpus: "1"
