@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { environment } from "@/environment/environment";
 import api from "@/libs/axios";
 
 export interface LeaderboardEntry {
@@ -26,7 +27,7 @@ async function fetchLeaderboard(): Promise<LeaderboardResponse> {
 export function useLeaderboard() {
   return useQuery({
     staleTime: 1000 * 60 * 2,
-    queryKey: ["leaderboard-data"],
+    queryKey: [`${environment.queryVersion}-leaderboard-data`],
     queryFn: fetchLeaderboard,
   });
 }
