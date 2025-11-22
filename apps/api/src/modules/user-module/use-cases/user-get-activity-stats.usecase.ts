@@ -43,6 +43,10 @@ export class UserGetActivityStatsUseCase {
     const dailyXp = todayResults.reduce((sum, result) => sum + (result.xpEarned || 0), 0);
     const dailyGoal = 100; // Fixed goal for now
 
+    // Daily Challenge - count completed practices today
+    const completedPracticesToday = todayResults.filter(result => result.isCompleted).length;
+    const dailyChallengeGoal = 3; // Goal: complete 3 practices per day
+
     // Weekly activity (last 7 days)
     const weeklyActivity = [];
     const daysOfWeek = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -71,6 +75,10 @@ export class UserGetActivityStatsUseCase {
     const result = {
       dailyXp,
       dailyGoal,
+      dailyChallenge: {
+        completed: completedPracticesToday,
+        goal: dailyChallengeGoal,
+      },
       weeklyActivity,
     };
 
