@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 import api from "@/libs/axios";
+import { useQuery } from "@tanstack/react-query";
 
 export interface WeeklyActivity {
   day: string;
@@ -21,6 +21,5 @@ export function useActivityStats() {
   return useQuery({
     queryKey: ["user-activity-stats"],
     queryFn: fetchActivityStats,
-    staleTime: 1000 * 60 * 2, // 2 minutes
   });
 }

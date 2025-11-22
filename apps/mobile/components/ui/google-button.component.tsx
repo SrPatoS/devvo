@@ -1,9 +1,10 @@
+import { useTheme } from "@react-navigation/native";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
-import { useTheme } from "@react-navigation/native";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
 
+import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useGoogleAuth } from "@/hooks/use-google-auth";
 
 interface ButtonProps {
@@ -15,9 +16,15 @@ export function GoogleButtonComponent(props: ButtonProps) {
   const { handlerSingIn, isPending } = useGoogleAuth();
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { showAlert, AlertComponent } = useCustomAlert();
 
   const onGoogleSignIn = async () => {
-    await handlerSingIn(props.onSuccess);
+    await handlerSingIn(props.onSuccess, (message: string) => {
+      showAlert({
+        title: "Erro",
+        message,
+      });
+    });
   };
 
   return (
@@ -28,11 +35,12 @@ export function GoogleButtonComponent(props: ButtonProps) {
     >
       <GoogleIconComponent />
       <Text style={styles.googleText}>Entrar com Google</Text>
+      <AlertComponent />
     </TouchableOpacity>
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: any) =>
   StyleSheet.create({
     googleText: {
       color: colors.text,

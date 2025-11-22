@@ -16,7 +16,6 @@ export type DashboardIndicators = {
 
 export function useDashboardIndicators() {
   return useQuery({
-    staleTime: 1000 * 60 * 2,
     queryKey: ["dashboard-indicators"],
     queryFn: async (): Promise<DashboardIndicators> => {
       const response = await api.get<ApiResponseType<DashboardIndicators>>(

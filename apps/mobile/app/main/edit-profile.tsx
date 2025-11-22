@@ -9,7 +9,6 @@ import {
 } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import {
-    Alert,
     ScrollView,
     StyleSheet,
     Text,
@@ -25,6 +24,7 @@ import { useRouter } from "expo-router";
 import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 
+import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useUpdateUserProfile, useUserProfile } from "@/hooks/use-user-profile";
 
 export default function EditProfileScreen() {
@@ -32,9 +32,10 @@ export default function EditProfileScreen() {
   const styles = getStyles(colors);
   const router = useRouter();
   const { data: profile, isLoading } = useUserProfile();
-  const updateProfile = useUpdateUserProfile();
+  const { mutateAsync: updateProfile, isPending } = useUpdateUserProfile();
+  const { showAlert, AlertComponent } = useCustomAlert();
 
-  const [name, setName] = useState("");
+  const [name, setName] = useState(profile?.name || "");
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
 
@@ -47,20 +48,24 @@ export default function EditProfileScreen() {
   }, [profile]);
 
   const handleSave = async () => {
-    try {
-      await updateProfile.mutateAsync({
-        name,
-        username: username || undefined,
-        bio: bio || undefined,
+    await updateProfile({
+      name,
+      username: username || undefined,
+      bio: bio || undefined,
+    })
+      .then(() => {
+        showAlert({
+          title: "Sucesso",
+          message: "Perfil atualizado com sucesso!",
+        });
+        router.back();
+      })
+      .catch((error) => {
+        showAlert({
+          title: "Erro",
+          message: error.response?.data.message || "Erro ao atualizar perfil",
+        });
       });
-      Alert.alert("Sucesso", "Perfil atualizado com sucesso!");
-      router.back();
-    } catch (error: any) {
-      Alert.alert(
-        "Erro",
-        error.response?.data?.message || "Erro ao atualizar perfil",
-      );
-    }
   };
 
   const handleCancel = () => {
@@ -214,10 +219,10 @@ export default function EditProfileScreen() {
           <TouchableOpacity
             style={styles.saveButton}
             onPress={handleSave}
-            disabled={updateProfile.isPending}
+            disabled={isPending}
           >
             <Text style={styles.saveButtonText}>
-              {updateProfile.isPending ? "Salvando..." : "Salvar Alterações"}
+              {isPending ? "Salvando..." : "Salvar Alterações"}
             </Text>
           </TouchableOpacity>
 
@@ -227,6 +232,7 @@ export default function EditProfileScreen() {
         </View>
       </ScrollView>
       <ConnectionStatusBannerComponent />
+      <AlertComponent />
     </SafeAreaView>
   );
 }

@@ -1,8 +1,7 @@
 import {
-  GoogleSignin,
-  isSuccessResponse,
+    GoogleSignin,
+    isSuccessResponse,
 } from "@react-native-google-signin/google-signin";
-import { Alert } from "react-native";
 
 import { environment } from "@/environment/environment";
 
@@ -15,7 +14,7 @@ export function useGoogleAuth() {
     error,
   } = useLogin(UserAuthOption.GOOGLE);
 
-  const handlerSingIn = async (onSuccess?: Function) => {
+  const handlerSingIn = async (onSuccess?: Function, onError?: Function) => {
     try {
       GoogleSignin.configure({
         webClientId: environment.googleAuthWebId,
@@ -34,12 +33,12 @@ export function useGoogleAuth() {
           }
         } catch (error) {
           console.log(error);
-          Alert.alert("Erro ao entrar com o Google");
+          if (onError) onError("Erro ao entrar com o Google");
         }
       }
     } catch (err) {
       console.log(err);
-      Alert.alert("Erro ao entrar com o Google");
+      if (onError) onError("Erro ao entrar com o Google");
     }
   };
 

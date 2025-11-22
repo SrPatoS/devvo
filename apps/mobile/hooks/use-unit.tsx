@@ -36,7 +36,6 @@ export interface Unit {
 export function useUnit() {
   return useQuery({
     queryKey: ["unit"],
-    staleTime: 1000 * 60 * 5,
     queryFn: async () => {
       const response = await api.get<Unit[]>("/unit");
       return response.data;

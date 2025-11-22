@@ -2,13 +2,12 @@ import { useTheme } from "@react-navigation/native";
 import { ChevronLeft, Lock } from "lucide-react-native";
 import React, { useState } from "react";
 import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -18,6 +17,7 @@ import { useRouter } from "expo-router";
 import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 
 import { useChangePassword } from "@/hooks/use-change-password";
+import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useUserProfile } from "@/hooks/use-user-profile";
 
 export default function ChangePasswordScreen() {
@@ -26,6 +26,7 @@ export default function ChangePasswordScreen() {
   const router = useRouter();
   const changePassword = useChangePassword();
   const { data: profile } = useUserProfile();
+  const { showAlert, AlertComponent } = useCustomAlert();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -35,17 +36,26 @@ export default function ChangePasswordScreen() {
 
   const handleSave = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      Alert.alert("Erro", "Preencha todos os campos");
+      showAlert({
+        title: "Erro",
+        message: "Preencha todos os campos",
+      });
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      Alert.alert("Erro", "As senhas não coincidem");
+      showAlert({
+        title: "Erro",
+        message: "As senhas não coincidem",
+      });
       return;
     }
 
     if (newPassword.length < 6) {
-      Alert.alert("Erro", "A nova senha deve ter pelo menos 6 caracteres");
+      showAlert({
+        title: "Erro",
+        message: "A nova senha deve ter pelo menos 6 caracteres",
+      });
       return;
     }
 
@@ -54,13 +64,16 @@ export default function ChangePasswordScreen() {
         currentPassword,
         newPassword,
       });
-      Alert.alert("Sucesso", "Senha alterada com sucesso!");
+      showAlert({
+        title: "Sucesso",
+        message: "Senha alterada com sucesso!",
+      });
       router.back();
     } catch (error: any) {
-      Alert.alert(
-        "Erro",
-        error.response?.data?.message || "Erro ao alterar senha",
-      );
+      showAlert({
+        title: "Erro",
+        message: error.response?.data?.message || "Erro ao alterar senha",
+      });
     }
   };
 
@@ -178,6 +191,7 @@ export default function ChangePasswordScreen() {
         )}
       </ScrollView>
       <ConnectionStatusBannerComponent />
+      <AlertComponent />
     </SafeAreaView>
   );
 }

@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 import api from "@/libs/axios";
+import { useQuery } from "@tanstack/react-query";
 
 export interface Achievement {
   id: string;
@@ -17,7 +17,6 @@ async function fetchUserAchievements(): Promise<Achievement[]> {
 export function useUserAchievements() {
   return useQuery({
     queryKey: ["user-achievements"],
-    queryFn: fetchUserAchievements,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    queryFn: fetchUserAchievements
   });
 }

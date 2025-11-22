@@ -1,23 +1,22 @@
 import { useTheme } from "@react-navigation/native";
 import {
-  BookOpen,
-  ChevronLeft,
-  Code2,
-  ExternalLink,
-  FileText,
-  Lightbulb,
-  Play,
+    BookOpen,
+    ChevronLeft,
+    Code2,
+    ExternalLink,
+    FileText,
+    Lightbulb,
+    Play,
 } from "lucide-react-native";
 import React from "react";
 import {
-  Alert,
-  Linking,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Linking,
+    ScrollView,
+    StatusBar,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -27,6 +26,7 @@ import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { useColorScheme } from "@/components/useColorScheme";
 
+import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useLessonByUnit } from "@/hooks/use-lesson-by-unit";
 import { ContentBlock, Unit } from "@/hooks/use-unit";
 
@@ -64,6 +64,7 @@ export default function LessonPage() {
   const { colors } = useTheme();
   const colorScheme = useColorScheme();
   const styles = getStyles(colors, unitData.color);
+  const { showAlert, AlertComponent } = useCustomAlert();
 
   const navigateToPractice = () => {
     router.push({
@@ -80,7 +81,10 @@ export default function LessonPage() {
     if (supported) {
       await Linking.openURL(url);
     } else {
-      Alert.alert("Erro", `Não foi possível abrir a URL: ${url}`);
+      showAlert({
+        title: "Erro",
+        message: `Não foi possível abrir a URL: ${url}`,
+      });
     }
   };
 
@@ -252,6 +256,7 @@ export default function LessonPage() {
         </AltButtonComponent>
       </ScrollView>
       <ConnectionStatusBannerComponent />
+      <AlertComponent />
     </SafeAreaView>
   );
 }

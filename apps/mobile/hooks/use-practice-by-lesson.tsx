@@ -18,7 +18,6 @@ export interface PracticeItem {
 
 export function usePracticeByLesson(lessonId: string) {
   return useQuery({
-    staleTime: 1000 * 60 * 10,
     queryKey: [`practice-by-lesson-${lessonId}`],
     queryFn: async (): Promise<PracticeItem> => {
       const response = await api.get<ApiResponseType<PracticeItem>>(

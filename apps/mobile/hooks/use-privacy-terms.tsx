@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 import api from "@/libs/axios";
+import { useQuery } from "@tanstack/react-query";
 
 export interface PrivacyTerms {
   version: string;

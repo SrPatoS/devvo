@@ -26,7 +26,6 @@ async function fetchLeaderboard(): Promise<LeaderboardResponse> {
 
 export function useLeaderboard() {
   return useQuery({
-    staleTime: 1000 * 60 * 2,
     queryKey: [`${environment.queryVersion}-leaderboard-data`],
     queryFn: fetchLeaderboard,
   });
