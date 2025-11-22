@@ -1,7 +1,24 @@
+import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
+import { UnitModuleCache } from "../unit-module.cache.ts";
 import { UnitModuleModel } from "../unit-module.schema.ts";
 
 export class UnitModuleReadUseCase {
+  private readonly unitModuleCache: UnitModuleCache;
+
+  constructor() {
+    this.unitModuleCache = new UnitModuleCache();
+  }
+
   async handle(userId: string) {
+    const cacheKey = userId;
+
+    // Try to get from cache first
+    const cachedData = await this.unitModuleCache.get(cacheKey);
+    if (cachedData) {
+      return cachedData;
+    }
+
+    // If not in cache, fetch from database
     const units = await UnitModuleModel.aggregate([
       { $match: { isActive: true } },
       { $sort: { order: 1 } },
@@ -72,6 +89,11 @@ export class UnitModuleReadUseCase {
     }
 
     const nextIndex = startIndex + 1;
-    return units.slice(startIndex, nextIndex + 3);
+    const result = units.slice(startIndex, nextIndex + 3);
+
+    // Store in cache with MEDIUM TTL (5 minutes) - data changes when user completes practices
+    await this.unitModuleCache.set(cacheKey, result, CacheTTL.MEDIUM);
+
+    return result;
   }
 }

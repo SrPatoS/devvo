@@ -1,11 +1,28 @@
 import { BadRequestError } from "../../../application/error/application.error.ts";
+import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
+import { LeagueBucketModuleCache } from "../league-bucket-module.cache.ts";
 import { LeagueSeasonModuleModel } from "../../league-season-module/league-season-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { LeagueBucketModuleModel } from "../league-bucket-module.schema.ts";
 import { UserLeagueModuleModel } from "../../user-league-module/user-league-module.schema.ts";
 
 export class LeagueBucketGetLeaderboardUseCase {
+  private readonly leagueBucketModuleCache: LeagueBucketModuleCache;
+
+  constructor() {
+    this.leagueBucketModuleCache = new LeagueBucketModuleCache();
+  }
+
   async handle(userId: string) {
+    const cacheKey = userId;
+
+    // Try to get from cache first
+    const cachedData = await this.leagueBucketModuleCache.get(cacheKey);
+    if (cachedData) {
+      return cachedData;
+    }
+
+    // If not in cache, fetch from database
     const activeSeason = await LeagueSeasonModuleModel.findOne({
       isActive: true,
     });
@@ -57,7 +74,7 @@ export class LeagueBucketGetLeaderboardUseCase {
         }
     }
 
-    return {
+    const result = {
       league: user?.leagueTitle || "Unknown",
       seasonEndsAt: activeSeason.endDate,
       ranking: ranking,
@@ -65,5 +82,10 @@ export class LeagueBucketGetLeaderboardUseCase {
       promotionCutoff,
       demotionCutoff,
     };
+
+    // Store in cache with SHORT TTL (1 minute) - leaderboard changes frequently
+    await this.leagueBucketModuleCache.set(cacheKey, result, CacheTTL.SHORT);
+
+    return result;
   }
 }

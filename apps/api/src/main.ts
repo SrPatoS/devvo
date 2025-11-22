@@ -46,4 +46,5 @@ Bun.serve({
   port: environment.port,
   hostname: environment.host,
   fetch: (await main()).fetch,
+  idleTimeout: environment.bunIdleTimeout,
 });

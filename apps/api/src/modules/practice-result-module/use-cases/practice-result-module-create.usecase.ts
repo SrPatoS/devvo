@@ -8,8 +8,18 @@ import {
 } from "../practice-result-module.schema.ts";
 import { LeagueBucketJoinUseCase } from "../../league-bucket-module/use-cases/league-bucket-join.usecase.ts";
 import { LeagueBucketAddXpUseCase } from "../../league-bucket-module/use-cases/league-bucket-add-xp.usecase.ts";
+import { UnitModuleCache } from "../../unit-module/unit-module.cache.ts";
+import { UserModuleCache } from "../../user-module/user-module.cache.ts";
 
 export class PracticeResultModuleCreateUseCase {
+  private readonly unitModuleCache: UnitModuleCache;
+  private readonly userModuleCache: UserModuleCache;
+
+  constructor() {
+    this.unitModuleCache = new UnitModuleCache();
+    this.userModuleCache = new UserModuleCache();
+  }
+
   async handle(
     data: PracticeResultModule,
     userId: string
@@ -82,6 +92,17 @@ export class PracticeResultModuleCreateUseCase {
         await new LeagueBucketAddXpUseCase().handle(userId, data.xpEarned);
       } catch (error) {
         console.error("Error updating league:", error);
+      }
+
+      // Invalidate caches to ensure fresh data on next request
+      try {
+        await Promise.all([
+          this.unitModuleCache.delete(userId), // Units cache
+          this.userModuleCache.delete(`profile:${userId}`), // Profile cache
+          this.userModuleCache.delete(`activity-stats:${userId}`), // Activity stats cache
+        ]);
+      } catch (error) {
+        console.error("Error invalidating cache:", error);
       }
     }
 

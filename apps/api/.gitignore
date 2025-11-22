@@ -38,3 +38,4 @@ data
 cache
 build/*
 !.gitkeep
+__pycache__

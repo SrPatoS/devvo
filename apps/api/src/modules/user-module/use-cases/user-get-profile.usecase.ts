@@ -1,8 +1,25 @@
 import { UserModuleModel } from "../user-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
+import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
+import { UserModuleCache } from "../user-module.cache.ts";
 
 export class UserGetProfileUseCase {
+  private readonly userModuleCache: UserModuleCache;
+
+  constructor() {
+    this.userModuleCache = new UserModuleCache();
+  }
+
   async handle(userId: string) {
+    const cacheKey = `profile:${userId}`;
+
+    // Try to get from cache first
+    const cachedData = await this.userModuleCache.get(cacheKey);
+    if (cachedData) {
+      return cachedData;
+    }
+
+    // If not in cache, fetch from database
     const user = await UserModuleModel.findById(userId);
 
     if (!user) {
@@ -13,7 +30,7 @@ export class UserGetProfileUseCase {
     const avatarUrl = user.profilePicture || 
       `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}&backgroundColor=7F5AF0`;
 
-    return {
+    const result = {
       id: user._id.toString(),
       name: user.name,
       username: user.username,
@@ -27,5 +44,10 @@ export class UserGetProfileUseCase {
       leagueTitle: user.leagueTitle,
       auth: user.auth,
     };
+
+    // Store in cache with MEDIUM TTL (5 minutes) - data changes when user updates profile or gains XP/level
+    await this.userModuleCache.set(cacheKey, result, CacheTTL.MEDIUM);
+
+    return result;
   }
 }

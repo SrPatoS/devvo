@@ -1,7 +1,24 @@
+import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
+import { UserModuleCache } from "../user-module.cache.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
 
 export class UserGetActivityStatsUseCase {
+  private readonly userModuleCache: UserModuleCache;
+
+  constructor() {
+    this.userModuleCache = new UserModuleCache();
+  }
+
   async handle(userId: string) {
+    const cacheKey = `activity-stats:${userId}`;
+
+    // Try to get from cache first
+    const cachedData = await this.userModuleCache.get(cacheKey);
+    if (cachedData) {
+      return cachedData;
+    }
+
+    // If not in cache, fetch from database
     const now = new Date();
     
     // Get today's start and end
@@ -51,10 +68,15 @@ export class UserGetActivityStatsUseCase {
       });
     }
 
-    return {
+    const result = {
       dailyXp,
       dailyGoal,
       weeklyActivity,
     };
+
+    // Store in cache with SHORT TTL (1 minute) - activity stats change throughout the day
+    await this.userModuleCache.set(cacheKey, result, CacheTTL.SHORT);
+
+    return result;
   }
 }
