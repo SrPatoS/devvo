@@ -1,0 +1,17 @@
+services:
+  backend:
+    build: .
+    container_name: backend_bun
+    ports:
+      - "${PORT}:${PORT}"
+    env_file:
+      - .env.prod
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: "768M"
+        reservations:
+          cpus: "0.5"
+          memory: "256M"
