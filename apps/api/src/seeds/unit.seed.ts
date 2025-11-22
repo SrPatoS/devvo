@@ -116,7 +116,7 @@ Retorne apenas o JSON.
 `;
 
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${environment.geminiApiKey}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${environment.geminiApiKey}`,
     {
       method: "POST",
       headers: {
@@ -143,7 +143,7 @@ Retorne apenas o JSON.
   return JSON.parse(jsonText) as GeneratedModule;
 }
 
-export async function seedModules(count = 30) {
+export async function seedModules(count = 100) {
   let previousUnitId: string | null = null;
   let previousUnitTitle: string | null = null;
 
