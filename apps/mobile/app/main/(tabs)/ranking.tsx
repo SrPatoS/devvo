@@ -1,13 +1,13 @@
 import { useTheme } from "@react-navigation/native";
+import { Image } from "expo-image";
 import { Clock, Trophy } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import {
-  FlatList,
-  Image,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
+    FlatList,
+    RefreshControl,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
