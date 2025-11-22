@@ -1,7 +1,14 @@
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
+import { UserModuleCache } from "../../user-module/user-module.cache.ts";
 
 export class UserLeagueResetModuleSetUseCase {
+  private readonly userModuleCache: UserModuleCache;
+
+  constructor() {
+    this.userModuleCache = new UserModuleCache();
+  }
+
   async handle(userId: string) {
     const result = await PracticeResultModuleModel.aggregate([
       { $match: { isActive: true, userId: userId } },
@@ -58,5 +65,12 @@ export class UserLeagueResetModuleSetUseCase {
         ).exec();
       })
     );
+
+    // Invalidate profile cache to ensure fresh data on next request
+    try {
+      await this.userModuleCache.delete(`profile:${userId}`);
+    } catch (error) {
+      console.error("Error invalidating profile cache:", error);
+    }
   }
 }

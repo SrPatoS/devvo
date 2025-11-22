@@ -2,8 +2,15 @@ import { LeagueBucketModuleModel } from "../league-bucket-module.schema.ts";
 import { LeagueSeasonModuleModel } from "../../league-season-module/league-season-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { UserLeagueModuleModel } from "../../user-league-module/user-league-module.schema.ts";
+import { UserModuleCache } from "../../user-module/user-module.cache.ts";
 
 export class LeagueBucketJoinUseCase {
+  private readonly userModuleCache: UserModuleCache;
+
+  constructor() {
+    this.userModuleCache = new UserModuleCache();
+  }
+
   async handle(userId: string) {
     // 1. Get Active Season
     const activeSeason = await LeagueSeasonModuleModel.findOne({
@@ -44,6 +51,13 @@ export class LeagueBucketJoinUseCase {
           { _id: userId },
           { $set: { leagueId: leagueId, leagueTitle: lowestLeague.title } }
         );
+
+        // Invalidate profile cache to ensure fresh data on next request
+        try {
+          await this.userModuleCache.delete(`profile:${userId}`);
+        } catch (error) {
+          console.error("Error invalidating profile cache:", error);
+        }
       }
     }
 

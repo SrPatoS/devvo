@@ -1,5 +1,6 @@
 import { UserModuleModel } from "../user-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
+import { UserModuleCache } from "../user-module.cache.ts";
 
 export interface UpdateProfileData {
   name?: string;
@@ -8,6 +9,12 @@ export interface UpdateProfileData {
 }
 
 export class UserUpdateProfileUseCase {
+  private readonly userModuleCache: UserModuleCache;
+
+  constructor() {
+    this.userModuleCache = new UserModuleCache();
+  }
+
   async handle(userId: string, data: UpdateProfileData) {
     const user = await UserModuleModel.findById(userId);
 
@@ -33,6 +40,13 @@ export class UserUpdateProfileUseCase {
     if (data.bio !== undefined) user.bio = data.bio;
 
     await user.save();
+
+    // Invalidate profile cache to ensure fresh data on next request
+    try {
+      await this.userModuleCache.delete(`profile:${userId}`);
+    } catch (error) {
+      console.error("Error invalidating profile cache:", error);
+    }
 
     // Generate DiceBear avatar URL if no profile picture
     const avatarUrl = user.profilePicture || 

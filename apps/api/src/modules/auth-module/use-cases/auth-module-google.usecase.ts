@@ -6,12 +6,17 @@ import {
   UserModuleModel,
 } from "../../user-module/user-module.schema.ts";
 import { AuthModuleLoginUseCase } from "./auth-module-login.usecase.ts";
+import { UserModuleCache } from "../../user-module/user-module.cache.ts";
 
 export class AuthModuleGoogleUseCase {
   private readonly authModuleLoginUseCase: AuthModuleLoginUseCase;
+  private readonly userModuleCache: UserModuleCache;
+
   constructor() {
     this.authModuleLoginUseCase = new AuthModuleLoginUseCase();
+    this.userModuleCache = new UserModuleCache();
   }
+
   async handle(
     token: string,
     ip: string,
@@ -38,7 +43,7 @@ export class AuthModuleGoogleUseCase {
     // Generate DiceBear avatar URL
     const avatarUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(payload.name!)}&backgroundColor=7F5AF0`;
 
-    await UserModuleModel.updateOne(
+    const result = await UserModuleModel.updateOne(
       {
         email: payload.email!,
       },
@@ -53,6 +58,18 @@ export class AuthModuleGoogleUseCase {
       },
       { upsert: true }
     );
+
+    // Invalidate profile cache if user was updated (not newly created)
+    if (result.matchedCount > 0) {
+      try {
+        const user = await UserModuleModel.findOne({ email: payload.email! });
+        if (user) {
+          await this.userModuleCache.delete(`profile:${user._id.toString()}`);
+        }
+      } catch (error) {
+        console.error("Error invalidating profile cache:", error);
+      }
+    }
 
     return await this.authModuleLoginUseCase.handle(
       {
