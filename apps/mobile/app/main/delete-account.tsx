@@ -13,9 +13,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
-import { useRequestAccountDeletion } from "@/hooks/use-request-account-deletion";
+import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
+import {
+  AlertButton,
+  CustomAlert,
+} from "@/components/ui/custom-alert.component";
+
 import { useAuth } from "@/hooks/use-auth";
-import { CustomAlert, AlertButton } from "@/components/ui/custom-alert.component";
+import { useRequestAccountDeletion } from "@/hooks/use-request-account-deletion";
 
 export default function DeleteAccountScreen() {
   const { colors } = useTheme();
@@ -37,7 +42,11 @@ export default function DeleteAccountScreen() {
     buttons: [],
   });
 
-  const showAlert = (title: string, message: string, buttons: AlertButton[] = []) => {
+  const showAlert = (
+    title: string,
+    message: string,
+    buttons: AlertButton[] = [],
+  ) => {
     setAlertConfig({ visible: true, title, message, buttons });
   };
 
@@ -50,7 +59,7 @@ export default function DeleteAccountScreen() {
       showAlert(
         "Confirmação Necessária",
         "Por favor, confirme que você entende as consequências da exclusão.",
-        [{ text: "OK", onPress: hideAlert }]
+        [{ text: "OK", onPress: hideAlert }],
       );
       return;
     }
@@ -69,34 +78,33 @@ export default function DeleteAccountScreen() {
               await requestDeletion.mutateAsync();
               // Show success alert
               setTimeout(() => {
-                 showAlert(
-                "Solicitação Enviada",
-                "Sua conta foi agendada para exclusão em 20 dias. Você receberá um e-mail com seus dados. Você pode cancelar a exclusão fazendo login novamente antes do prazo.",
-                [
-                  {
-                    text: "OK",
-                    onPress: () => {
-                      hideAlert();
-                      signOut();
-                      router.replace("/auth/login");
+                showAlert(
+                  "Solicitação Enviada",
+                  "Sua conta foi agendada para exclusão em 20 dias. Você receberá um e-mail com seus dados. Você pode cancelar a exclusão fazendo login novamente antes do prazo.",
+                  [
+                    {
+                      text: "OK",
+                      onPress: () => {
+                        hideAlert();
+                        signOut();
+                        router.replace("/auth/login");
+                      },
                     },
-                  },
-                ]
-              );
+                  ],
+                );
               }, 300);
-             
             } catch (error: any) {
-               setTimeout(() => {
-              showAlert(
-                "Erro",
-                error.response?.data?.message || "Erro ao solicitar exclusão",
-                [{ text: "OK", onPress: hideAlert }]
-              );
-               }, 300);
+              setTimeout(() => {
+                showAlert(
+                  "Erro",
+                  error.response?.data?.message || "Erro ao solicitar exclusão",
+                  [{ text: "OK", onPress: hideAlert }],
+                );
+              }, 300);
             }
           },
         },
-      ]
+      ],
     );
   };
 
@@ -111,9 +119,7 @@ export default function DeleteAccountScreen() {
           <Text style={styles.backText}>Voltar</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Excluir Conta</Text>
-        <Text style={styles.headerSubtitle}>
-          Zona de Perigo
-        </Text>
+        <Text style={styles.headerSubtitle}>Zona de Perigo</Text>
       </LinearGradient>
 
       <ScrollView
@@ -127,22 +133,26 @@ export default function DeleteAccountScreen() {
           <Text style={styles.warningText}>
             Ao solicitar a exclusão da sua conta:
           </Text>
-          
+
           <View style={styles.bulletPoints}>
             <Text style={styles.bulletPoint}>
               • Sua conta será desativada imediatamente.
             </Text>
             <Text style={styles.bulletPoint}>
-              • A exclusão permanente ocorrerá em <Text style={styles.bold}>20 dias</Text>.
+              • A exclusão permanente ocorrerá em{" "}
+              <Text style={styles.bold}>20 dias</Text>.
             </Text>
             <Text style={styles.bulletPoint}>
-              • Você pode cancelar a exclusão fazendo login durante este período.
+              • Você pode cancelar a exclusão fazendo login durante este
+              período.
             </Text>
             <Text style={styles.bulletPoint}>
-              • Enviaremos um e-mail com um arquivo contendo seus dados pessoais.
+              • Enviaremos um e-mail com um arquivo contendo seus dados
+              pessoais.
             </Text>
             <Text style={styles.bulletPoint}>
-              • Após a exclusão, seus dados permanecerão em backups por mais 10 dias antes de serem totalmente removidos.
+              • Após a exclusão, seus dados permanecerão em backups por mais 10
+              dias antes de serem totalmente removidos.
             </Text>
           </View>
         </View>
@@ -160,13 +170,18 @@ export default function DeleteAccountScreen() {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.deleteButton, !confirmed && styles.deleteButtonDisabled]}
+          style={[
+            styles.deleteButton,
+            !confirmed && styles.deleteButtonDisabled,
+          ]}
           onPress={handleDelete}
           disabled={!confirmed || requestDeletion.isPending}
         >
           <Trash2 color="white" size={20} />
           <Text style={styles.deleteButtonText}>
-            {requestDeletion.isPending ? "Solicitando..." : "Solicitar Exclusão"}
+            {requestDeletion.isPending
+              ? "Solicitando..."
+              : "Solicitar Exclusão"}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -178,6 +193,7 @@ export default function DeleteAccountScreen() {
         buttons={alertConfig.buttons}
         onClose={hideAlert}
       />
+      <ConnectionStatusBannerComponent />
     </SafeAreaView>
   );
 }

@@ -1,14 +1,22 @@
 import { useTheme } from "@react-navigation/native";
 import { ChevronLeft, Shield } from "lucide-react-native";
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
-import { usePrivacyTerms } from "@/hooks/use-privacy-terms";
+import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
+
+import { usePrivacyTerms } from "@/hooks/use-privacy-terms";
 
 export default function PrivacyScreen() {
   const { colors } = useTheme();
@@ -20,12 +28,14 @@ export default function PrivacyScreen() {
     if (!privacyTerms?.content) return null;
 
     // Split content by sections (using ## as delimiter)
-    const sections = privacyTerms.content.split('\n## ').filter(s => s.trim());
-    
+    const sections = privacyTerms.content
+      .split("\n## ")
+      .filter((s) => s.trim());
+
     return sections.map((section, index) => {
-      const lines = section.split('\n');
-      const title = lines[0].replace('# ', '').replace('## ', '');
-      const content = lines.slice(1).join('\n');
+      const lines = section.split("\n");
+      const title = lines[0].replace("# ", "").replace("## ", "");
+      const content = lines.slice(1).join("\n");
 
       return (
         <View key={index}>
@@ -65,22 +75,29 @@ export default function PrivacyScreen() {
 
           {isLoading ? (
             <View>
-              <Skeleton width="100%" height={20} style={{marginBottom: 12}} />
-              <Skeleton width="100%" height={16} style={{marginBottom: 8}} />
-              <Skeleton width="100%" height={16} style={{marginBottom: 8}} />
-              <Skeleton width="80%" height={16} style={{marginBottom: 8}} />
-              <Skeleton width="100%" height={20} style={{marginTop: 16, marginBottom: 12}} />
-              <Skeleton width="100%" height={16} style={{marginBottom: 8}} />
-              <Skeleton width="90%" height={16} style={{marginBottom: 8}} />
+              <Skeleton width="100%" height={20} style={{ marginBottom: 12 }} />
+              <Skeleton width="100%" height={16} style={{ marginBottom: 8 }} />
+              <Skeleton width="100%" height={16} style={{ marginBottom: 8 }} />
+              <Skeleton width="80%" height={16} style={{ marginBottom: 8 }} />
+              <Skeleton
+                width="100%"
+                height={20}
+                style={{ marginTop: 16, marginBottom: 12 }}
+              />
+              <Skeleton width="100%" height={16} style={{ marginBottom: 8 }} />
+              <Skeleton width="90%" height={16} style={{ marginBottom: 8 }} />
             </View>
           ) : (
             <>
               {privacyTerms && (
                 <Text style={styles.paragraph}>
-                  <Text style={styles.bold}>Versão:</Text> {privacyTerms.version}
+                  <Text style={styles.bold}>Versão:</Text>{" "}
+                  {privacyTerms.version}
                   {"\n"}
                   <Text style={styles.bold}>Última atualização:</Text>{" "}
-                  {new Date(privacyTerms.effectiveDate).toLocaleDateString('pt-BR')}
+                  {new Date(privacyTerms.effectiveDate).toLocaleDateString(
+                    "pt-BR",
+                  )}
                 </Text>
               )}
               {renderContent()}
@@ -88,6 +105,7 @@ export default function PrivacyScreen() {
           )}
         </View>
       </ScrollView>
+      <ConnectionStatusBannerComponent />
     </SafeAreaView>
   );
 }

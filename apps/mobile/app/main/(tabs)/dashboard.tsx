@@ -17,11 +17,11 @@ import { useRouter } from "expo-router";
 import { IconComponent } from "@/components/icons/icon.component";
 import { HeaderComponent } from "@/components/ui/header.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
+import { Skeleton } from "@/components/ui/skeleton.component";
 
 import { useDashboardIndicators } from "@/hooks/use-dashboard-indicators";
 import { Unit, useUnit } from "@/hooks/use-unit";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
-import { Skeleton } from "@/components/ui/skeleton.component";
 
 const OverallProgress = ({ progress }: { progress: number }) => {
   const { colors } = useTheme();
@@ -76,7 +76,7 @@ const RecentAchievements = () => {
     return (
       <View style={styles.achievementsContainer}>
         <Skeleton width={180} height={24} style={{ marginBottom: 16 }} />
-        <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flexDirection: "row", gap: 12 }}>
           <Skeleton width={100} height={100} borderRadius={12} />
           <Skeleton width={100} height={100} borderRadius={12} />
           <Skeleton width={100} height={100} borderRadius={12} />

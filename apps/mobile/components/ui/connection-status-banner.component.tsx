@@ -1,9 +1,9 @@
-import React from "react";
 import { useNetInfo } from "@react-native-community/netinfo";
+import { useTheme } from "@react-navigation/native";
 import { WifiOff } from "lucide-react-native";
+import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "@react-navigation/native";
 
 import { usePing } from "@/hooks/use-ping";
 
@@ -55,6 +55,7 @@ const getStyles = (colors) =>
       flexDirection: "row",
       justifyContent: "center",
       gap: 8,
+      zIndex: 9999,
     },
     connectionText: {
       color: "white",

@@ -15,6 +15,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
+import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
+
 import { useChangePassword } from "@/hooks/use-change-password";
 import { useUserProfile } from "@/hooks/use-user-profile";
 
@@ -73,9 +75,7 @@ export default function ChangePasswordScreen() {
           <Text style={styles.backText}>Voltar</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Alterar Senha</Text>
-        <Text style={styles.headerSubtitle}>
-          Mantenha sua conta segura
-        </Text>
+        <Text style={styles.headerSubtitle}>Mantenha sua conta segura</Text>
       </LinearGradient>
 
       <ScrollView
@@ -103,80 +103,81 @@ export default function ChangePasswordScreen() {
         ) : (
           <>
             <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Lock color={colors.primary} size={20} />
-            <Text style={styles.sectionTitle}>Alterar Senha</Text>
-          </View>
+              <View style={styles.sectionHeader}>
+                <Lock color={colors.primary} size={20} />
+                <Text style={styles.sectionTitle}>Alterar Senha</Text>
+              </View>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.label}>Senha Atual</Text>
-            <TextInput
-              style={styles.input}
-              value={currentPassword}
-              onChangeText={setCurrentPassword}
-              placeholder="Digite sua senha atual"
-              placeholderTextColor={colors.text + "80"}
-              secureTextEntry
-              autoCapitalize="none"
-            />
-          </View>
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Senha Atual</Text>
+                <TextInput
+                  style={styles.input}
+                  value={currentPassword}
+                  onChangeText={setCurrentPassword}
+                  placeholder="Digite sua senha atual"
+                  placeholderTextColor={colors.text + "80"}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+              </View>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.label}>Nova Senha</Text>
-            <TextInput
-              style={styles.input}
-              value={newPassword}
-              onChangeText={setNewPassword}
-              placeholder="Digite sua nova senha"
-              placeholderTextColor={colors.text + "80"}
-              secureTextEntry
-              autoCapitalize="none"
-            />
-          </View>
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Nova Senha</Text>
+                <TextInput
+                  style={styles.input}
+                  value={newPassword}
+                  onChangeText={setNewPassword}
+                  placeholder="Digite sua nova senha"
+                  placeholderTextColor={colors.text + "80"}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+              </View>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.label}>Confirmar Nova Senha</Text>
-            <TextInput
-              style={styles.input}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              placeholder="Confirme sua nova senha"
-              placeholderTextColor={colors.text + "80"}
-              secureTextEntry
-              autoCapitalize="none"
-            />
-          </View>
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Confirmar Nova Senha</Text>
+                <TextInput
+                  style={styles.input}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  placeholder="Confirme sua nova senha"
+                  placeholderTextColor={colors.text + "80"}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+              </View>
 
-          <View style={styles.infoBox}>
-            <Text style={styles.infoText}>
-              • A senha deve ter pelo menos 6 caracteres{"\n"}
-              • Use uma combinação de letras e números{"\n"}• Evite senhas
-              muito simples
-            </Text>
-          </View>
-        </View>
+              <View style={styles.infoBox}>
+                <Text style={styles.infoText}>
+                  • A senha deve ter pelo menos 6 caracteres{"\n"}• Use uma
+                  combinação de letras e números{"\n"}• Evite senhas muito
+                  simples
+                </Text>
+              </View>
+            </View>
 
-        <View style={styles.actionButtons}>
-          <TouchableOpacity
-            style={styles.saveButton}
-            onPress={handleSave}
-            disabled={changePassword.isPending}
-          >
-            <Text style={styles.saveButtonText}>
-              {changePassword.isPending ? "Salvando..." : "Alterar Senha"}
-            </Text>
-          </TouchableOpacity>
+            <View style={styles.actionButtons}>
+              <TouchableOpacity
+                style={styles.saveButton}
+                onPress={handleSave}
+                disabled={changePassword.isPending}
+              >
+                <Text style={styles.saveButtonText}>
+                  {changePassword.isPending ? "Salvando..." : "Alterar Senha"}
+                </Text>
+              </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={() => router.back()}
-          >
-            <Text style={styles.cancelButtonText}>Cancelar</Text>
-          </TouchableOpacity>
-        </View>
-        </>
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={() => router.back()}
+              >
+                <Text style={styles.cancelButtonText}>Cancelar</Text>
+              </TouchableOpacity>
+            </View>
+          </>
         )}
       </ScrollView>
+      <ConnectionStatusBannerComponent />
     </SafeAreaView>
   );
 }

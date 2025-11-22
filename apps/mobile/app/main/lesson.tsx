@@ -24,6 +24,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
+import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { useColorScheme } from "@/components/useColorScheme";
 
 import { useLessonByUnit } from "@/hooks/use-lesson-by-unit";
@@ -250,6 +251,7 @@ export default function LessonPage() {
           </Text>
         </AltButtonComponent>
       </ScrollView>
+      <ConnectionStatusBannerComponent />
     </SafeAreaView>
   );
 }

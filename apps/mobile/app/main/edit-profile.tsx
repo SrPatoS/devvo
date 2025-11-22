@@ -7,7 +7,7 @@ import {
   Trash2,
   User,
 } from "lucide-react-native";
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Image,
@@ -23,8 +23,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
-import { useUserProfile, useUpdateUserProfile } from "@/hooks/use-user-profile";
+import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
+
+import { useUpdateUserProfile, useUserProfile } from "@/hooks/use-user-profile";
 
 export default function EditProfileScreen() {
   const { colors } = useTheme();
@@ -181,7 +183,6 @@ export default function EditProfileScreen() {
             <Text style={styles.settingText}>Alterar Senha</Text>
           </TouchableOpacity>
 
-
           <TouchableOpacity
             style={styles.settingItem}
             onPress={() => router.push("/main/privacy")}
@@ -226,6 +227,7 @@ export default function EditProfileScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      <ConnectionStatusBannerComponent />
     </SafeAreaView>
   );
 }

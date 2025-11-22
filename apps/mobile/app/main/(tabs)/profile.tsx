@@ -15,8 +15,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
 import { IconComponent } from "@/components/icons/icon.component";
-import { ProgressComponent } from "@/components/ui/progress.component";
+import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
+import { ProgressComponent } from "@/components/ui/progress.component";
 
 import { useActivityStats } from "@/hooks/use-activity-stats";
 import { useAuth } from "@/hooks/use-auth";
