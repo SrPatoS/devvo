@@ -1,7 +1,7 @@
-import { LeagueSeasonModuleModel } from "../league-season-module.schema.ts";
 import { LeagueBucketModuleModel } from "../../league-bucket-module/league-bucket-module.schema.ts";
 import { UserLeagueModuleModel } from "../../user-league-module/user-league-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
+import { LeagueSeasonModuleModel } from "../league-season-module.schema.ts";
 
 export class LeagueSeasonCloseUseCase {
   async handle() {
@@ -47,13 +47,21 @@ export class LeagueSeasonCloseUseCase {
       const currentLeague = leagueMap.get(bucket.leagueId);
       if (!currentLeague) continue;
 
-      const nextLeague = leagues.find((l) => l.order === currentLeague.order + 1);
-      const prevLeague = leagues.find((l) => l.order === currentLeague.order - 1);
+      const nextLeague = leagues.find(
+        (l) => l.order === currentLeague.order + 1
+      );
+      const prevLeague = leagues.find(
+        (l) => l.order === currentLeague.order - 1
+      );
 
       const promoteCount = 5;
       const demoteCount = 5;
 
-      const usersToUpdate: { userId: string; newLeagueId: string; newLeagueTitle: string }[] = [];
+      const usersToUpdate: {
+        userId: string;
+        newLeagueId: string;
+        newLeagueTitle: string;
+      }[] = [];
 
       for (let i = 0; i < bucket.users.length; i++) {
         const userEntry = bucket.users[i];
@@ -62,7 +70,7 @@ export class LeagueSeasonCloseUseCase {
         // Promote
         if (rank <= promoteCount && nextLeague) {
           usersToUpdate.push({
-            userId: userEntry.userId,
+            userId: userEntry!.userId,
             newLeagueId: nextLeague._id.toString(),
             newLeagueTitle: nextLeague.title,
           });
@@ -74,8 +82,8 @@ export class LeagueSeasonCloseUseCase {
           bucket.users.length > promoteCount + demoteCount // Only demote if bucket is big enough? Or always?
           // Let's stick to simple rule: Bottom 5 demote, unless in lowest league.
         ) {
-           usersToUpdate.push({
-            userId: userEntry.userId,
+          usersToUpdate.push({
+            userId: userEntry!.userId,
             newLeagueId: prevLeague._id.toString(),
             newLeagueTitle: prevLeague.title,
           });

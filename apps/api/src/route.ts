@@ -1,22 +1,24 @@
 import { Hono } from "hono";
 import { authMiddleware } from "./application/middlewares/auth.middleware.ts";
 import { authModuleRoute } from "./modules/auth-module/auth-module.route.ts";
+import { errorReportModuleRoute } from "./modules/error-report-module/error-report-module.route.ts";
+import { leagueBucketModuleRoute } from "./modules/league-bucket-module/league-bucket-module.route.ts";
 import { lessonModuleRoute } from "./modules/lesson-module/lesson-module.route.ts";
 import { passwordResetModuleRoute } from "./modules/password-reset-module/password-reset-module.route.ts";
 import { practiceModuleRoute } from "./modules/practice-module/practice-module.route.ts";
 import { practiceResultModuleRoute } from "./modules/practice-result-module/practice-result-module.route.ts";
+import { privacyTermsRoute } from "./modules/privacy-terms/privacy-terms.route.ts";
 import { unitModuleRoute } from "./modules/unit-module/unit-module.route.ts";
+import { userAchievementsModuleRoute } from "./modules/user-achievements-module/user-achievements-module.route.ts";
 import { userLevelModuleRoute } from "./modules/user-level-module/user-level-module.route.ts";
 import { userModuleRoute } from "./modules/user-module/user-module.route.ts";
-import { leagueBucketModuleRoute } from "./modules/league-bucket-module/league-bucket-module.route.ts";
-import { userAchievementsModuleRoute } from "./modules/user-achievements-module/user-achievements-module.route.ts";
-import { privacyTermsRoute } from "./modules/privacy-terms/privacy-terms.route.ts";
 
 export const route = new Hono();
 
 route.route("/user", userModuleRoute);
 route.route("/auth", authModuleRoute);
 route.route("/password-reset", passwordResetModuleRoute);
+route.route("/error-report", errorReportModuleRoute);
 route.use(authMiddleware);
 route.route("/unit", unitModuleRoute);
 route.route("/practice-result", practiceResultModuleRoute);

@@ -35,6 +35,9 @@ export class AuthModuleGoogleUseCase {
       };
     }
 
+    // Generate DiceBear avatar URL
+    const avatarUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(payload.name!)}&backgroundColor=7F5AF0`;
+
     await UserModuleModel.updateOne(
       {
         email: payload.email!,
@@ -42,7 +45,7 @@ export class AuthModuleGoogleUseCase {
       {
         $set: {
           name: payload.name!,
-          profilePicture: payload.picture!,
+          profilePicture: avatarUrl,
           auth: "google",
           isActive: true,
           deletionScheduledAt: null,
