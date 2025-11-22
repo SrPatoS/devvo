@@ -18,9 +18,10 @@ export const route = new Hono();
 route.route("/user", userModuleRoute);
 route.route("/auth", authModuleRoute);
 route.route("/password-reset", passwordResetModuleRoute);
-route.route("/error-report", errorReportModuleRoute);
+
 route.use(authMiddleware);
 route.route("/unit", unitModuleRoute);
+route.route("/error-report", errorReportModuleRoute);
 route.route("/practice-result", practiceResultModuleRoute);
 route.route("/user-level", userLevelModuleRoute);
 route.route("/lesson", lessonModuleRoute);
