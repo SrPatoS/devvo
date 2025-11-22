@@ -1,3 +1,4 @@
+import { useTheme } from "@react-navigation/native";
 import { Eye, EyeOff } from "lucide-react-native";
 import React, { useState } from "react";
 import {
@@ -7,7 +8,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useTheme } from "@react-navigation/native";
 
 interface InputProps extends TextInputProps {
   containerStyle?: object;
@@ -49,7 +49,7 @@ export const Input: React.FC<InputProps> = ({
   );
 };
 
-const getStyles = (colors) =>
+const getStyles = (colors: Record<string, any>) =>
   StyleSheet.create({
     container: { width: "100%" },
     inputWrapper: {

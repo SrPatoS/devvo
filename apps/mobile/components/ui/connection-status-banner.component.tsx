@@ -42,7 +42,7 @@ export function ConnectionStatusBannerComponent() {
   return null;
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: Record<string, any>) =>
   StyleSheet.create({
     connectionBanner: {
       position: "absolute",
