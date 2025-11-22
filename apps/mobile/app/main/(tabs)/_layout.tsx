@@ -5,15 +5,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
-
 export default function MainLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <>
-      <ConnectionStatusBannerComponent />
       <Tabs
         screenOptions={{
           headerShown: false,
