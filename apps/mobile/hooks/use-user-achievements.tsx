@@ -17,6 +17,7 @@ async function fetchUserAchievements(): Promise<Achievement[]> {
 export function useUserAchievements() {
   return useQuery({
     queryKey: ["user-achievements"],
-    queryFn: fetchUserAchievements
+    queryFn: fetchUserAchievements,
+    staleTime: 1000 * 60, // 1 minute - achievements earned periodically
   });
 }

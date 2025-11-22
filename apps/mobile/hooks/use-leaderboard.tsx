@@ -28,5 +28,6 @@ export function useLeaderboard() {
   return useQuery({
     queryKey: [`${environment.queryVersion}-leaderboard-data`],
     queryFn: fetchLeaderboard,
+    staleTime: 1000 * 30, // 30 seconds - leaderboard updates frequently
   });
 }

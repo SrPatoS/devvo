@@ -23,5 +23,6 @@ export function useDashboardIndicators() {
       );
       return response.data.data!;
     },
+    staleTime: 1000 * 60, // 1 minute - indicators updated frequently
   });
 }

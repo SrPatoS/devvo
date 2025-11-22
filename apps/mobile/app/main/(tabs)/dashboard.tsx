@@ -19,6 +19,7 @@ import { HeaderComponent } from "@/components/ui/header.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
 
+import { useActivityStats } from "@/hooks/use-activity-stats";
 import { useDashboardIndicators } from "@/hooks/use-dashboard-indicators";
 import { Unit, useUnit } from "@/hooks/use-unit";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
@@ -42,6 +43,28 @@ const OverallProgress = ({ progress }: { progress: number }) => {
 const DailyChallenge = () => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { data: activityStats, isLoading } = useActivityStats();
+
+  if (isLoading) {
+    return (
+      <LinearGradient
+        colors={["#ff9500", "#ff5e3a"]}
+        style={styles.dailyChallengeContainer}
+      >
+        <View style={styles.dailyChallengeHeader}>
+          <Flame color="white" size={20} />
+          <Text style={styles.dailyChallengeTitle}>Desafio Diário</Text>
+        </View>
+        <Skeleton width={180} height={20} style={{ marginBottom: 8 }} />
+        <Skeleton width="100%" height={8} borderRadius={4} />
+      </LinearGradient>
+    );
+  }
+
+  const completed = activityStats?.dailyChallenge?.completed ?? 0;
+  const goal = activityStats?.dailyChallenge?.goal ?? 3;
+  const progress = Math.min(100, Math.round((completed / goal) * 100));
+
   return (
     <LinearGradient
       colors={["#ff9500", "#ff5e3a"]}
@@ -52,13 +75,15 @@ const DailyChallenge = () => {
         <Text style={styles.dailyChallengeTitle}>Desafio Diário</Text>
       </View>
       <Text style={styles.dailyChallengeSubtitle}>
-        Resolva 3 exercícios hoje!
+        Resolva {goal} exercícios hoje!
       </Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <ProgressComponent value={66} />
+          <ProgressComponent value={progress} />
         </View>
-        <Text style={styles.dailyChallengeProgressText}>2/3 completos</Text>
+        <Text style={styles.dailyChallengeProgressText}>
+          {completed}/{goal} completos
+        </Text>
       </View>
     </LinearGradient>
   );

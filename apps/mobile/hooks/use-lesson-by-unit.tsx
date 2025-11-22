@@ -29,5 +29,6 @@ export function useLessonByUnit(unitId: string) {
       );
       return response.data.data;
     },
+    staleTime: 1000 * 60 * 5, // 5 minutes - lesson content rarely changes
   });
 }

@@ -25,5 +25,6 @@ export function usePracticeByLesson(lessonId: string) {
       );
       return response.data.data;
     },
+    staleTime: 1000 * 60 * 5, // 5 minutes - practice questions rarely change
   });
 }

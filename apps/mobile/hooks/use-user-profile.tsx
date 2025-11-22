@@ -35,6 +35,7 @@ export function useUserProfile() {
   return useQuery({
     queryKey: ["user-profile"],
     queryFn: fetchUserProfile,
+    staleTime: 1000 * 60, // 1 minute - profile changes occasionally
   });
 }
 

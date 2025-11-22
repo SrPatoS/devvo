@@ -36,6 +36,13 @@ export function useSavePractice() {
       const { data } = await api.post("/practice-result/complete", payload);
       return data;
     },
-    queryKeysToInvalidate: ["unit", "dashboard-indicators"],
+    queryKeysToInvalidate: [
+      "unit",
+      "dashboard-indicators",
+      "user-activity-stats",
+      "user-profile",
+      "user-achievements",
+      "leaderboard",
+    ],
   });
 }

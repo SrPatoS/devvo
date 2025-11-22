@@ -9,6 +9,10 @@ export interface WeeklyActivity {
 export interface ActivityStats {
   dailyXp: number;
   dailyGoal: number;
+  dailyChallenge: {
+    completed: number;
+    goal: number;
+  };
   weeklyActivity: WeeklyActivity[];
 }
 
@@ -21,5 +25,6 @@ export function useActivityStats() {
   return useQuery({
     queryKey: ["user-activity-stats"],
     queryFn: fetchActivityStats,
+    staleTime: 1000 * 30, // 30 seconds - activity changes throughout the day
   });
 }

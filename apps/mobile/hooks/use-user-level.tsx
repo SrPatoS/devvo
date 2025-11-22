@@ -18,5 +18,6 @@ export function useUserLevel() {
         await api.get<ApiResponseType<UserLevel>>("/user-level/level");
       return response.data.data;
     },
+    staleTime: 1000 * 60 * 5, // 5 minutes - level thresholds are static
   });
 }
