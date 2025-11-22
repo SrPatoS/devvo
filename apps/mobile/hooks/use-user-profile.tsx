@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
 import api from "@/libs/axios";
 
 export interface UserProfile {
@@ -32,7 +33,7 @@ async function updateUserProfile(data: {
 
 export function useUserProfile() {
   return useQuery({
-    queryKey: ["user-profile"],
+    queryKey: ["user-profile-data"],
     queryFn: fetchUserProfile,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
