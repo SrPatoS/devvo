@@ -20,14 +20,12 @@ export class AuthModuleLoginUseCase {
       });
     }
 
-    // Check if user is inactive and NOT scheduled for deletion (banned or manually deactivated)
     if (!findUser.isActive && !findUser.deletionScheduledAt) {
        throw new BadRequestError({
         message: "Conta desativada. Entre em contato com o suporte.",
       });
     }
 
-    // If user is scheduled for deletion, check if grace period is valid
     if (findUser.deletionScheduledAt) {
       const now = new Date();
       const deletionDate = new Date(findUser.deletionScheduledAt);
@@ -38,7 +36,6 @@ export class AuthModuleLoginUseCase {
         });
       }
 
-      // Reactivate account
       await UserModuleModel.updateOne(
         { _id: findUser._id },
         {
@@ -49,7 +46,6 @@ export class AuthModuleLoginUseCase {
         }
       );
 
-      // Update local user object for password verification
       findUser.isActive = true;
       findUser.deletionScheduledAt = null;
     }
@@ -82,7 +78,7 @@ export class AuthModuleLoginUseCase {
         isActive: true,
       },
       { $set: { isActive: false, isValid: false } }
-    ).lean();
+    );
 
     await AuthModuleModel.create({
       userId: findUser._id,
