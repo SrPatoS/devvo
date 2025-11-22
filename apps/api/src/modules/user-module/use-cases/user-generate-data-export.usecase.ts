@@ -10,30 +10,30 @@ export class UserGenerateDataExportUseCase {
       throw new Error("User not found");
     }
 
-    const userData = {
-      id: user._id.toString(),
-      name: user.name,
-      email: user.email,
-      username: user.username,
-      bio: user.bio,
-      level: user.level,
-      xp: user.xp,
-      stars: user.stars,
-      leagueTitle: user.leagueTitle,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
-    };
+    const achievementsString = achievements
+      .map((a) => `${a.name} (${a.date.toISOString().split("T")[0]})`)
+      .join("; ");
 
-    const achievementsData = achievements.map((a) => ({
-      name: a.name,
-      unlockedAt: a.date,
-    }));
+    const header =
+      "id,name,email,username,bio,level,xp,stars,leagueTitle,createdAt,updatedAt,achievements";
 
-    const exportData = {
-      user: userData,
-      achievements: achievementsData,
-    };
+    const row = [
+      user._id.toString(),
+      user.name,
+      user.email,
+      user.username || "",
+      user.bio || "",
+      user.level,
+      user.xp,
+      user.stars,
+      user.leagueTitle || "",
+      user.createdAt.toISOString(),
+      user.updatedAt.toISOString(),
+      achievementsString,
+    ]
+      .map((field) => `"${String(field).replace(/"/g, '""')}"`)
+      .join(",");
 
-    return JSON.stringify(exportData, null, 2);
+    return `${header}\n${row}`;
   }
 }
