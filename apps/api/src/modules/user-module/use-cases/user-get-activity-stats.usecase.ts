@@ -20,7 +20,7 @@ export class UserGetActivityStatsUseCase {
     // Daily XP
     const todayResults = await PracticeResultModuleModel.find({
       userId,
-      attemptedAt: { $gte: todayStart, $lte: todayEnd },
+      date: { $gte: todayStart, $lte: todayEnd },
     });
 
     const dailyXp = todayResults.reduce((sum, result) => sum + (result.xpEarned || 0), 0);
@@ -40,7 +40,7 @@ export class UserGetActivityStatsUseCase {
 
       const dayResults = await PracticeResultModuleModel.find({
         userId,
-        attemptedAt: { $gte: dayStart, $lte: dayEnd },
+        date: { $gte: dayStart, $lte: dayEnd },
       });
 
       const dayXp = dayResults.reduce((sum, result) => sum + (result.xpEarned || 0), 0);
