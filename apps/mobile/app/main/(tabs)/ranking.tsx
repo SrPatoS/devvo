@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { LeaderboardEntry, useLeaderboard } from "@/hooks/use-leaderboard";
+import { RankingSkeleton } from "@/components/ui/ranking-skeleton.component";
 
 const LeagueBanner = ({
   league,
@@ -178,7 +179,9 @@ export default function RankingScreen() {
             />
           }
           ListEmptyComponent={
-            !isLoading ? (
+            isLoading ? (
+              <RankingSkeleton />
+            ) : (
               <View style={styles.emptyContainer}>
                 <Trophy color={colors.text} size={48} style={{ opacity: 0.3 }} />
                 <Text style={styles.emptyTitle}>
@@ -192,7 +195,7 @@ export default function RankingScreen() {
                     : "Nenhum participante encontrado nesta liga."}
                 </Text>
               </View>
-            ) : null
+            )
           }
         />
       </View>

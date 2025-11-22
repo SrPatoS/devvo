@@ -8,6 +8,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
 import { usePrivacyTerms } from "@/hooks/use-privacy-terms";
+import { Skeleton } from "@/components/ui/skeleton.component";
 
 export default function PrivacyScreen() {
   const { colors } = useTheme();
@@ -37,7 +38,7 @@ export default function PrivacyScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["bottom"]}>
-      <LinearGradient colors={["#00A8E8", "#0077B6"]} style={styles.header}>
+      <LinearGradient colors={["#7F5AF0", "#2CB67D"]} style={styles.header}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.backButton}
@@ -63,7 +64,15 @@ export default function PrivacyScreen() {
           </View>
 
           {isLoading ? (
-            <Text style={styles.paragraph}>Carregando...</Text>
+            <View>
+              <Skeleton width="100%" height={20} style={{marginBottom: 12}} />
+              <Skeleton width="100%" height={16} style={{marginBottom: 8}} />
+              <Skeleton width="100%" height={16} style={{marginBottom: 8}} />
+              <Skeleton width="80%" height={16} style={{marginBottom: 8}} />
+              <Skeleton width="100%" height={20} style={{marginTop: 16, marginBottom: 12}} />
+              <Skeleton width="100%" height={16} style={{marginBottom: 8}} />
+              <Skeleton width="90%" height={16} style={{marginBottom: 8}} />
+            </View>
           ) : (
             <>
               {privacyTerms && (

@@ -21,6 +21,7 @@ import { ProgressComponent } from "@/components/ui/progress.component";
 import { useDashboardIndicators } from "@/hooks/use-dashboard-indicators";
 import { Unit, useUnit } from "@/hooks/use-unit";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
+import { Skeleton } from "@/components/ui/skeleton.component";
 
 const OverallProgress = ({ progress }: { progress: number }) => {
   const { colors } = useTheme();
@@ -71,7 +72,20 @@ const RecentAchievements = () => {
   // Get only the 3 most recent achievements
   const recentAchievements = achievements?.slice(0, 3) || [];
 
-  if (isLoading || recentAchievements.length === 0) {
+  if (isLoading) {
+    return (
+      <View style={styles.achievementsContainer}>
+        <Skeleton width={180} height={24} style={{ marginBottom: 16 }} />
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <Skeleton width={100} height={100} borderRadius={12} />
+          <Skeleton width={100} height={100} borderRadius={12} />
+          <Skeleton width={100} height={100} borderRadius={12} />
+        </View>
+      </View>
+    );
+  }
+
+  if (recentAchievements.length === 0) {
     return null;
   }
 

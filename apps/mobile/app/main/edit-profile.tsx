@@ -7,7 +7,7 @@ import {
   Trash2,
   User,
 } from "lucide-react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Alert,
   Image,
@@ -23,7 +23,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
-import { useUpdateUserProfile, useUserProfile } from "@/hooks/use-user-profile";
+import { useUserProfile, useUpdateUserProfile } from "@/hooks/use-user-profile";
+import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 
 export default function EditProfileScreen() {
   const { colors } = useTheme();
@@ -32,13 +33,13 @@ export default function EditProfileScreen() {
   const { data: profile, isLoading } = useUserProfile();
   const updateProfile = useUpdateUserProfile();
 
-  const [name, setName] = useState(profile?.name || "");
-  const [username, setUsername] = useState(profile?.username || "");
-  const [bio, setBio] = useState(profile?.bio || "");
+  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [bio, setBio] = useState("");
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (profile) {
-      setName(profile.name);
+      setName(profile.name || "");
       setUsername(profile.username || "");
       setBio(profile.bio || "");
     }
@@ -67,10 +68,14 @@ export default function EditProfileScreen() {
 
   if (isLoading || !profile) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Carregando...</Text>
-        </View>
+      <SafeAreaView style={styles.container} edges={["bottom"]}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <ProfileSkeleton />
+        </ScrollView>
       </SafeAreaView>
     );
   }
