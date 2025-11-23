@@ -36,7 +36,7 @@ export default function SignupScreen() {
     resolver: zodResolver(signupSchema),
   });
 
-  const { mutateAsync: signup, isPending, error, isSuccess } = useSignup();
+  const { isPending, error, isSuccess } = useSignup();
   const router = useRouter();
   const { colors } = useTheme();
   const styles = getStyles(colors);
@@ -45,8 +45,11 @@ export default function SignupScreen() {
     router.replace("/main/dashboard");
   };
 
-  const onSubmit = async (data: SignupFormValues) => {
-    await signup(data).catch(() => {});
+  const onSubmit = (data: SignupFormValues) => {
+    router.push({
+      pathname: "/auth/difficulty-selection",
+      params: data,
+    });
   };
 
   if (isSuccess) {
@@ -193,7 +196,7 @@ export default function SignupScreen() {
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: any) =>
   StyleSheet.create({
     logoContainer: { alignItems: "center", marginBottom: 24 },
     title: {
