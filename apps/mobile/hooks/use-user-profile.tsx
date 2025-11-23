@@ -15,6 +15,7 @@ export interface UserProfile {
   levelTitle: string | null;
   leagueTitle: string | null;
   auth: "default" | "google";
+  interestedLanguages: string[];
 }
 
 async function fetchUserProfile(): Promise<UserProfile> {
@@ -26,6 +27,7 @@ async function updateUserProfile(data: {
   name?: string;
   username?: string;
   bio?: string;
+  interestedLanguages?: string[];
 }): Promise<UserProfile> {
   const response = await api.put("/user/profile", data);
   return response.data.data;

@@ -26,10 +26,6 @@ export default function LanguageSelection() {
     if (selected.includes(id)) {
       setSelected(selected.filter((item) => item !== id));
     } else {
-      if (selected.length >= 3) {
-        Alert.alert("Limite atingido", "Você pode selecionar até 3 linguagens.");
-        return;
-      }
       setSelected([...selected, id]);
     }
   };
@@ -68,7 +64,7 @@ export default function LanguageSelection() {
       <View style={styles.header}>
         <Text style={styles.title}>O que você quer aprender?</Text>
         <Text style={styles.subtitle}>
-          Selecione as tecnologias que te interessam (máx. 3).
+          Selecione as tecnologias que te interessam.
         </Text>
       </View>
 
@@ -204,7 +200,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     position: "absolute",
-    bottom: 0,
+    bottom: 50,
     left: 0,
     right: 0,
     padding: 24,

@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#121214",
   },
   header: {
-    marginTop: 40,
+    //marginTop: 40,
     marginBottom: 32,
   },
   title: {
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     position: "absolute",
-    bottom: 0,
+    bottom: 50,
     left: 0,
     right: 0,
     padding: 24,

@@ -26,6 +26,8 @@ import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useUpdateUserProfile, useUserProfile } from "@/hooks/use-user-profile";
+import { useReferences } from "@/hooks/use-references";
+import { Check, Code } from "lucide-react-native";
 
 export default function EditProfileScreen() {
   const { colors } = useTheme();
@@ -35,23 +37,35 @@ export default function EditProfileScreen() {
   const { mutateAsync: updateProfile, isPending } = useUpdateUserProfile();
   const { showAlert, AlertComponent } = useCustomAlert();
 
+  const { data: references } = useReferences();
   const [name, setName] = useState(profile?.name || "");
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
+  const [interestedLanguages, setInterestedLanguages] = useState<string[]>([]);
 
   useEffect(() => {
     if (profile) {
       setName(profile.name || "");
       setUsername(profile.username || "");
       setBio(profile.bio || "");
+      setInterestedLanguages(profile.interestedLanguages || []);
     }
   }, [profile]);
+
+  const toggleLanguage = (langId: string) => {
+    if (interestedLanguages.includes(langId)) {
+      setInterestedLanguages(prev => prev.filter(id => id !== langId));
+    } else {
+      setInterestedLanguages(prev => [...prev, langId]);
+    }
+  };
 
   const handleSave = async () => {
     await updateProfile({
       name,
       username: username || undefined,
       bio: bio || undefined,
+      interestedLanguages,
     })
       .then(() => {
         showAlert({
@@ -173,6 +187,50 @@ export default function EditProfileScreen() {
               multiline
               numberOfLines={3}
             />
+          </View>
+        </View>
+
+
+
+        {/* Language Selection */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Code color={colors.primary} size={20} />
+            <Text style={styles.sectionTitle}>Linguagens de Interesse</Text>
+          </View>
+          <Text style={styles.label}>Selecione as linguagens</Text>
+          <View style={styles.languagesGrid}>
+            {references?.languages.map((lang) => {
+              const isSelected = interestedLanguages.includes(lang.id);
+              return (
+                <TouchableOpacity
+                  key={lang.id}
+                  style={[
+                    styles.languageOption,
+                    isSelected && {
+                      backgroundColor: lang.color + "20",
+                      borderColor: lang.color,
+                    },
+                  ]}
+                  onPress={() => toggleLanguage(lang.id)}
+                >
+                  <View
+                    style={[styles.colorDot, { backgroundColor: lang.color }]}
+                  />
+                  <Text
+                    style={[
+                      styles.languageOptionText,
+                      isSelected && { color: lang.color, fontWeight: "bold" },
+                    ]}
+                  >
+                    {lang.name}
+                  </Text>
+                  {isSelected && (
+                    <Check size={16} color={lang.color} style={{ marginLeft: "auto" }} />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
 
@@ -455,5 +513,31 @@ const getStyles = (colors: any) =>
       color: colors.text,
       fontSize: 16,
       fontWeight: "600",
+    },
+    languagesGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+    },
+    languageOption: {
+      width: "48%",
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.background,
+      padding: 12,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginBottom: 8,
+    },
+    colorDot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      marginRight: 8,
+    },
+    languageOptionText: {
+      fontSize: 14,
+      color: colors.text,
     },
   });
