@@ -16,6 +16,7 @@ type LoginCredentials =
 type LoginResponse = {
   token: string;
   refreshToken: string;
+  needsOnboarding?: boolean;
 };
 
 export enum UserAuthOption {
@@ -30,12 +31,12 @@ export function useLogin(authOption: UserAuthOption = UserAuthOption.DEFAULT) {
           ? "/auth/google-auth"
           : "/auth/login";
       const response = await api.post(endpoint, credentials);
-      const { token, refreshToken } = response.data.data;
+      const data = response.data.data;
 
-      await SecureStore.setItemAsync("token", token);
-      await SecureStore.setItemAsync("refreshToken", refreshToken);
+      await SecureStore.setItemAsync("token", data.token);
+      await SecureStore.setItemAsync("refreshToken", data.refreshToken);
 
-      return { token, refreshToken };
+      return data;
     },
   });
 }

@@ -31,7 +31,7 @@ export function useGoogleAuth() {
           });
 
           // Check if user needs onboarding (new Google user)
-          if (result?.data?.needsOnboarding) {
+          if (result?.needsOnboarding) {
             // Redirect to difficulty selection for new Google users
             router.replace({
               pathname: "/auth/difficulty-selection",
