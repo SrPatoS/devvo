@@ -1,7 +1,7 @@
-import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
-import { UserModuleCache } from "../user-module.cache.ts";
-import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
 import { QueryHelper } from "../../../application/helper/query.helper.ts";
+import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
+import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
+import { UserModuleCache } from "../user-module.cache.ts";
 
 export class UserGetActivityStatsUseCase {
   private readonly userModuleCache: UserModuleCache;
@@ -21,7 +21,7 @@ export class UserGetActivityStatsUseCase {
 
     const now = new Date();
 
-    const dateQuery = QueryHelper.currentTodayRangeQuery()
+    const dateQuery = QueryHelper.currentTodayRangeQuery();
 
     const weekStart = new Date(now);
     const dayOfWeek = weekStart.getDay();
@@ -29,16 +29,20 @@ export class UserGetActivityStatsUseCase {
     weekStart.setDate(weekStart.getDate() + diff);
     weekStart.setHours(0, 0, 0, 0);
 
-    // Daily XP
     const todayResults = await PracticeResultModuleModel.find({
       userId,
       date: dateQuery,
     });
 
-    const dailyXp = todayResults.reduce((sum, result) => sum + (result.xpEarned || 0), 0);
+    const dailyXp = todayResults.reduce(
+      (sum, result) => sum + (result.xpEarned || 0),
+      0
+    );
     const dailyGoal = 100;
 
-    const completedPracticesToday = todayResults.filter(result => result.isCompleted).length;
+    const completedPracticesToday = todayResults.filter(
+      (result) => result.isCompleted
+    ).length;
     const dailyChallengeGoal = 3;
 
     const weeklyActivity = [];
@@ -57,10 +61,13 @@ export class UserGetActivityStatsUseCase {
         date: { $gte: dayStart, $lte: dayEnd },
       });
 
-      const dayXp = dayResults.reduce((sum, result) => sum + (result.xpEarned || 0), 0);
+      const dayXp = dayResults.reduce(
+        (sum, result) => sum + (result.xpEarned || 0),
+        0
+      );
 
       weeklyActivity.push({
-        day: daysOfWeek[(dayStart.getDay())],
+        day: daysOfWeek[dayStart.getDay()],
         xp: dayXp,
       });
     }

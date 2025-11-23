@@ -5,7 +5,9 @@ export class QueryHelper {
   static currentTodayRangeQuery() {
     const today = DateTime.now().setZone(tz);
     const start = today.startOf("day").toJSDate();
-    const end = today.endOf("day").toJSDate();
+    start.setUTCHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setUTCHours(23, 59, 59, 999);
 
     return {
       $gte: start,

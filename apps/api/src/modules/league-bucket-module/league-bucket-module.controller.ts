@@ -12,7 +12,7 @@ export class LeagueBucketModuleController {
         success: true,
         data: {
           league: "Sem Liga",
-          seasonEndsAt: QueryHelper.getNextSunday().toISOString(),
+          seasonEndsAt: QueryHelper.getNextSunday(),
           ranking: [],
           userRank: 0,
           promotionCutoff: 0,
