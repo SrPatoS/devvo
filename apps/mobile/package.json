@@ -7,7 +7,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "local:build": "eas build -p android --profile preview"
+    "local:build": "eas build -p android --profile preview",
+    "credentials": "eas credentials"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

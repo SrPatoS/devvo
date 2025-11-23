@@ -43,6 +43,20 @@ export function useUserProfile() {
   });
 }
 
+export function useUpdatePushToken() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (pushToken: string) => {
+      const { data } = await api.patch("/user/push-token", { pushToken });
+      return data;
+    },
+    onSuccess: () => {
+      // No need to invalidate profile for this
+    },
+  });
+}
+
 export function useUpdateUserProfile() {
   const queryClient = useQueryClient();
 

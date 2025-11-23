@@ -58,10 +58,14 @@ export default function RootLayout() {
   return <RootLayoutNav />;
 }
 
+import { usePushNotifications } from "@/hooks/use-push-notifications";
+
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const { isAuthenticated, loading } = useSession();
   const router = useRouter();
+  
+  usePushNotifications();
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
