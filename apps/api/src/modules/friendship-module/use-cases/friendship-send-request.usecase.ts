@@ -2,12 +2,15 @@ import { FriendshipModuleModel, FriendshipStatus } from "../friendship-module.sc
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { FriendshipModuleCache } from "../friendship-module.cache.ts";
+import { NotificationProvider } from "../../../providers/notification/notification.provider.ts";
 
 export class FriendshipSendRequestUseCase {
   private readonly friendshipModuleCache: FriendshipModuleCache;
+  private readonly notificationProvider: NotificationProvider;
 
   constructor() {
     this.friendshipModuleCache = new FriendshipModuleCache();
+    this.notificationProvider = new NotificationProvider();
   }
 
   async handle(userId: string, friendId: string) {
@@ -50,6 +53,16 @@ export class FriendshipSendRequestUseCase {
         // Invalidate cache
         await this.invalidateCache(userId, friendId);
 
+        // Send notification
+        const sender = await UserModuleModel.findById(userId);
+        if (friend.pushToken && sender) {
+          await this.notificationProvider.send(
+            friend.pushToken,
+            "Novo Pedido de Amizade! 👥",
+            `${sender.name} quer ser seu amigo no Rocket Code!`
+          );
+        }
+
         return { message: "Solicitação enviada com sucesso!" };
       }
     }
@@ -64,6 +77,16 @@ export class FriendshipSendRequestUseCase {
 
     // Invalidate cache
     await this.invalidateCache(userId, friendId);
+
+    // Send notification
+    const sender = await UserModuleModel.findById(userId);
+    if (friend.pushToken && sender) {
+      await this.notificationProvider.send(
+        friend.pushToken,
+        "Novo Pedido de Amizade! 👥",
+        `${sender.name} quer ser seu amigo no Rocket Code!`
+      );
+    }
 
     return { message: "Solicitação enviada com sucesso!" };
   }

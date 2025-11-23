@@ -37,6 +37,7 @@ export const UserModuleSchema: SchemaDefinition = {
     default: "BEGINNER",
   },
   interestedLanguages: { type: [String], default: [] },
+  pushToken: { type: String, default: null },
   dailyGoal: { type: Number, default: 100, min: 10, max: 1000 },
 };
 
@@ -60,6 +61,7 @@ export type UserModule = {
   deletionScheduledAt?: Date | null;
   difficultyLevel: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
   interestedLanguages: string[];
+  pushToken: string | null;
   dailyGoal: number;
 } & BaseProperties;
 

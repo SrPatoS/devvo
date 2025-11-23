@@ -9,7 +9,17 @@ import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecas
 import { UserUnitHistoryUseCase } from "./use-cases/user-unit-history.usecase.ts";
 import { UserUpdateOnboardingPreferencesUseCase } from "./use-cases/user-update-onboarding-preferences.usecase.ts";
 
+import { UserUpdatePushTokenUseCase } from "./use-cases/user-update-push-token.usecase.ts";
+
 export class UserModuleController {
+  async updatePushToken(context: Context) {
+    const user = context.get("user");
+    const { pushToken } = await context.req.json();
+    const useCase = new UserUpdatePushTokenUseCase();
+    const result = await useCase.handle(user.id, pushToken);
+    return context.json(result);
+  }
+
   async create(context: Context) {
     const useCase = new UserModuleCreateUseCase();
     const body = await context.req.json();
