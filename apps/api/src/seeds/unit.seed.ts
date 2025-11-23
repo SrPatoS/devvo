@@ -1,4 +1,5 @@
 import { v7 as uuidv7 } from "uuid";
+import { GoogleGenAI } from "@google/genai";
 import { environment } from "../environment.ts";
 import {
   type ContentBlock,
@@ -125,40 +126,28 @@ ${curriculumContext}
 Retorne apenas o JSON.
 `;
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${environment.geminiApiKey}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-        },
-      }),
-    }
-  );
+  const googleAI = new GoogleGenAI({ apiKey: environment.geminiApiKey });
 
-  if (!response.ok) {
-    const errorBody = await response.text();
-    throw new Error(`Erro na API do Gemini: ${response.status} ${errorBody}`);
-  }
+  const response = await googleAI.models.generateContent({
+    model: "gemini-2.5-pro",
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+    },
+  });
 
-  const data = (await response.json()) as any;
-  const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  const jsonText = response.text;
   if (!jsonText) throw new Error("Nenhum texto retornado pelo Gemini");
 
   return JSON.parse(jsonText) as GeneratedModule;
 }
 
-export async function seedModules(modulesPerTrack = 2) {
-  console.log("Limpando coleções existentes...");
-  await UnitModuleModel.deleteMany();
-  await LessonModuleModel.deleteMany();
-  await PracticeModuleModel.deleteMany();
-  console.log("Coleções limpas com sucesso.");
+export async function seedModules(modulesPerTrack = 5) {
+  console.log("Desativando unidades existentes...");
+  await UnitModuleModel.updateMany({}, { isActive: false });
+  // await LessonModuleModel.deleteMany(); // Keeping lessons for now
+  // await PracticeModuleModel.deleteMany(); // Keeping practices for now
+  console.log("Unidades existentes desativadas.");
 
   const tracks = [
     { difficulty: "BEGINNER", language: "Portugol" },
