@@ -66,19 +66,30 @@ export class LeagueBucketJoinUseCase {
     // 4. Find an open bucket for this League & Season
     // We want a bucket with < 30 users
     const bucketSize = 30;
-    
-    // Try to find a bucket with space
-    // We use findOneAndUpdate to atomically "reserve" a spot if we were doing strict counting,
-    // but here we'll just find one and push. Concurrency might slightly overfill, which is fine.
-    
+
+    // First, try to find a bucket that has users (not empty) and has space
     let bucket = await LeagueBucketModuleModel.findOne({
       seasonId: activeSeason._id,
       leagueId: leagueId,
-      $expr: { $lt: [{ $size: "$users" }, bucketSize] },
+      $expr: {
+        $and: [
+          { $lt: [{ $size: "$users" }, bucketSize] },  // Less than 30 users
+          { $gt: [{ $size: "$users" }, 0] }  // More than 0 users (not empty)
+        ]
+      },
     });
 
+    // If no non-empty bucket found, try to find any bucket with space (including empty ones)
     if (!bucket) {
-      // Create new bucket
+      bucket = await LeagueBucketModuleModel.findOne({
+        seasonId: activeSeason._id,
+        leagueId: leagueId,
+        $expr: { $lt: [{ $size: "$users" }, bucketSize] },
+      });
+    }
+
+    // Only create a new bucket if all existing buckets are full
+    if (!bucket) {
       bucket = await LeagueBucketModuleModel.create({
         seasonId: activeSeason._id,
         leagueId: leagueId,

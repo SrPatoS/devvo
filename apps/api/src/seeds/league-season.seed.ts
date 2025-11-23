@@ -4,7 +4,7 @@ import { LeagueSeasonStartUseCase } from "../modules/league-season-module/use-ca
 import { UserModuleModel } from "../modules/user-module/user-module.schema.ts";
 import { LeagueBucketJoinUseCase } from "../modules/league-bucket-module/use-cases/league-bucket-join.usecase.ts";
 
-async function run() {
+export async function seasonSeed() {
   console.log("Connecting to DB...");
   const mongo = new MongodbProvider();
   await mongo.awake();
@@ -25,12 +25,12 @@ async function run() {
 
     console.log("Ensuring all users are in a bucket...");
     const users = await UserModuleModel.find({ isActive: true });
-    
+
     let count = 0;
     for (const user of users) {
-        await new LeagueBucketJoinUseCase().handle(user._id.toString());
-        count++;
-        if (count % 100 === 0) console.log(`Processed ${count} users...`);
+      await new LeagueBucketJoinUseCase().handle(user._id.toString());
+      count++;
+      if (count % 100 === 0) console.log(`Processed ${count} users...`);
     }
     console.log(`Finished processing ${count} users.`);
 
@@ -41,5 +41,3 @@ async function run() {
     process.exit(0);
   }
 }
-
-run();
