@@ -11,6 +11,8 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { useReferences } from "@/hooks/use-references";
 import { Code2, Brain, Trophy, ChevronRight } from "lucide-react-native";
 
+import { SafeAreaView } from "react-native-safe-area-context";
+
 export default function DifficultySelection() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -48,7 +50,7 @@ export default function DifficultySelection() {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Escolha seu nível</Text>
         <Text style={styles.subtitle}>
@@ -107,7 +109,7 @@ export default function DifficultySelection() {
           <ChevronRight size={20} color="#FFF" />
         </TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

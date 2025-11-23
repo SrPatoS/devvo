@@ -13,6 +13,8 @@ import { useReferences } from "@/hooks/use-references";
 import { useSignup } from "@/hooks/use-signup";
 import { Check, ChevronRight } from "lucide-react-native";
 
+import { SafeAreaView } from "react-native-safe-area-context";
+
 export default function LanguageSelection() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -62,7 +64,7 @@ export default function LanguageSelection() {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>O que você quer aprender?</Text>
         <Text style={styles.subtitle}>
@@ -133,7 +135,7 @@ export default function LanguageSelection() {
           )}
         </TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
