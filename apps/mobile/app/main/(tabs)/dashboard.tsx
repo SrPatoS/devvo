@@ -20,25 +20,8 @@ import { ProgressComponent } from "@/components/ui/progress.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
 
 import { useActivityStats } from "@/hooks/use-activity-stats";
-import { useDashboardIndicators } from "@/hooks/use-dashboard-indicators";
 import { Unit, useUnit } from "@/hooks/use-unit";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
-
-const OverallProgress = ({ progress }: { progress: number }) => {
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
-  return (
-    <View style={styles.overallProgressContainer}>
-      <Text style={styles.sectionTitle}>Progresso Geral</Text>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <ProgressComponent value={progress} />
-        </View>
-        <Text style={styles.progressText}>{progress}%</Text>
-      </View>
-    </View>
-  );
-};
 
 const DailyChallenge = () => {
   const { colors } = useTheme();
@@ -137,7 +120,6 @@ export default function Modules() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const { data: indicators } = useDashboardIndicators();
 
   const onRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -225,7 +207,6 @@ export default function Modules() {
         ListHeaderComponent={
           <>
             <HeaderComponent />
-            <OverallProgress progress={indicators?.adherence ?? 0} />
           </>
         }
         ListFooterComponent={
@@ -259,17 +240,6 @@ const getStyles = (colors: Record<string, any>) =>
       fontSize: 18,
       fontWeight: "bold",
       marginBottom: 12,
-    },
-    progressText: {
-      color: colors.text,
-      opacity: 0.7,
-    },
-    // Overall Progress
-    overallProgressContainer: {
-      backgroundColor: colors.card,
-      borderRadius: 16,
-      padding: 16,
-      marginBottom: 20,
     },
     // Timeline Module
     timelineItem: {

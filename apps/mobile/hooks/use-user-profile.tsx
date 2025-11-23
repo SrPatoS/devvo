@@ -15,6 +15,8 @@ export interface UserProfile {
   levelTitle: string | null;
   leagueTitle: string | null;
   auth: "default" | "google";
+  interestedLanguages: string[];
+  dailyGoal: number;
 }
 
 async function fetchUserProfile(): Promise<UserProfile> {
@@ -26,6 +28,8 @@ async function updateUserProfile(data: {
   name?: string;
   username?: string;
   bio?: string;
+  interestedLanguages?: string[];
+  dailyGoal?: number;
 }): Promise<UserProfile> {
   const response = await api.put("/user/profile", data);
   return response.data.data;
@@ -39,14 +43,33 @@ export function useUserProfile() {
   });
 }
 
+export function useUpdatePushToken() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (pushToken: string) => {
+      const { data } = await api.patch("/user/push-token", { pushToken });
+      return data;
+    },
+    onSuccess: () => {
+      // No need to invalidate profile for this
+    },
+  });
+}
+
 export function useUpdateUserProfile() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: updateUserProfile,
     onSuccess: (data) => {
+      // Update the profile data immediately
       queryClient.setQueryData(["user-profile"], data);
+      
+      // Invalidate all related queries
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["activity-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["league-leaderboard"] });
     },
   });
 }

@@ -62,6 +62,15 @@ export default function MainLayout() {
           }}
         />
         <Tabs.Screen
+          name="friends"
+          options={{
+            title: "Amigos",
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="people" color={color} size={size} />
+            ),
+          }}
+        />
+        <Tabs.Screen
           name="profile"
           options={{
             title: "Perfil",

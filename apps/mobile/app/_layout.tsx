@@ -55,13 +55,21 @@ export default function RootLayout() {
     );
   }
 
-  return <RootLayoutNav />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RootLayoutNav />
+    </QueryClientProvider>
+  );
 }
+
+import { usePushNotifications } from "@/hooks/use-push-notifications";
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const { isAuthenticated, loading } = useSession();
   const router = useRouter();
+  
+  usePushNotifications();
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
@@ -106,7 +114,6 @@ function RootLayoutNav() {
           barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
           backgroundColor={theme.colors.background}
         />
-        <QueryClientProvider client={queryClient}>
         <Stack
           initialRouteName="welcome"
           screenOptions={{
@@ -126,8 +133,7 @@ function RootLayoutNav() {
           />
           <Stack.Screen name="main/practice" options={{ headerShown: false }} />
         </Stack>
-      </QueryClientProvider>
-    </ThemeProvider>
+      </ThemeProvider>
     </ErrorProvider>
   );
 }

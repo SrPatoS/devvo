@@ -111,15 +111,20 @@ export default function PracticePage() {
   const handleAnswerSelect = (index: number) => {
     if (showFeedback) return;
     setSelectedAnswer(index);
+  };
+
+  const handleCheckAnswer = () => {
+    if (selectedAnswer === null) return;
+    
     setShowFeedback(true);
 
-    const isAnswerCorrect = index === question.correctAnswer;
+    const isAnswerCorrect = selectedAnswer === question.correctAnswer;
 
     const answerData: AnswerPayload = {
       questionOrder: currentQuestionIndex,
       questionText: question.question,
-      selectedAnswerIndex: index,
-      selectedAnswerText: question.options[index],
+      selectedAnswerIndex: selectedAnswer,
+      selectedAnswerText: question.options[selectedAnswer],
       isCorrect: isAnswerCorrect,
     };
     setRecordedAnswers((prev) => [...prev, answerData]);
@@ -288,7 +293,7 @@ export default function PracticePage() {
                 onPress={() => handleAnswerSelect(index)}
                 style={[
                   styles.optionButton,
-                  isSelected && !showFeedback && styles.selectedOption,
+                  isSelected && styles.selectedOption,
                   showCorrect && styles.correctOption,
                   showIncorrect && styles.incorrectOption,
                 ]}
@@ -301,6 +306,21 @@ export default function PracticePage() {
           })}
         </View>
       </ScrollView>
+
+      {!showFeedback && (
+        <View style={styles.footerContainer}>
+          <AltButtonComponent
+            onPress={handleCheckAnswer}
+            colors={selectedAnswer !== null ? colors.primary : colors.border}
+            disabled={selectedAnswer === null}
+            style={{ opacity: selectedAnswer !== null ? 1 : 0.5 }}
+          >
+            <Text style={{ color: "white", fontWeight: "bold", fontSize: 16 }}>
+              Verificar
+            </Text>
+          </AltButtonComponent>
+        </View>
+      )}
 
       {showFeedback && (
         <View
@@ -461,4 +481,10 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       justifyContent: "center",
     },
     statusText: { color: colors.primary, fontSize: 16, fontWeight: "600" },
+    footerContainer: {
+      padding: 20,
+      backgroundColor: colors.background,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
   });

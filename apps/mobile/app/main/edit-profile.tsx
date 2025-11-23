@@ -26,6 +26,8 @@ import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useUpdateUserProfile, useUserProfile } from "@/hooks/use-user-profile";
+import { useReferences } from "@/hooks/use-references";
+import { Check, Code } from "lucide-react-native";
 
 export default function EditProfileScreen() {
   const { colors } = useTheme();
@@ -35,23 +37,67 @@ export default function EditProfileScreen() {
   const { mutateAsync: updateProfile, isPending } = useUpdateUserProfile();
   const { showAlert, AlertComponent } = useCustomAlert();
 
+  const { data: references } = useReferences();
   const [name, setName] = useState(profile?.name || "");
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
+  const [interestedLanguages, setInterestedLanguages] = useState<string[]>([]);
+  const [dailyGoal, setDailyGoal] = useState("100");
 
   useEffect(() => {
     if (profile) {
       setName(profile.name || "");
       setUsername(profile.username || "");
       setBio(profile.bio || "");
+      setInterestedLanguages(profile.interestedLanguages || []);
+      setDailyGoal(String(profile.dailyGoal || 100));
     }
   }, [profile]);
 
+  const toggleLanguage = (langId: string) => {
+    if (interestedLanguages.includes(langId)) {
+      setInterestedLanguages(prev => prev.filter(id => id !== langId));
+    } else {
+      setInterestedLanguages(prev => [...prev, langId]);
+    }
+  };
+
+  const handleDailyGoalChange = (value: string) => {
+    // Only allow numbers
+    const numericValue = value.replace(/[^0-9]/g, '');
+    
+    if (numericValue === '') {
+      setDailyGoal('');
+      return;
+    }
+    
+    const num = parseInt(numericValue);
+    // Limit to maximum 1000
+    if (num > 1000) {
+      setDailyGoal('1000');
+    } else {
+      setDailyGoal(numericValue);
+    }
+  };
+
   const handleSave = async () => {
+    const goalValue = parseInt(dailyGoal) || 100;
+    
+    // Validate daily goal
+    if (goalValue < 10 || goalValue > 1000) {
+      showAlert({
+        title: "Erro de Validação",
+        message: "A meta diária deve estar entre 10 e 1000 XP.",
+      });
+      return;
+    }
+
     await updateProfile({
       name,
       username: username || undefined,
       bio: bio || undefined,
+      interestedLanguages,
+      dailyGoal: goalValue,
     })
       .then(() => {
         showAlert({
@@ -173,6 +219,64 @@ export default function EditProfileScreen() {
               multiline
               numberOfLines={3}
             />
+          </View>
+
+          <View style={styles.formGroup}>
+            <Text style={styles.label}>Meta Diária de XP</Text>
+            <TextInput
+              style={styles.input}
+              value={dailyGoal}
+              onChangeText={handleDailyGoalChange}
+              placeholder="100"
+              placeholderTextColor={colors.text + "80"}
+              keyboardType="number-pad"
+              maxLength={4}
+            />
+            <Text style={styles.hint}>Entre 10 e 1000 XP por dia</Text>
+          </View>
+        </View>
+
+
+
+        {/* Language Selection */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Code color={colors.primary} size={20} />
+            <Text style={styles.sectionTitle}>Linguagens de Interesse</Text>
+          </View>
+          <Text style={styles.label}>Selecione as linguagens</Text>
+          <View style={styles.languagesGrid}>
+            {references?.languages.map((lang) => {
+              const isSelected = interestedLanguages.includes(lang.id);
+              return (
+                <TouchableOpacity
+                  key={lang.id}
+                  style={[
+                    styles.languageOption,
+                    isSelected && {
+                      backgroundColor: lang.color + "20",
+                      borderColor: lang.color,
+                    },
+                  ]}
+                  onPress={() => toggleLanguage(lang.id)}
+                >
+                  <View
+                    style={[styles.colorDot, { backgroundColor: lang.color }]}
+                  />
+                  <Text
+                    style={[
+                      styles.languageOptionText,
+                      isSelected && { color: lang.color, fontWeight: "bold" },
+                    ]}
+                  >
+                    {lang.name}
+                  </Text>
+                  {isSelected && (
+                    <Check size={16} color={lang.color} style={{ marginLeft: "auto" }} />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
 
@@ -353,6 +457,12 @@ const getStyles = (colors: any) =>
       color: colors.text,
       marginBottom: 8,
     },
+    hint: {
+      fontSize: 12,
+      color: colors.text,
+      opacity: 0.6,
+      marginTop: 4,
+    },
     input: {
       backgroundColor: colors.background,
       borderRadius: 12,
@@ -455,5 +565,31 @@ const getStyles = (colors: any) =>
       color: colors.text,
       fontSize: 16,
       fontWeight: "600",
+    },
+    languagesGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+    },
+    languageOption: {
+      width: "48%",
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.background,
+      padding: 12,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginBottom: 8,
+    },
+    colorDot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      marginRight: 8,
+    },
+    languageOptionText: {
+      fontSize: 14,
+      color: colors.text,
     },
   });

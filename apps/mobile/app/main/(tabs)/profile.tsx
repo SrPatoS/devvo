@@ -1,6 +1,6 @@
 import { useTheme } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { LogOut, Star, Target, TrendingUp, Trophy } from "lucide-react-native";
+import { LogOut, Star, Target, TrendingUp, Trophy, Code, History, ChevronRight } from "lucide-react-native";
 import React from "react";
 import {
     Dimensions,
@@ -226,6 +226,33 @@ export default function ProfileScreen() {
 
         <WeeklyActivity />
 
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Code color={colors.primary} size={20} />
+            <Text style={styles.sectionTitle}>Linguagens de Interesse</Text>
+          </View>
+          <View style={styles.languagesContainer}>
+            {profile.interestedLanguages && profile.interestedLanguages.length > 0 ? (
+              profile.interestedLanguages.map((lang: string, index: number) => (
+                <View key={index} style={styles.languageBadge}>
+                  <Text style={styles.languageText}>{lang}</Text>
+                </View>
+              ))
+            ) : (
+              <Text style={styles.emptyText}>Nenhuma linguagem selecionada.</Text>
+            )}
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={styles.historyButton}
+          onPress={() => router.push("/main/unit-history")}
+        >
+          <History color={colors.text} size={20} />
+          <Text style={styles.historyButtonText}>Histórico de Unidades</Text>
+          <ChevronRight color={colors.text} size={20} style={{ marginLeft: "auto" }} />
+        </TouchableOpacity>
+
         <Achievements />
         <View style={{ flex: 1, alignItems: "center", marginBottom: 30 }}>
           <TouchableOpacity style={styles.logoutButton} onPress={signOut}>
@@ -434,5 +461,37 @@ const getStyles = (colors: any) =>
       textAlign: "center",
       fontSize: 14,
       padding: 20,
+    },
+    languagesContainer: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+    },
+    languageBadge: {
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      borderRadius: 20,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    languageText: {
+      color: colors.text,
+      fontSize: 12,
+      fontWeight: "600",
+    },
+    historyButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.card,
+      padding: 16,
+      borderRadius: 16,
+      marginBottom: 20,
+      gap: 12,
+    },
+    historyButtonText: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.text,
     },
   });
