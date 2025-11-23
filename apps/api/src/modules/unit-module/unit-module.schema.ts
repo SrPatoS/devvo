@@ -8,6 +8,12 @@ const unitModuleSchema: SchemaDefinition = {
   prerequisiteUnitId: { type: String, default: null },
   description: { type: String, default: "" },
   order: { type: Number, required: true },
+  difficultyLevel: {
+    type: String,
+    enum: ["BEGINNER", "INTERMEDIATE", "ADVANCED"],
+    required: true,
+  },
+  language: { type: String, required: true },
 };
 
 export type UnitModule = {
@@ -18,6 +24,8 @@ export type UnitModule = {
   prerequisiteUnitId: string | null;
   description: string;
   order: number;
+  difficultyLevel: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  language: string;
 };
 
 export type UnitStatus = "locked" | "available" | "in-progress" | "completed";

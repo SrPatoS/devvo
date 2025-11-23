@@ -8,6 +8,7 @@ import {
 } from "../practice-result-module.schema.ts";
 import { LeagueBucketJoinUseCase } from "../../league-bucket-module/use-cases/league-bucket-join.usecase.ts";
 import { LeagueBucketAddXpUseCase } from "../../league-bucket-module/use-cases/league-bucket-add-xp.usecase.ts";
+import { UserProgressionService } from "../../user-module/services/user-progression.service.ts";
 import { UnitModuleCache } from "../../unit-module/unit-module.cache.ts";
 import { UserModuleCache } from "../../user-module/user-module.cache.ts";
 
@@ -92,6 +93,14 @@ export class PracticeResultModuleCreateUseCase {
         await new LeagueBucketAddXpUseCase().handle(userId, data.xpEarned);
       } catch (error) {
         console.error("Error updating league:", error);
+      }
+
+      // Check for level progression
+      try {
+        const progressionService = new UserProgressionService();
+        await progressionService.checkAndUpgradeLevel(userId);
+      } catch (error) {
+        console.error("Error checking progression:", error);
       }
 
       // Invalidate caches to ensure fresh data on next request

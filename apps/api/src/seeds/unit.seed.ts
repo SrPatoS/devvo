@@ -18,21 +18,31 @@ const colorPalette = ["#1CB0F6", "#58CC02", "#FF9600", "#CE82FF", "#FF4B4B"];
 async function generateModule(
   previousUnitId: string | null,
   index: number,
-  previousUnitTitle: string | null
+  previousUnitTitle: string | null,
+  difficulty: string,
+  language: string
 ) {
   const curriculumContext = `
-Você é uma especialista em design de currículo de programação. Sua tarefa é gerar um único módulo de aprendizado completo e sequencial para um curso de programação para todas as ages.
+Você é uma especialista em design de currículo de programação. Sua tarefa é gerar um único módulo de aprendizado completo e sequencial para um curso de programação.
 
-O currículo deve ser acessível para iniciantes, começando com lógica de programação usando Portugol. Depois de cobrir os fundamentos (variáveis, tipos de dados, condicionais, loops), o curso deve progredir para linguagens como JavaScript e Python.
+Contexto do Curso:
+- Linguagem: ${language}
+- Nível de Dificuldade: ${difficulty}
 
-Este é o módulo número ${index + 1}.
-${
-  previousUnitTitle
-    ? `O módulo anterior foi sobre "${previousUnitTitle}".`
-    : "Este é o primeiro módulo, comece com os conceitos mais básicos de lógica de programação usando Portugol."
-}
+${difficulty === "BEGINNER"
+      ? "O conteúdo deve ser muito acessível, focado em fundamentos e lógica básica."
+      : difficulty === "INTERMEDIATE"
+        ? "O conteúdo deve assumir conhecimento básico e focar em estruturas mais complexas e boas práticas."
+        : "O conteúdo deve ser avançado, cobrindo tópicos profundos, otimização e arquitetura."
+    }
 
-Por favor, gere o próximo módulo lógico nesta sequência. O conteúdo deve ser real, didático e preciso.
+Este é o módulo número ${index + 1} desta trilha.
+${previousUnitTitle
+      ? `O módulo anterior foi sobre "${previousUnitTitle}".`
+      : "Este é o primeiro módulo desta trilha. Comece com os conceitos introdutórios apropriados para este nível e linguagem."
+    }
+
+Por favor, gere o próximo módulo lógico nesta sequência. O conteúdo deve ser real, didático e preciso para a linguagem ${language}.
 
 **REGRAS OBRIGATÓRIAS DE FORMATAÇÃO DO CONTEÚDO:**
 O conteúdo da lição ('lesson.content' e 'codeExamples.explanation') deve ser um array de blocos. Cada bloco é um objeto com "type" e "content".
@@ -74,7 +84,7 @@ ${curriculumContext}
     "codeExamples": [
       {
         "title": "<string, título do exemplo de código>",
-        "code": "<string, exemplo de código real em Portugol, JS, ou Python>",
+        "code": "<string, exemplo de código real em ${language}>",
         "explanation": [
            { "type": "paragraph", "content": "<string, explicação clara do código>" }
         ]
@@ -84,7 +94,7 @@ ${curriculumContext}
       {
         "title": "<string, título do recurso. Ex: 'MDN Docs - Variáveis'>",
         "description": "<string, breve descrição do que é o recurso>",
-        "url": "<string, URL válida completa. Ex: 'https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Grammar_and_types'>",
+        "url": "<string, URL válida completa.>",
         "icon": "<string, emoji relevante. Ex: '📚', '📖', '💡'>"
       }
     ],
@@ -97,7 +107,7 @@ ${curriculumContext}
     "questions": [
       {
         "question": "<string, pergunta clara que testa o conhecimento>",
-        "code": "<string|null, trecho de código opcional>",
+        "code": "<string|null, trecho de código opcional em ${language}>",
         "options": ["<string>", "<string>", "<string>", "<string>"],
         "correctAnswer": <number, índice da resposta correta (0-3)>,
         "explanation": "<string, explicação detalhada do porquê a resposta está correta>",
@@ -143,118 +153,140 @@ Retorne apenas o JSON.
   return JSON.parse(jsonText) as GeneratedModule;
 }
 
-export async function seedModules(count = 100) {
-  let previousUnitId: string | null = null;
-  let previousUnitTitle: string | null = null;
-
+export async function seedModules(modulesPerTrack = 2) {
   console.log("Limpando coleções existentes...");
   await UnitModuleModel.deleteMany();
   await LessonModuleModel.deleteMany();
   await PracticeModuleModel.deleteMany();
   console.log("Coleções limpas com sucesso.");
 
-  for (let i = 0; i < count; i++) {
-    try {
-      console.log(
-        `Gerando módulo ${i + 1}/${count}... (Tópico anterior: ${
-          previousUnitTitle ?? "Nenhum"
-        })`
-      );
-      const generated = await generateModule(
-        previousUnitId,
-        i,
-        previousUnitTitle
-      );
+  const tracks = [
+    { difficulty: "BEGINNER", language: "Portugol" },
+    { difficulty: "BEGINNER", language: "JavaScript" },
+    { difficulty: "BEGINNER", language: "Python" },
+    { difficulty: "INTERMEDIATE", language: "JavaScript" },
+    { difficulty: "INTERMEDIATE", language: "Python" },
+    { difficulty: "INTERMEDIATE", language: "Java" },
+    { difficulty: "ADVANCED", language: "JavaScript" },
+    { difficulty: "ADVANCED", language: "Java" },
+    { difficulty: "ADVANCED", language: "C#" },
+  ];
 
-      const unit: any = {
-        _id: uuidv7(),
-        title: generated.unit?.title?.trim() || `Unit ${i + 1}`,
-        icon: generated.unit?.icon?.trim() || "Code2",
-        color: colorPalette[i % colorPalette.length],
-        prerequisiteUnitId: previousUnitId,
-        description:
-          generated.unit?.description?.trim() ||
-          "Descrição do módulo em breve.",
-        order: i + 1,
-      };
+  for (const track of tracks) {
+    let previousUnitId: string | null = null;
+    let previousUnitTitle: string | null = null;
 
-      const defaultContent: ContentBlock[] = [
-        {
-          type: "paragraph",
-          content: "Conteúdo teórico em breve.",
-        },
-      ];
+    console.log(
+      `\n--- Iniciando trilha: ${track.language} (${track.difficulty}) ---`
+    );
 
-      const lesson = {
-        _id: uuidv7(),
-        unitId: unit._id,
-        unitTitle: unit.title,
-        title: generated.lesson?.title?.trim() || `Lesson ${i + 1}`,
-        content:
-          Array.isArray(generated.lesson?.content) &&
-          generated.lesson.content.length > 0
-            ? generated.lesson.content
-            : defaultContent,
-        tips: Array.isArray(generated.lesson?.tips)
-          ? generated.lesson.tips
-          : [],
-        codeExamples:
-          Array.isArray(generated.lesson?.codeExamples) &&
-          generated.lesson.codeExamples.length
-            ? generated.lesson.codeExamples
+    for (let i = 0; i < modulesPerTrack; i++) {
+      try {
+        console.log(
+          `Gerando módulo ${i + 1}/${modulesPerTrack} para ${track.language} ${track.difficulty
+          }...`
+        );
+        const generated = await generateModule(
+          previousUnitId,
+          i,
+          previousUnitTitle,
+          track.difficulty,
+          track.language
+        );
+
+        const unit: any = {
+          _id: uuidv7(),
+          title: generated.unit?.title?.trim() || `Unit ${i + 1}`,
+          icon: generated.unit?.icon?.trim() || "Code2",
+          color: colorPalette[i % colorPalette.length],
+          prerequisiteUnitId: previousUnitId,
+          description:
+            generated.unit?.description?.trim() ||
+            "Descrição do módulo em breve.",
+          order: i + 1,
+          difficultyLevel: track.difficulty,
+          language: track.language,
+          isActive: true,
+        };
+
+        const defaultContent: ContentBlock[] = [
+          {
+            type: "paragraph",
+            content: "Conteúdo teórico em breve.",
+          },
+        ];
+
+        const lesson = {
+          _id: uuidv7(),
+          unitId: unit._id,
+          unitTitle: unit.title,
+          title: generated.lesson?.title?.trim() || `Lesson ${i + 1}`,
+          content:
+            Array.isArray(generated.lesson?.content) &&
+              generated.lesson.content.length > 0
+              ? generated.lesson.content
+              : defaultContent,
+          tips: Array.isArray(generated.lesson?.tips)
+            ? generated.lesson.tips
             : [],
-        externalResources: Array.isArray(generated.lesson?.externalResources)
-          ? generated.lesson.externalResources
-          : [],
-        practiceText:
-          generated.lesson?.practiceText?.trim() ||
-          "Agora, pratique o que você aprendeu.",
-        practiceXP: generated.lesson?.practiceXP ?? 10,
-        practiceExercises: generated.lesson?.practiceExercises ?? 3,
-      };
+          codeExamples:
+            Array.isArray(generated.lesson?.codeExamples) &&
+              generated.lesson.codeExamples.length
+              ? generated.lesson.codeExamples
+              : [],
+          externalResources: Array.isArray(generated.lesson?.externalResources)
+            ? generated.lesson.externalResources
+            : [],
+          practiceText:
+            generated.lesson?.practiceText?.trim() ||
+            "Agora, pratique o que você aprendeu.",
+          practiceXP: generated.lesson?.practiceXP ?? 10,
+          practiceExercises: generated.lesson?.practiceExercises ?? 3,
+        };
 
-      const practice = {
-        _id: uuidv7(),
-        lessonId: lesson._id,
-        title: generated.practice?.title?.trim() || `Practice ${i + 1}`,
-        questions: (Array.isArray(generated.practice?.questions)
-          ? generated.practice.questions
-          : []
-        ).map((q: any, idx: number) => ({
-          question: q.question?.trim() || `Pergunta ${idx + 1}`,
-          code: q.code ?? null,
-          options:
-            Array.isArray(q.options) && q.options.length >= 2
-              ? q.options
-              : ["Opção A", "Opção B"],
-          correctAnswer:
-            typeof q.correctAnswer === "number" ? q.correctAnswer : 0,
-          explanation:
-            q.explanation?.trim() || "Explicação detalhada da resposta.",
-          order: typeof q.order === "number" ? q.order : idx + 1,
-        })),
-        achievements: (Array.isArray(generated.practice?.achievements)
-          ? generated.practice.achievements
-          : []
-        ).map((a: any, idx: number) => ({
-          name: a.name?.trim() || `Conquista ${idx + 1}`,
-          icon: a.icon?.trim() || "Trophy",
-        })),
-      };
+        const practice = {
+          _id: uuidv7(),
+          lessonId: lesson._id,
+          title: generated.practice?.title?.trim() || `Practice ${i + 1}`,
+          questions: (Array.isArray(generated.practice?.questions)
+            ? generated.practice.questions
+            : []
+          ).map((q: any, idx: number) => ({
+            question: q.question?.trim() || `Pergunta ${idx + 1}`,
+            code: q.code ?? null,
+            options:
+              Array.isArray(q.options) && q.options.length >= 2
+                ? q.options
+                : ["Opção A", "Opção B"],
+            correctAnswer:
+              typeof q.correctAnswer === "number" ? q.correctAnswer : 0,
+            explanation:
+              q.explanation?.trim() || "Explicação detalhada da resposta.",
+            order: typeof q.order === "number" ? q.order : idx + 1,
+          })),
+          achievements: (Array.isArray(generated.practice?.achievements)
+            ? generated.practice.achievements
+            : []
+          ).map((a: any, idx: number) => ({
+            name: a.name?.trim() || `Conquista ${idx + 1}`,
+            icon: a.icon?.trim() || "Trophy",
+          })),
+        };
 
-      await UnitModuleModel.create(unit);
-      await LessonModuleModel.create(lesson);
-      await PracticeModuleModel.create(practice);
+        await UnitModuleModel.create(unit);
+        await LessonModuleModel.create(lesson);
+        await PracticeModuleModel.create(practice);
 
-      previousUnitId = unit._id;
-      previousUnitTitle = unit.title;
+        previousUnitId = unit._id;
+        previousUnitTitle = unit.title;
 
-      console.log(`Módulo "${unit.title}" criado com sucesso!`);
-    } catch (error) {
-      console.error(`Falha ao gerar o módulo ${i + 1}:`, error);
-      console.log("Tentando novamente em 5 segundos...");
-      await new Promise((res) => setTimeout(res, 5000));
-      i--;
+        console.log(`Módulo "${unit.title}" criado com sucesso!`);
+      } catch (error) {
+        console.error(`Falha ao gerar o módulo ${i + 1}:`, error);
+        console.log("Tentando novamente em 5 segundos...");
+        await new Promise((res) => setTimeout(res, 5000));
+        i--;
+      }
     }
   }
 

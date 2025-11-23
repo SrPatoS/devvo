@@ -8,6 +8,7 @@ import { environment } from "./environment.ts";
 import { logger } from "./logger.ts";
 import { providers } from "./providers/provider.ts";
 import { route } from "./route.ts";
+import { seedModules } from "./seeds/unit.seed.ts";
 
 const main = async () => {
   z.config(pt());
@@ -26,7 +27,7 @@ const main = async () => {
   server.route("/", route);
 
   server.get("/ping", (c) => c.json({ success: true }));
-
+  await seedModules()
   process.on("exit", async () => {
     await Promise.all(
       providers.map((provider) => {

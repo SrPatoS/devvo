@@ -1,6 +1,8 @@
 import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
 import { UnitModuleCache } from "../unit-module.cache.ts";
 import { UnitModuleModel } from "../unit-module.schema.ts";
+import { UserModuleModel } from "../../user-module/user-module.schema.ts";
+import { NotFoundError } from "../../../application/error/application.error.ts";
 
 export class UnitModuleReadUseCase {
   private readonly unitModuleCache: UnitModuleCache;
@@ -18,9 +20,21 @@ export class UnitModuleReadUseCase {
       return cachedData;
     }
 
-    // If not in cache, fetch from database
+    // Fetch user to get preferences
+    const user = await UserModuleModel.findById(userId).lean();
+    if (!user) {
+      throw new NotFoundError({ message: "Usuário não encontrado." });
+    }
+
+    // If not in cache, fetch from database with filtering
     const units = await UnitModuleModel.aggregate([
-      { $match: { isActive: true } },
+      {
+        $match: {
+          isActive: true,
+          difficultyLevel: user.difficultyLevel,
+          language: { $in: user.interestedLanguages },
+        },
+      },
       { $sort: { order: 1 } },
       {
         $lookup: {
@@ -60,11 +74,14 @@ export class UnitModuleReadUseCase {
           prerequisiteUnitId: 1,
           completed: 1,
           description: 1,
+          difficultyLevel: 1,
+          language: 1,
           progress: { $ifNull: [{ $first: "$result.score" }, 0] },
         },
       },
     ]).exec();
 
+    // Calculate status based on prerequisites
     for (const unit of units) {
       if (!unit.prerequisiteUnitId) {
         unit.status = unit.completed ? "completed" : "available";
@@ -91,7 +108,7 @@ export class UnitModuleReadUseCase {
     const nextIndex = startIndex + 1;
     const result = units.slice(startIndex, nextIndex + 3);
 
-    // Store in cache with MEDIUM TTL (5 minutes) - data changes when user completes practices
+    // Store in cache with MEDIUM TTL (5 minutes)
     await this.unitModuleCache.set(cacheKey, result, CacheTTL.MEDIUM);
 
     return result;

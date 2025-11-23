@@ -11,6 +11,7 @@ import { privacyTermsRoute } from "./modules/privacy-terms/privacy-terms.route.t
 import { unitModuleRoute } from "./modules/unit-module/unit-module.route.ts";
 import { userAchievementsModuleRoute } from "./modules/user-achievements-module/user-achievements-module.route.ts";
 import { userLevelModuleRoute } from "./modules/user-level-module/user-level-module.route.ts";
+import { referenceModuleRoute } from "./modules/reference-module/reference-module.route.ts";
 import { userModuleRoute } from "./modules/user-module/user-module.route.ts";
 
 export const route = new Hono();
@@ -18,6 +19,7 @@ export const route = new Hono();
 route.route("/user", userModuleRoute);
 route.route("/auth", authModuleRoute);
 route.route("/password-reset", passwordResetModuleRoute);
+route.route("/reference", referenceModuleRoute);
 
 route.use(authMiddleware);
 route.route("/unit", unitModuleRoute);

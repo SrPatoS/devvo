@@ -3,6 +3,10 @@ import { ConflictError } from "../../../application/error/application.error.ts";
 import { HashHelper } from "../../../application/helper/hash.helper.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 import type { CreateUserInput } from "../user-module.validation.ts";
+import jwt from "jsonwebtoken";
+import { environment } from "../../../environment.ts";
+import crypto from "crypto";
+import { AuthModuleModel } from "../../auth-module/auth-module.schema.ts";
 
 export class UserModuleCreateUseCase {
   async handle(data: CreateUserInput): Promise<ApiResponse> {
@@ -30,16 +34,46 @@ export class UserModuleCreateUseCase {
       isActive: true,
     };
 
-    checkDisabled
-      ? await UserModuleModel.updateOne(
-          { email: data.email },
-          { $set: payload }
-        )
-      : await UserModuleModel.create(payload);
+    let user;
+
+    if (checkDisabled) {
+      await UserModuleModel.updateOne(
+        { email: data.email },
+        { $set: payload }
+      );
+      user = checkDisabled;
+    } else {
+      user = await UserModuleModel.create(payload);
+    }
+
+    // Auto-login logic
+    const tokenPayload: Object = {
+      id: user._id,
+    };
+
+    const config: jwt.SignOptions = {
+      expiresIn: environment.jwtExpiresIn as any,
+    };
+
+    const token = jwt.sign(tokenPayload, environment.jwtSecret, config);
+    const refreshToken = crypto.randomBytes(64).toString("hex");
+    const refreshTokenHash = await HashHelper.passwordHash(refreshToken);
+
+    await AuthModuleModel.create({
+      userId: user._id,
+      ip: "127.0.0.1", // Default IP for registration
+      userAgent: "App Registration", // Default User Agent
+      refreshToken: refreshTokenHash,
+      expiresAt: environment.refreshTokenExpiresIn,
+    });
 
     return {
       message: "Usuário criado com sucesso!",
       success: true,
+      data: {
+        token,
+        refreshToken,
+      },
     };
   }
 }

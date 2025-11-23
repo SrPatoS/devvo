@@ -31,6 +31,12 @@ export const UserModuleSchema: SchemaDefinition = {
   leagueId: { type: String, required: false, default: null, index: true },
   leagueTitle: { type: String, required: false, default: null },
   deletionScheduledAt: { type: Date, required: false, default: null },
+  difficultyLevel: {
+    type: String,
+    enum: ["BEGINNER", "INTERMEDIATE", "ADVANCED"],
+    default: "BEGINNER",
+  },
+  interestedLanguages: { type: [String], default: [] },
 };
 
 export type UserModule = {
@@ -51,6 +57,8 @@ export type UserModule = {
   leagueId: string | null;
   leagueTitle: string | null;
   deletionScheduledAt?: Date | null;
+  difficultyLevel: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  interestedLanguages: string[];
 } & BaseProperties;
 
 export const UserModuleModel = applicationModel<UserModule>(
