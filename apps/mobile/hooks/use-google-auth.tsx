@@ -2,12 +2,14 @@ import {
     GoogleSignin,
     isSuccessResponse,
 } from "@react-native-google-signin/google-signin";
+import { useRouter } from "expo-router";
 
 import { environment } from "@/environment/environment";
 
 import { UserAuthOption, useLogin } from "@/hooks/use-login";
 
 export function useGoogleAuth() {
+  const router = useRouter();
   const {
     mutateAsync: login,
     isPending,
@@ -24,12 +26,25 @@ export function useGoogleAuth() {
 
       if (isSuccessResponse(response)) {
         try {
-          await login({
+          const result = await login({
             token: response.data.idToken as string,
           });
 
-          if (onSuccess) {
-            onSuccess();
+          // Check if user needs onboarding (new Google user)
+          if (result?.data?.needsOnboarding) {
+            // Redirect to difficulty selection for new Google users
+            router.replace({
+              pathname: "/auth/difficulty-selection",
+              params: {
+                name: response.data.user.name,
+                email: response.data.user.email,
+              },
+            });
+          } else {
+            // Existing user, proceed normally
+            if (onSuccess) {
+              onSuccess();
+            }
           }
         } catch (error) {
           console.log(error);

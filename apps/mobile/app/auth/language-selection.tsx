@@ -11,6 +11,7 @@ import {
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useReferences } from "@/hooks/use-references";
 import { useSignup } from "@/hooks/use-signup";
+import { useUpdateOnboardingPreferences } from "@/hooks/use-update-onboarding-preferences";
 import { Check, ChevronRight } from "lucide-react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,8 +20,12 @@ export default function LanguageSelection() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const { data, isLoading } = useReferences();
-  const { mutate: signup, isPending } = useSignup();
+  const { mutate: signup, isPending: isSignupPending } = useSignup();
+  const { mutate: updatePreferences, isPending: isUpdatePending } = useUpdateOnboardingPreferences();
   const [selected, setSelected] = useState<string[]>([]);
+
+  const isGoogleUser = !params.password; // Google users don't have password
+  const isPending = isGoogleUser ? isUpdatePending : isSignupPending;
 
   const toggleSelection = (id: string) => {
     if (selected.includes(id)) {
@@ -33,22 +38,38 @@ export default function LanguageSelection() {
   const handleFinish = () => {
     if (selected.length === 0) return;
 
-    const payload = {
-      name: params.name as string,
-      email: params.email as string,
-      password: params.password as string,
-      difficultyLevel: params.difficultyLevel as string,
-      interestedLanguages: selected,
-    };
+    if (isGoogleUser) {
+      // Google user - just update preferences
+      updatePreferences({
+        difficultyLevel: params.difficultyLevel as string,
+        interestedLanguages: selected,
+      }, {
+        onSuccess: () => {
+          router.replace("/main/(tabs)/dashboard");
+        },
+        onError: (error) => {
+          Alert.alert("Erro", error.response?.data?.message || "Erro ao salvar preferências");
+        },
+      });
+    } else {
+      // Regular signup
+      const payload = {
+        name: params.name as string,
+        email: params.email as string,
+        password: params.password as string,
+        difficultyLevel: params.difficultyLevel as string,
+        interestedLanguages: selected,
+      };
 
-    signup(payload, {
-      onSuccess: () => {
-        router.replace("/main/(tabs)/dashboard");
-      },
-      onError: (error) => {
-        Alert.alert("Erro", error.response?.data?.message || "Erro ao criar conta");
-      },
-    });
+      signup(payload, {
+        onSuccess: () => {
+          router.replace("/main/(tabs)/dashboard");
+        },
+        onError: (error) => {
+          Alert.alert("Erro", error.response?.data?.message || "Erro ao criar conta");
+        },
+      });
+    }
   };
 
   if (isLoading) {
