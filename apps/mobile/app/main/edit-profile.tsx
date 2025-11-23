@@ -42,6 +42,7 @@ export default function EditProfileScreen() {
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
   const [interestedLanguages, setInterestedLanguages] = useState<string[]>([]);
+  const [dailyGoal, setDailyGoal] = useState("100");
 
   useEffect(() => {
     if (profile) {
@@ -49,6 +50,7 @@ export default function EditProfileScreen() {
       setUsername(profile.username || "");
       setBio(profile.bio || "");
       setInterestedLanguages(profile.interestedLanguages || []);
+      setDailyGoal(String(profile.dailyGoal || 100));
     }
   }, [profile]);
 
@@ -60,12 +62,42 @@ export default function EditProfileScreen() {
     }
   };
 
+  const handleDailyGoalChange = (value: string) => {
+    // Only allow numbers
+    const numericValue = value.replace(/[^0-9]/g, '');
+    
+    if (numericValue === '') {
+      setDailyGoal('');
+      return;
+    }
+    
+    const num = parseInt(numericValue);
+    // Limit to maximum 1000
+    if (num > 1000) {
+      setDailyGoal('1000');
+    } else {
+      setDailyGoal(numericValue);
+    }
+  };
+
   const handleSave = async () => {
+    const goalValue = parseInt(dailyGoal) || 100;
+    
+    // Validate daily goal
+    if (goalValue < 10 || goalValue > 1000) {
+      showAlert({
+        title: "Erro de Validação",
+        message: "A meta diária deve estar entre 10 e 1000 XP.",
+      });
+      return;
+    }
+
     await updateProfile({
       name,
       username: username || undefined,
       bio: bio || undefined,
       interestedLanguages,
+      dailyGoal: goalValue,
     })
       .then(() => {
         showAlert({
@@ -187,6 +219,20 @@ export default function EditProfileScreen() {
               multiline
               numberOfLines={3}
             />
+          </View>
+
+          <View style={styles.formGroup}>
+            <Text style={styles.label}>Meta Diária de XP</Text>
+            <TextInput
+              style={styles.input}
+              value={dailyGoal}
+              onChangeText={handleDailyGoalChange}
+              placeholder="100"
+              placeholderTextColor={colors.text + "80"}
+              keyboardType="number-pad"
+              maxLength={4}
+            />
+            <Text style={styles.hint}>Entre 10 e 1000 XP por dia</Text>
           </View>
         </View>
 
@@ -410,6 +456,12 @@ const getStyles = (colors: any) =>
       fontWeight: "600",
       color: colors.text,
       marginBottom: 8,
+    },
+    hint: {
+      fontSize: 12,
+      color: colors.text,
+      opacity: 0.6,
+      marginTop: 4,
     },
     input: {
       backgroundColor: colors.background,
