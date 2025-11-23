@@ -73,9 +73,9 @@ export class FriendshipModuleController {
 
   async remove(context: Context) {
     const userId = context.get("userId") as string;
-    const friendshipId = context.req.param("id");
+    const friendId = context.req.param("friendId");
     const useCase = new FriendshipRemoveUseCase();
-    const result = await useCase.handle(userId, friendshipId);
+    const result = await useCase.handle(userId, friendId);
     return context.json({ success: true, message: result.message });
   }
 }

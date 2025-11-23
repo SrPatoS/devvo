@@ -32,7 +32,7 @@ friendshipModuleRoute.post(
 
 // Remove friend
 friendshipModuleRoute.delete(
-  "/:id",
+  "/:friendId",
   authMiddleware,
   controller.remove.bind(controller)
 );

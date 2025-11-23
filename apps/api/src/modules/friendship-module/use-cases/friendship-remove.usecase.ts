@@ -9,27 +9,25 @@ export class FriendshipRemoveUseCase {
     this.friendshipModuleCache = new FriendshipModuleCache();
   }
 
-  async handle(userId: string, friendshipId: string) {
-    const friendship = await FriendshipModuleModel.findById(friendshipId);
+  async handle(userId: string, friendId: string) {
+    const friendship = await FriendshipModuleModel.findOne({
+      $or: [
+        { userId, friendId },
+        { userId: friendId, friendId: userId },
+      ],
+    });
 
     if (!friendship) {
       throw new NotFoundError({ message: "Amizade não encontrada." });
     }
 
-    // Can only remove if you're part of the friendship and it's accepted
-    const isPartOfFriendship =
-      friendship.userId === userId || friendship.friendId === userId;
-
-    if (!isPartOfFriendship) {
-      throw new BadRequestError({ message: "Você não pode remover esta amizade." });
-    }
-
+    // Check if it's actually an accepted friendship
     if (friendship.status !== FriendshipStatus.ACCEPTED) {
-      throw new BadRequestError({ message: "Esta não é uma amizade aceita." });
+      throw new BadRequestError({ message: "Vocês não são amigos." });
     }
 
     // Delete the friendship
-    await FriendshipModuleModel.findByIdAndDelete(friendshipId);
+    await FriendshipModuleModel.findByIdAndDelete(friendship._id);
 
     // Invalidate cache
     await this.invalidateCache(friendship.userId, friendship.friendId);
