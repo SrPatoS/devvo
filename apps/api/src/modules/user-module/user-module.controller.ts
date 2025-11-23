@@ -5,6 +5,7 @@ import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";
 import { UserModuleCreateUseCase } from "./use-cases/user-module-create.usecase.ts";
 import { UserRequestAccountDeletionUseCase } from "./use-cases/user-request-account-deletion.usecase.ts";
 import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
+import { UserUnitHistoryUseCase } from "./use-cases/user-unit-history.usecase.ts";
 
 export class UserModuleController {
   async create(context: Context) {
@@ -61,5 +62,15 @@ export class UserModuleController {
     } catch (error: any) {
       return context.json({ success: false, message: error.message }, 400);
     }
+  }
+  async getHistory(context: Context) {
+    const userId = context.get("userId") as string;
+    const page = Number(context.req.query("page")) || 1;
+    const limit = Number(context.req.query("limit")) || 10;
+
+    const useCase = new UserUnitHistoryUseCase();
+    const result = await useCase.handle(userId, page, limit);
+
+    return context.json({ success: true, ...result });
   }
 }

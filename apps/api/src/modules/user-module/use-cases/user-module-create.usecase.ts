@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 import { environment } from "../../../environment.ts";
 import crypto from "crypto";
 import { AuthModuleModel } from "../../auth-module/auth-module.schema.ts";
+import { UserLevelModuleModel } from "../../user-level-module/user-level-module.schema.ts";
 
 export class UserModuleCreateUseCase {
   async handle(data: CreateUserInput): Promise<ApiResponse> {
@@ -28,11 +29,19 @@ export class UserModuleCreateUseCase {
       isActive: false,
     }).lean();
 
-    const payload = {
+    const payload: any = {
       ...data,
       password: hash,
       isActive: true,
     };
+
+    // Get level 1 data
+    const level1 = await UserLevelModuleModel.findOne({ level: 1 }).lean();
+
+    if (level1) {
+      payload.levelId = level1._id.toString();
+      payload.levelTitle = level1.title;
+    }
 
     let user;
 

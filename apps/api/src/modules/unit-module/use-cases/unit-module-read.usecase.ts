@@ -106,7 +106,7 @@ export class UnitModuleReadUseCase {
     }
 
     const nextIndex = startIndex + 1;
-    const result = units.slice(startIndex, nextIndex + 3);
+    const result = units.slice(startIndex, nextIndex + 5);
 
     // Store in cache with MEDIUM TTL (5 minutes)
     await this.unitModuleCache.set(cacheKey, result, CacheTTL.MEDIUM);

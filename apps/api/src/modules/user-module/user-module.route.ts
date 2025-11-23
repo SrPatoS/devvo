@@ -33,6 +33,12 @@ userModuleRoute.put(
 );
 
 userModuleRoute.get(
+  "/history",
+  authMiddleware,
+  controller.getHistory.bind(controller)
+);
+
+userModuleRoute.get(
   "/activity-stats",
   authMiddleware,
   controller.getActivityStats.bind(controller)

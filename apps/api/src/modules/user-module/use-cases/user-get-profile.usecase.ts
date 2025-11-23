@@ -27,7 +27,7 @@ export class UserGetProfileUseCase {
     }
 
     // Generate DiceBear avatar URL if no profile picture
-    const avatarUrl = user.profilePicture || 
+    const avatarUrl = user.profilePicture ||
       `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}&backgroundColor=7F5AF0`;
 
     const result = {
@@ -43,6 +43,7 @@ export class UserGetProfileUseCase {
       levelTitle: user.levelTitle,
       leagueTitle: user.leagueTitle,
       auth: user.auth,
+      interestedLanguages: user.interestedLanguages || [],
     };
 
     // Store in cache with MEDIUM TTL (5 minutes) - data changes when user updates profile or gains XP/level
