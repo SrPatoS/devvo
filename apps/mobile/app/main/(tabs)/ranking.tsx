@@ -1,16 +1,10 @@
 import { useTheme } from "@react-navigation/native";
-import { Image } from "expo-image";
 import { Clock, Trophy } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
-import {
-    FlatList,
-    RefreshControl,
-    StyleSheet,
-    Text,
-    View,
-} from "react-native";
+import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { RankingSkeleton } from "@/components/ui/ranking-skeleton.component";
@@ -86,7 +80,11 @@ const RankingItem = ({
         {item.rank}
       </Text>
       <Image
-        source={{ uri: item.profilePicture || "https://github.com/shadcn.png" }}
+        source={{
+          uri:
+            item.profilePicture ||
+            "https://avatars.githubusercontent.com/u/112360235?v=4",
+        }}
         style={styles.avatar}
       />
       <View style={styles.userInfo}>
