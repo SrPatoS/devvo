@@ -10,7 +10,7 @@ import { AuthModuleModel } from "../../auth-module/auth-module.schema.ts";
 import { UserLevelModuleModel } from "../../user-level-module/user-level-module.schema.ts";
 
 export class UserModuleCreateUseCase {
-  async handle(data: CreateUserInput): Promise<ApiResponse> {
+  async handle(data: CreateUserInput, ip: string, userAgent: string): Promise<ApiResponse> {
     const check = await UserModuleModel.findOne({
       email: data.email,
       isActive: true,
@@ -70,8 +70,8 @@ export class UserModuleCreateUseCase {
 
     await AuthModuleModel.create({
       userId: user._id,
-      ip: "127.0.0.1", // Default IP for registration
-      userAgent: "App Registration", // Default User Agent
+      ip: ip,
+      userAgent: userAgent,
       refreshToken: refreshTokenHash,
       expiresAt: environment.refreshTokenExpiresIn,
     });

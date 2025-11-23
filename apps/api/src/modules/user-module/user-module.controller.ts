@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import { getIpFromContext } from "../../application/helper/ip.helper.ts";
 import { UserChangePasswordUseCase } from "./use-cases/user-change-password.usecase.ts";
 import { UserGetActivityStatsUseCase } from "./use-cases/user-get-activity-stats.usecase.ts";
 import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";
@@ -6,12 +7,18 @@ import { UserModuleCreateUseCase } from "./use-cases/user-module-create.usecase.
 import { UserRequestAccountDeletionUseCase } from "./use-cases/user-request-account-deletion.usecase.ts";
 import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
 import { UserUnitHistoryUseCase } from "./use-cases/user-unit-history.usecase.ts";
+import { UserUpdateOnboardingPreferencesUseCase } from "./use-cases/user-update-onboarding-preferences.usecase.ts";
 
 export class UserModuleController {
   async create(context: Context) {
     const useCase = new UserModuleCreateUseCase();
     const body = await context.req.json();
-    const result = await useCase.handle(body);
+    const ip = getIpFromContext(context);
+    const result = await useCase.handle(
+      body,
+      ip,
+      context.req.header("user-agent") || "unknown"
+    );
     return context.json(result);
   }
 
@@ -72,5 +79,13 @@ export class UserModuleController {
     const result = await useCase.handle(userId, page, limit);
 
     return context.json({ success: true, ...result });
+  }
+
+  async updateOnboardingPreferences(context: Context) {
+    const userId = context.get("userId") as string;
+    const body = await context.req.json();
+    const useCase = new UserUpdateOnboardingPreferencesUseCase();
+    const result = await useCase.handle(userId, body);
+    return context.json(result);
   }
 }

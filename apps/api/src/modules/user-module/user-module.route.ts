@@ -51,6 +51,12 @@ userModuleRoute.post(
   controller.changePassword.bind(controller)
 );
 
+userModuleRoute.patch(
+  "/onboarding-preferences",
+  authMiddleware,
+  controller.updateOnboardingPreferences.bind(controller)
+);
+
 userModuleRoute.delete(
   "/account",
   authMiddleware,
