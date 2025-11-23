@@ -15,7 +15,7 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export function usePushNotifications() {
+export function usePushNotifications(isAuthenticated: boolean = false) {
   const [expoPushToken, setExpoPushToken] = useState<string | undefined>(
     undefined
   );
@@ -28,6 +28,11 @@ export function usePushNotifications() {
   const { mutate: updatePushToken } = useUpdatePushToken();
 
   useEffect(() => {
+    // Only register for push notifications if authenticated
+    if (!isAuthenticated) {
+      return;
+    }
+
     registerForPushNotificationsAsync().then((token) => {
       setExpoPushToken(token);
       if (token) {
@@ -53,7 +58,7 @@ export function usePushNotifications() {
         responseListener.current.remove();
       }
     };
-  }, []);
+  }, [isAuthenticated]);
 
   return {
     expoPushToken,

@@ -69,7 +69,8 @@ function RootLayoutNav() {
   const { isAuthenticated, loading } = useSession();
   const router = useRouter();
   
-  usePushNotifications();
+  // Only register for push notifications when authenticated
+  usePushNotifications(isAuthenticated);
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
