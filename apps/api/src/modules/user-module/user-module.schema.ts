@@ -37,6 +37,7 @@ export const UserModuleSchema: SchemaDefinition = {
     default: "BEGINNER",
   },
   interestedLanguages: { type: [String], default: [] },
+  dailyGoal: { type: Number, default: 100, min: 10, max: 1000 },
 };
 
 export type UserModule = {
@@ -59,6 +60,7 @@ export type UserModule = {
   deletionScheduledAt?: Date | null;
   difficultyLevel: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
   interestedLanguages: string[];
+  dailyGoal: number;
 } & BaseProperties;
 
 export const UserModuleModel = applicationModel<UserModule>(

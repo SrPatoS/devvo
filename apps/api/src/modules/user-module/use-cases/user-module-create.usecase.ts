@@ -29,10 +29,14 @@ export class UserModuleCreateUseCase {
       isActive: false,
     }).lean();
 
+    // Generate DiceBear avatar URL
+    const avatarUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(data.name)}&backgroundColor=7F5AF0`;
+
     const payload: any = {
       ...data,
       password: hash,
       isActive: true,
+      profilePicture: avatarUrl,
     };
 
     // Get level 1 data

@@ -2,6 +2,7 @@ import { QueryHelper } from "../../../application/helper/query.helper.ts";
 import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
 import { UserModuleCache } from "../user-module.cache.ts";
+import { UserModuleModel } from "../user-module.schema.ts";
 
 export class UserGetActivityStatsUseCase {
   private readonly userModuleCache: UserModuleCache;
@@ -18,6 +19,10 @@ export class UserGetActivityStatsUseCase {
     if (cachedData) {
       return cachedData;
     }
+
+    // Get user's daily XP goal
+    const user = await UserModuleModel.findById(userId);
+    const dailyGoal = user?.dailyGoal || 100;
 
     const now = new Date();
 
@@ -38,12 +43,11 @@ export class UserGetActivityStatsUseCase {
       (sum, result) => sum + (result.xpEarned || 0),
       0
     );
-    const dailyGoal = 100;
 
     const completedPracticesToday = todayResults.filter(
       (result) => result.isCompleted
     ).length;
-    const dailyChallengeGoal = 3;
+    const dailyChallengeGoal = 3;  // Fixed goal for completed exercises
 
     const weeklyActivity = [];
     const daysOfWeek = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
