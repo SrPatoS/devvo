@@ -89,7 +89,13 @@ export class AuthModuleGoogleUseCase {
       userAfterLogin.interestedLanguages.length === 0;
 
     if (needsOnboarding && loginResult.data) {
-      loginResult.data.needsOnboarding = true;
+      return {
+        ...loginResult,
+        data: {
+          ...loginResult.data,
+          needsOnboarding: true,
+        },
+      };
     }
 
     return loginResult;
