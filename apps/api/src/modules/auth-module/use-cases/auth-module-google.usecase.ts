@@ -43,10 +43,6 @@ export class AuthModuleGoogleUseCase {
     // Generate DiceBear avatar URL
     const avatarUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(payload.name!)}&backgroundColor=7F5AF0`;
 
-    // Check if user already exists
-    const existingUser = await UserModuleModel.findOne({ email: payload.email! });
-    const isNewUser = !existingUser;
-
     const result = await UserModuleModel.updateOne(
       {
         email: payload.email!,
@@ -85,8 +81,14 @@ export class AuthModuleGoogleUseCase {
       UserAuthOption.GOOGLE
     );
 
-    // If new user, add needsOnboarding flag
-    if (isNewUser && loginResult.data) {
+    // Check if user needs onboarding (new user OR missing preferences)
+    const userAfterLogin = await UserModuleModel.findOne({ email: payload.email! });
+    const needsOnboarding =
+      !userAfterLogin?.difficultyLevel ||
+      !userAfterLogin?.interestedLanguages ||
+      userAfterLogin.interestedLanguages.length === 0;
+
+    if (needsOnboarding && loginResult.data) {
       loginResult.data.needsOnboarding = true;
     }
 
