@@ -8,6 +8,7 @@ import {
   ScrollView,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import { useTheme } from "@react-navigation/native";
 import { useReferences } from "@/hooks/use-references";
 import { Code2, Brain, Trophy, ChevronRight } from "lucide-react-native";
 
@@ -16,8 +17,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function DifficultySelection() {
   const router = useRouter();
   const params = useLocalSearchParams();
+  const { colors } = useTheme();
   const { data, isLoading } = useReferences();
   const [selected, setSelected] = useState<string | null>(null);
+  const styles = getStyles(colors);
 
   const handleNext = () => {
     if (selected) {
@@ -44,7 +47,7 @@ export default function DifficultySelection() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#6C63FF" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -113,110 +116,114 @@ export default function DifficultySelection() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#121214",
-    padding: 24,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#121214",
-  },
-  header: {
-    //marginTop: 40,
-    marginBottom: 32,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#E1E1E6",
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: "#A8A8B3",
-    lineHeight: 24,
-  },
-  content: {
-    paddingBottom: 100,
-  },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#202024",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 16,
-    borderWidth: 2,
-    borderColor: "transparent",
-  },
-  iconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 16,
-  },
-  textContainer: {
-    flex: 1,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#E1E1E6",
-    marginBottom: 4,
-  },
-  cardDescription: {
-    fontSize: 14,
-    color: "#A8A8B3",
-    lineHeight: 20,
-  },
-  checkIcon: {
-    marginLeft: 12,
-  },
-  radioOuter: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  radioInner: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
-  footer: {
-    position: "absolute",
-    bottom: 50,
-    left: 0,
-    right: 0,
-    padding: 24,
-    backgroundColor: "#121214",
-    borderTopWidth: 1,
-    borderTopColor: "#202024",
-  },
-  button: {
-    backgroundColor: "#8257E5",
-    height: 56,
-    borderRadius: 8,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  buttonDisabled: {
-    backgroundColor: "#29292E",
-    opacity: 0.7,
-  },
-  buttonText: {
-    color: "#FFF",
-    fontSize: 16,
-    fontWeight: "bold",
-    marginRight: 8,
-  },
-});
+const getStyles = (colors: Record<string, any>) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      padding: 24,
+    },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: colors.background,
+    },
+    header: {
+      //marginTop: 40,
+      marginBottom: 32,
+    },
+    title: {
+      fontSize: 28,
+      fontWeight: "bold",
+      color: colors.text,
+      marginBottom: 8,
+    },
+    subtitle: {
+      fontSize: 16,
+      color: colors.text,
+      opacity: 0.7,
+      lineHeight: 24,
+    },
+    content: {
+      paddingBottom: 100,
+    },
+    card: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.card,
+      padding: 16,
+      borderRadius: 12,
+      marginBottom: 16,
+      borderWidth: 2,
+      borderColor: "transparent",
+    },
+    iconContainer: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      justifyContent: "center",
+      alignItems: "center",
+      marginRight: 16,
+    },
+    textContainer: {
+      flex: 1,
+    },
+    cardTitle: {
+      fontSize: 18,
+      fontWeight: "bold",
+      color: colors.text,
+      marginBottom: 4,
+    },
+    cardDescription: {
+      fontSize: 14,
+      color: colors.text,
+      opacity: 0.7,
+      lineHeight: 20,
+    },
+    checkIcon: {
+      marginLeft: 12,
+    },
+    radioOuter: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      borderWidth: 2,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    radioInner: {
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+    },
+    footer: {
+      position: "absolute",
+      bottom: 50,
+      left: 0,
+      right: 0,
+      padding: 24,
+      backgroundColor: colors.background,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    button: {
+      backgroundColor: "#8257E5",
+      height: 56,
+      borderRadius: 8,
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    buttonDisabled: {
+      backgroundColor: colors.card,
+      opacity: 0.7,
+    },
+    buttonText: {
+      color: "#FFF",
+      fontSize: 16,
+      fontWeight: "bold",
+      marginRight: 8,
+    },
+  });
+
