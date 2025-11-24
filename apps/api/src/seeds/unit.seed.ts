@@ -1,5 +1,5 @@
-import { v7 as uuidv7 } from "uuid";
 import { GoogleGenAI } from "@google/genai";
+import { v7 as uuidv7 } from "uuid";
 import { environment } from "../environment.ts";
 import {
   type ContentBlock,
@@ -30,18 +30,20 @@ Contexto do Curso:
 - Linguagem: ${language}
 - Nível de Dificuldade: ${difficulty}
 
-${difficulty === "BEGINNER"
-      ? "O conteúdo deve ser muito acessível, focado em fundamentos e lógica básica."
-      : difficulty === "INTERMEDIATE"
-        ? "O conteúdo deve assumir conhecimento básico e focar em estruturas mais complexas e boas práticas."
-        : "O conteúdo deve ser avançado, cobrindo tópicos profundos, otimização e arquitetura."
-    }
+${
+  difficulty === "BEGINNER"
+    ? "O conteúdo deve ser muito acessível, focado em fundamentos e lógica básica."
+    : difficulty === "INTERMEDIATE"
+      ? "O conteúdo deve assumir conhecimento básico e focar em estruturas mais complexas e boas práticas."
+      : "O conteúdo deve ser avançado, cobrindo tópicos profundos, otimização e arquitetura."
+}
 
 Este é o módulo número ${index + 1} desta trilha.
-${previousUnitTitle
-      ? `O módulo anterior foi sobre "${previousUnitTitle}".`
-      : "Este é o primeiro módulo desta trilha. Comece com os conceitos introdutórios apropriados para este nível e linguagem."
-    }
+${
+  previousUnitTitle
+    ? `O módulo anterior foi sobre "${previousUnitTitle}".`
+    : "Este é o primeiro módulo desta trilha. Comece com os conceitos introdutórios apropriados para este nível e linguagem."
+}
 
 Por favor, gere o próximo módulo lógico nesta sequência. O conteúdo deve ser real, didático e preciso para a linguagem ${language}.
 
@@ -129,7 +131,7 @@ Retorne apenas o JSON.
   const googleAI = new GoogleGenAI({ apiKey: environment.geminiApiKey });
 
   const response = await googleAI.models.generateContent({
-    model: "gemini-2.5-pro",
+    model: "gemini-2.5-flash",
     contents: prompt,
     config: {
       responseMimeType: "application/json",
@@ -153,12 +155,15 @@ export async function seedModules(modulesPerTrack = 5) {
     { difficulty: "BEGINNER", language: "Portugol" },
     { difficulty: "BEGINNER", language: "JavaScript" },
     { difficulty: "BEGINNER", language: "Python" },
+    { difficulty: "BEGINNER", language: "HTML/CSS" },
     { difficulty: "INTERMEDIATE", language: "JavaScript" },
     { difficulty: "INTERMEDIATE", language: "Python" },
     { difficulty: "INTERMEDIATE", language: "Java" },
+    { difficulty: "INTERMEDIATE", language: "HTML/CSS" },
     { difficulty: "ADVANCED", language: "JavaScript" },
     { difficulty: "ADVANCED", language: "Java" },
     { difficulty: "ADVANCED", language: "C#" },
+    { difficulty: "ADVANCED", language: "HTML/CSS" },
   ];
 
   for (const track of tracks) {
@@ -172,7 +177,8 @@ export async function seedModules(modulesPerTrack = 5) {
     for (let i = 0; i < modulesPerTrack; i++) {
       try {
         console.log(
-          `Gerando módulo ${i + 1}/${modulesPerTrack} para ${track.language} ${track.difficulty
+          `Gerando módulo ${i + 1}/${modulesPerTrack} para ${track.language} ${
+            track.difficulty
           }...`
         );
         const generated = await generateModule(
@@ -212,7 +218,7 @@ export async function seedModules(modulesPerTrack = 5) {
           title: generated.lesson?.title?.trim() || `Lesson ${i + 1}`,
           content:
             Array.isArray(generated.lesson?.content) &&
-              generated.lesson.content.length > 0
+            generated.lesson.content.length > 0
               ? generated.lesson.content
               : defaultContent,
           tips: Array.isArray(generated.lesson?.tips)
@@ -220,7 +226,7 @@ export async function seedModules(modulesPerTrack = 5) {
             : [],
           codeExamples:
             Array.isArray(generated.lesson?.codeExamples) &&
-              generated.lesson.codeExamples.length
+            generated.lesson.codeExamples.length
               ? generated.lesson.codeExamples
               : [],
           externalResources: Array.isArray(generated.lesson?.externalResources)
