@@ -8,10 +8,14 @@
     "@types/bun": "latest",
     "@types/luxon": "^3.7.1",
     "@types/nodemailer": "^7.0.3",
+    "mongodb-memory-server": "^10.4.1",
     "prettier": "^3.6.2"
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "engines": {
+    "bun": ">=1.0.0"
   },
   "scripts": {
     "dev": "bun run --env-file=.env.develop --watch src/main.ts",
@@ -27,7 +31,8 @@
     "seed:rankings": "bun run --env-file=.env.develop src/scripts/seed-ranking-buckets.ts",
     "build": "bun --env-file=.env.prod build src/main.ts --compile --outfile build/api",
     "benchmark": "locust -f locustfile.py",
-    "deploy": "docker compose --env-file=.env.prod -f docker-compose.infra.yml up -d --build"
+    "deploy": "docker compose --env-file=.env.prod -f docker-compose.infra.yml up -d --build",
+    "test": "bun test src/bun.test.ts"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",
