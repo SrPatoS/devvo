@@ -25,7 +25,8 @@ import { ConnectionStatusBannerComponent } from "@/components/ui/connection-stat
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
-import { useUpdateUserProfile, useUserProfile } from "@/hooks/use-user-profile";
+import { useUpdateUserProfile, useUserProfile, useUpdatePushToken } from "@/hooks/use-user-profile";
+import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
 import { useReferences } from "@/hooks/use-references";
 import { Check, Code } from "lucide-react-native";
 
@@ -35,6 +36,7 @@ export default function EditProfileScreen() {
   const router = useRouter();
   const { data: profile, isLoading } = useUserProfile();
   const { mutateAsync: updateProfile, isPending } = useUpdateUserProfile();
+  const { mutate: updatePushToken } = useUpdatePushToken();
   const { showAlert, AlertComponent } = useCustomAlert();
 
   const { data: references } = useReferences();
@@ -99,7 +101,16 @@ export default function EditProfileScreen() {
       interestedLanguages,
       dailyGoal: goalValue,
     })
-      .then(() => {
+      .then(async () => {
+        try {
+          const token = await registerForPushNotificationsAsync();
+          if (token) {
+            updatePushToken(token);
+          }
+        } catch (e) {
+          console.log(e);
+        }
+
         showAlert({
           title: "Sucesso",
           message: "Perfil atualizado com sucesso!",

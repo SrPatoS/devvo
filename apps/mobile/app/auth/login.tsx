@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
 
 import { useLogin } from "@/hooks/use-login";
+import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
+import { useUpdatePushToken } from "@/hooks/use-user-profile";
 
 const loginSchema = z.object({
   email: z.string({ message: "E-mail inválido" }).email("E-mail inválido"),
@@ -47,7 +49,17 @@ export default function LoginScreen() {
       .catch(() => {});
   };
 
-  const onSuccessLogin = () => {
+  const { mutate: updatePushToken } = useUpdatePushToken();
+
+  const onSuccessLogin = async () => {
+    try {
+      const token = await registerForPushNotificationsAsync();
+      if (token) {
+        updatePushToken(token);
+      }
+    } catch (e) {
+      console.log(e);
+    }
     router.replace("/main/dashboard");
   };
 

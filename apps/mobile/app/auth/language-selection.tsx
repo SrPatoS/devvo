@@ -11,6 +11,8 @@ import {
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "@react-navigation/native";
 import { useReferences } from "@/hooks/use-references";
+import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
+import { useUpdatePushToken } from "@/hooks/use-user-profile";
 import { useUpdateOnboardingPreferences } from "@/hooks/use-update-onboarding-preferences";
 import { Check, ChevronRight } from "lucide-react-native";
 
@@ -23,6 +25,7 @@ export default function LanguageSelection() {
   const styles = getStyles(colors);
   const { data, isLoading } = useReferences();
   const { mutate: updatePreferences, isPending } = useUpdateOnboardingPreferences();
+  const { mutate: updatePushToken } = useUpdatePushToken();
   const [selected, setSelected] = useState<string[]>([]);
 
   const toggleSelection = (id: string) => {
@@ -40,7 +43,15 @@ export default function LanguageSelection() {
       difficultyLevel: params.difficultyLevel as string,
       interestedLanguages: selected,
     }, {
-      onSuccess: () => {
+      onSuccess: async () => {
+        try {
+          const token = await registerForPushNotificationsAsync();
+          if (token) {
+            updatePushToken(token);
+          }
+        } catch (e) {
+          console.log(e);
+        }
         router.replace("/main/(tabs)/dashboard");
       },
       onError: (error) => {
