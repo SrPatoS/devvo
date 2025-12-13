@@ -23,9 +23,9 @@ const main = async () => {
 
   configureScheduled();
 
-  server.route("/", route);
-
   server.get("/ping", (c) => c.json({ success: true }));
+
+  server.route("/", route);
 
   process.on("exit", async () => {
     await Promise.all(
