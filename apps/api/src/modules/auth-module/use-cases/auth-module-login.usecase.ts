@@ -7,6 +7,7 @@ import type { ApiResponse } from "../../../application/api/application.api.ts";
 import crypto from "crypto";
 import { AuthModuleModel } from "../auth-module.schema.ts";
 import { HashHelper } from "../../../application/helper/hash.helper.ts";
+import { QueryHelper } from "../../../application/helper/query.helper.ts";
 
 export class AuthModuleLoginUseCase {
   async handle(data: AuthLoginValidation, auth: UserAuthOption = UserAuthOption.DEFAULT): Promise<ApiResponse> {
@@ -85,7 +86,7 @@ export class AuthModuleLoginUseCase {
       ip: data.ip,
       userAgent: data.userAgent,
       refreshToken: refreshTokenHash,
-      expiresAt: environment.refreshTokenExpiresIn,
+      expiresAt: QueryHelper.getRefreshTokenExpiryDate(),
     });
 
     return {

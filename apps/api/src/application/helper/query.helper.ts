@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import { environment } from "../../environment.ts";
 
 const tz = "America/Sao_Paulo";
 export class QueryHelper {
@@ -27,5 +28,11 @@ export class QueryHelper {
     nextSunday.setDate(today.getDate() + daysUntilSunday);
     nextSunday.setHours(0, 0, 0, 0);
     return nextSunday;
+  }
+
+  static getRefreshTokenExpiryDate() {
+    return new Date(
+      Date.now() + environment.refreshTokenExpiresIn * 24 * 60 * 60 * 1000
+    );
   }
 }

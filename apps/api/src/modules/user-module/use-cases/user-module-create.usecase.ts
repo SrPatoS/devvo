@@ -1,16 +1,21 @@
+import crypto from "crypto";
+import jwt from "jsonwebtoken";
 import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { ConflictError } from "../../../application/error/application.error.ts";
 import { HashHelper } from "../../../application/helper/hash.helper.ts";
-import { UserModuleModel } from "../user-module.schema.ts";
-import type { CreateUserInput } from "../user-module.validation.ts";
-import jwt from "jsonwebtoken";
+import { QueryHelper } from "../../../application/helper/query.helper.ts";
 import { environment } from "../../../environment.ts";
-import crypto from "crypto";
 import { AuthModuleModel } from "../../auth-module/auth-module.schema.ts";
 import { UserLevelModuleModel } from "../../user-level-module/user-level-module.schema.ts";
+import { UserModuleModel } from "../user-module.schema.ts";
+import type { CreateUserInput } from "../user-module.validation.ts";
 
 export class UserModuleCreateUseCase {
-  async handle(data: CreateUserInput, ip: string, userAgent: string): Promise<ApiResponse> {
+  async handle(
+    data: CreateUserInput,
+    ip: string,
+    userAgent: string
+  ): Promise<ApiResponse> {
     const check = await UserModuleModel.findOne({
       email: data.email,
       isActive: true,
@@ -50,10 +55,7 @@ export class UserModuleCreateUseCase {
     let user;
 
     if (checkDisabled) {
-      await UserModuleModel.updateOne(
-        { email: data.email },
-        { $set: payload }
-      );
+      await UserModuleModel.updateOne({ email: data.email }, { $set: payload });
       user = checkDisabled;
     } else {
       user = await UserModuleModel.create(payload);
@@ -77,7 +79,7 @@ export class UserModuleCreateUseCase {
       ip: ip,
       userAgent: userAgent,
       refreshToken: refreshTokenHash,
-      expiresAt: environment.refreshTokenExpiresIn,
+      expiresAt: QueryHelper.getRefreshTokenExpiryDate(),
     });
 
     return {

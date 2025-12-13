@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { HashHelper } from "../../../application/helper/hash.helper.ts";
+import { QueryHelper } from "../../../application/helper/query.helper.ts";
 import { environment } from "../../../environment.ts";
 import { AuthModuleModel } from "../auth-module.schema.ts";
 import type { AuthRefreshValidation } from "../auth-module.validation.ts";
@@ -67,7 +68,7 @@ export class AuthModuleRefreshTokenUseCase {
       ip: data.ip,
       userAgent: data.userAgent,
       refreshToken: newRefreshTokenHash,
-      expiresAt: environment.refreshTokenExpiresIn,
+      expiresAt: QueryHelper.getRefreshTokenExpiryDate(),
       isValid: true,
     });
 
