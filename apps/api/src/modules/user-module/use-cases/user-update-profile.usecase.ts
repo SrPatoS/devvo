@@ -1,10 +1,10 @@
-import { UserModuleModel } from "../user-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
-import { UserModuleCache } from "../user-module.cache.ts";
-import { UnitModuleCache } from "../../unit-module/unit-module.cache.ts";
 import { LeagueBucketModuleCache } from "../../league-bucket-module/league-bucket-module.cache.ts";
 import { LeagueBucketModuleModel } from "../../league-bucket-module/league-bucket-module.schema.ts";
 import { LeagueSeasonModuleModel } from "../../league-season-module/league-season-module.schema.ts";
+import { UnitModuleCache } from "../../unit-module/unit-module.cache.ts";
+import { UserModuleCache } from "../user-module.cache.ts";
+import { UserModuleModel } from "../user-module.schema.ts";
 
 export interface UpdateProfileData {
   name?: string;
@@ -40,7 +40,9 @@ export class UserUpdateProfileUseCase {
       });
 
       if (existingUser) {
-        throw new BadRequestError({ message: "Username already taken." });
+        throw new BadRequestError({
+          message: "Esse nome de usuário já está sendo utilizado!",
+        });
       }
     }
 
@@ -52,13 +54,15 @@ export class UserUpdateProfileUseCase {
     if (data.name !== undefined) user.name = data.name;
     if (data.username !== undefined) user.username = data.username;
     if (data.bio !== undefined) user.bio = data.bio;
-    if (data.interestedLanguages !== undefined) user.interestedLanguages = data.interestedLanguages;
+    if (data.interestedLanguages !== undefined)
+      user.interestedLanguages = data.interestedLanguages;
     if (data.dailyGoal !== undefined) user.dailyGoal = data.dailyGoal;
 
     await user.save();
 
     // Generate DiceBear avatar URL if no profile picture
-    const avatarUrl = user.profilePicture ||
+    const avatarUrl =
+      user.profilePicture ||
       `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}&backgroundColor=7F5AF0`;
 
     const profilePictureChanged = avatarUrl !== oldProfilePicture;
@@ -67,7 +71,9 @@ export class UserUpdateProfileUseCase {
     if (nameChanged || profilePictureChanged) {
       try {
         // Get active season
-        const activeSeason = await LeagueSeasonModuleModel.findOne({ isActive: true });
+        const activeSeason = await LeagueSeasonModuleModel.findOne({
+          isActive: true,
+        });
 
         if (activeSeason) {
           // Update user data in their bucket
