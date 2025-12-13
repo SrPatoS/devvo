@@ -26,7 +26,7 @@ export class MongodbProvider implements IProvider {
         connectTimeoutMS: 10000,
       })
       .then(() => {
-        logger.info("Connected to MongoDB");
+        logger.info(`Connected to MongoDB [${environment.nodeEnv}]`);
       })
       .catch(() => {
         logger.error("Failed to connect to MongoDB");
