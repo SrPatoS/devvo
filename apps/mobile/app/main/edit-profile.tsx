@@ -7,7 +7,7 @@ import {
     Trash2,
     User
 } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import {
     ScrollView,
     StyleSheet,
