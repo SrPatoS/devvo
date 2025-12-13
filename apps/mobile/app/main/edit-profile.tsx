@@ -16,6 +16,9 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LinearGradient } from "expo-linear-gradient";
@@ -30,6 +33,23 @@ import { registerForPushNotificationsAsync } from "@/hooks/use-push-notification
 import { useReferences } from "@/hooks/use-references";
 import { Check, Code } from "lucide-react-native";
 
+const profileSchema = z.object({
+  name: z
+    .string({ required_error: "Nome é obrigatório" })
+    .min(3, "Nome deve ter pelo menos 3 caracteres"),
+  username: z.string().optional(),
+  bio: z.string().optional(),
+  dailyGoal: z.string().refine(
+    (val) => !isNaN(Number(val)) && Number(val) >= 10 && Number(val) <= 1000,
+    {
+      message: "A meta diária deve estar entre 10 e 1000 XP",
+    }
+  ),
+  interestedLanguages: z.array(z.string()),
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
+
 export default function EditProfileScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
@@ -40,66 +60,58 @@ export default function EditProfileScreen() {
   const { showAlert, AlertComponent } = useCustomAlert();
 
   const { data: references } = useReferences();
-  const [name, setName] = useState(profile?.name || "");
-  const [username, setUsername] = useState("");
-  const [bio, setBio] = useState("");
-  const [interestedLanguages, setInterestedLanguages] = useState<string[]>([]);
-  const [dailyGoal, setDailyGoal] = useState("100");
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: "",
+      username: "",
+      bio: "",
+      dailyGoal: "100",
+      interestedLanguages: [],
+    },
+  });
+
+  const interestedLanguages = watch("interestedLanguages");
 
   useEffect(() => {
     if (profile) {
-      setName(profile.name || "");
-      setUsername(profile.username || "");
-      setBio(profile.bio || "");
-      setInterestedLanguages(profile.interestedLanguages || []);
-      setDailyGoal(String(profile.dailyGoal || 100));
+      reset({
+        name: profile.name,
+        username: profile.username || "",
+        bio: profile.bio || "",
+        dailyGoal: String(profile.dailyGoal || 100),
+        interestedLanguages: profile.interestedLanguages || [],
+      });
     }
-  }, [profile]);
+  }, [profile, reset]);
 
   const toggleLanguage = (langId: string) => {
-    if (interestedLanguages.includes(langId)) {
-      setInterestedLanguages(prev => prev.filter(id => id !== langId));
+    const current = interestedLanguages || [];
+    if (current.includes(langId)) {
+      setValue(
+        "interestedLanguages",
+        current.filter((id) => id !== langId)
+      );
     } else {
-      setInterestedLanguages(prev => [...prev, langId]);
+      setValue("interestedLanguages", [...current, langId]);
     }
   };
 
-  const handleDailyGoalChange = (value: string) => {
-    // Only allow numbers
-    const numericValue = value.replace(/[^0-9]/g, '');
-    
-    if (numericValue === '') {
-      setDailyGoal('');
-      return;
-    }
-    
-    const num = parseInt(numericValue);
-    // Limit to maximum 1000
-    if (num > 1000) {
-      setDailyGoal('1000');
-    } else {
-      setDailyGoal(numericValue);
-    }
-  };
-
-  const handleSave = async () => {
-    const goalValue = parseInt(dailyGoal) || 100;
-    
-    // Validate daily goal
-    if (goalValue < 10 || goalValue > 1000) {
-      showAlert({
-        title: "Erro de Validação",
-        message: "A meta diária deve estar entre 10 e 1000 XP.",
-      });
-      return;
-    }
-
+  const onSubmit = async (data: ProfileFormValues) => {
     await updateProfile({
-      name,
-      username: username || undefined,
-      bio: bio || undefined,
-      interestedLanguages,
-      dailyGoal: goalValue,
+      name: data.name,
+      username: data.username || undefined,
+      bio: data.bio || undefined,
+      interestedLanguages: data.interestedLanguages,
+      dailyGoal: parseInt(data.dailyGoal),
     })
       .then(async () => {
         try {
@@ -168,15 +180,9 @@ export default function EditProfileScreen() {
                 source={{ uri: profile.profilePicture }}
                 style={styles.avatar}
               />
-              {/*<View style={styles.cameraIconContainer}>
-                <Camera color="white" size={16} />
-              </View>*/}
             </View>
             <View style={styles.avatarTextContainer}>
               <Text style={styles.avatarTitle}>Foto do Perfil</Text>
-              {/*<Text style={styles.avatarSubtitle}>
-                Clique no ícone para alterar sua foto
-              </Text>*/}
             </View>
           </View>
         </View>
@@ -188,28 +194,43 @@ export default function EditProfileScreen() {
             <Text style={styles.sectionTitle}>Informações Pessoais</Text>
           </View>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.label}>Nome Completo</Text>
-            <TextInput
-              style={styles.input}
-              value={name}
-              onChangeText={setName}
-              placeholder="Seu nome completo"
-              placeholderTextColor={colors.text + "80"}
-            />
-          </View>
+          <Controller
+            control={control}
+            name="name"
+            render={({ field: { onChange, value } }) => (
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Nome Completo</Text>
+                <TextInput
+                  style={styles.input}
+                  value={value}
+                  onChangeText={onChange}
+                  placeholder="Seu nome completo"
+                  placeholderTextColor={colors.text + "80"}
+                />
+                {errors.name && (
+                  <Text style={styles.errorText}>{errors.name.message}</Text>
+                )}
+              </View>
+            )}
+          />
 
-          <View style={styles.formGroup}>
-            <Text style={styles.label}>Nome de Usuário</Text>
-            <TextInput
-              style={styles.input}
-              value={username}
-              onChangeText={setUsername}
-              placeholder="seu_usuario"
-              placeholderTextColor={colors.text + "80"}
-              autoCapitalize="none"
-            />
-          </View>
+          <Controller
+            control={control}
+            name="username"
+            render={({ field: { onChange, value } }) => (
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Nome de Usuário</Text>
+                <TextInput
+                  style={styles.input}
+                  value={value}
+                  onChangeText={onChange}
+                  placeholder="seu_usuario"
+                  placeholderTextColor={colors.text + "80"}
+                  autoCapitalize="none"
+                />
+              </View>
+            )}
+          />
 
           <View style={styles.formGroup}>
             <Text style={styles.label}>E-mail</Text>
@@ -219,35 +240,48 @@ export default function EditProfileScreen() {
             </View>
           </View>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.label}>Bio</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              value={bio}
-              onChangeText={setBio}
-              placeholder="Conte um pouco sobre você..."
-              placeholderTextColor={colors.text + "80"}
-              multiline
-              numberOfLines={3}
-            />
-          </View>
+          <Controller
+            control={control}
+            name="bio"
+            render={({ field: { onChange, value } }) => (
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Bio</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  value={value}
+                  onChangeText={onChange}
+                  placeholder="Conte um pouco sobre você..."
+                  placeholderTextColor={colors.text + "80"}
+                  multiline
+                  numberOfLines={3}
+                />
+              </View>
+            )}
+          />
 
-          <View style={styles.formGroup}>
-            <Text style={styles.label}>Meta Diária de XP</Text>
-            <TextInput
-              style={styles.input}
-              value={dailyGoal}
-              onChangeText={handleDailyGoalChange}
-              placeholder="100"
-              placeholderTextColor={colors.text + "80"}
-              keyboardType="number-pad"
-              maxLength={4}
-            />
-            <Text style={styles.hint}>Entre 10 e 1000 XP por dia</Text>
-          </View>
+          <Controller
+            control={control}
+            name="dailyGoal"
+            render={({ field: { onChange, value } }) => (
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Meta Diária de XP</Text>
+                <TextInput
+                  style={styles.input}
+                  value={value}
+                  onChangeText={onChange}
+                  placeholder="100"
+                  placeholderTextColor={colors.text + "80"}
+                  keyboardType="number-pad"
+                  maxLength={4}
+                />
+                {errors.dailyGoal && (
+                  <Text style={styles.errorText}>{errors.dailyGoal.message}</Text>
+                )}
+                <Text style={styles.hint}>Entre 10 e 1000 XP por dia</Text>
+              </View>
+            )}
+          />
         </View>
-
-
 
         {/* Language Selection */}
         <View style={styles.section}>
@@ -258,7 +292,7 @@ export default function EditProfileScreen() {
           <Text style={styles.label}>Selecione as linguagens</Text>
           <View style={styles.languagesGrid}>
             {references?.languages.map((lang) => {
-              const isSelected = interestedLanguages.includes(lang.id);
+              const isSelected = interestedLanguages?.includes(lang.id);
               return (
                 <TouchableOpacity
                   key={lang.id}
@@ -283,7 +317,11 @@ export default function EditProfileScreen() {
                     {lang.name}
                   </Text>
                   {isSelected && (
-                    <Check size={16} color={lang.color} style={{ marginLeft: "auto" }} />
+                    <Check
+                      size={16}
+                      color={lang.color}
+                      style={{ marginLeft: "auto" }}
+                    />
                   )}
                 </TouchableOpacity>
               );
@@ -333,7 +371,7 @@ export default function EditProfileScreen() {
         <View style={styles.actionButtons}>
           <TouchableOpacity
             style={styles.saveButton}
-            onPress={handleSave}
+            onPress={handleSubmit(onSubmit)}
             disabled={isPending}
           >
             <Text style={styles.saveButtonText}>
@@ -467,6 +505,11 @@ const getStyles = (colors: any) =>
       fontWeight: "600",
       color: colors.text,
       marginBottom: 8,
+    },
+    errorText: {
+      color: "#ff6b6b",
+      fontSize: 12,
+      marginTop: 4,
     },
     hint: {
       fontSize: 12,
