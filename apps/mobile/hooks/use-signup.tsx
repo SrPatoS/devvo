@@ -8,8 +8,6 @@ interface SignupCredentials {
   email: string;
   password: string;
   name: string;
-  difficultyLevel: string;
-  interestedLanguages: string[];
 }
 
 export function useSignup() {

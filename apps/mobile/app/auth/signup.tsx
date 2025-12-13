@@ -36,7 +36,7 @@ export default function SignupScreen() {
     resolver: zodResolver(signupSchema),
   });
 
-  const { isPending, error, isSuccess } = useSignup();
+  const { isPending, error, mutate } = useSignup();
   const router = useRouter();
   const { colors } = useTheme();
   const styles = getStyles(colors);
@@ -46,44 +46,14 @@ export default function SignupScreen() {
   };
 
   const onSubmit = (data: SignupFormValues) => {
-    router.push({
-      pathname: "/auth/difficulty-selection",
-      params: data,
+    mutate(data, {
+      onSuccess: () => {
+        router.push("/auth/difficulty-selection");
+      },
     });
   };
 
-  if (isSuccess) {
-    return (
-      <FloatingBackgroundComponent>
-        <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            padding: 16,
-          }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={{ width: "95%" }}>
-            <View style={styles.logoContainer}>
-              <LogoComponent />
-              <Text style={styles.title}>Conta criada com sucesso!</Text>
-              <Text style={styles.subtitle}>
-                Agora você pode fazer login e começar sua jornada
-              </Text>
-              <Button
-                style={{ width: "100%" }}
-                onPress={() => router.push("/auth/login")}
-              >
-                <Rocket color="white" size={20} style={{ marginRight: 6 }} />
-                <Text style={styles.actionText}>Vamos fazer Login</Text>
-              </Button>
-            </View>
-          </View>
-        </ScrollView>
-      </FloatingBackgroundComponent>
-    );
-  }
+
 
   return (
     <FloatingBackgroundComponent>
