@@ -5,7 +5,7 @@ export const environment = {
   host: process.env.HOST ?? "localhost",
   mongoURI: process.env.MONGO_URI ?? "mongodb://localhost",
   dbName: process.env.DB_NAME ?? "test",
-  isProduction: process.env.NODE_ENV === "production",
+  isProduction: process.env.NODE_ENV === "prod",
   dragonflyHost: process.env.DRAGONFLY_HOST ?? "localhost",
   dragonflyPort: parseInt(process.env.DRAGONFLY_PORT ?? "6379"),
   dragonflyPassword: process.env.DRAGONFLY_PASSWORD ?? undefined,
@@ -30,4 +30,6 @@ export const environment = {
   rabbitURI: `amqp://${process.env.RABBITMQ_USER ?? "guest"}:${process.env.RABBITMQ_PASS ?? "guest"}@${process.env.RABBIT_HOST ?? "localhost"}:${process.env.RABBITMQ_PORT ?? 5672}`,
   rabbitManagementPort: process.env.RABBITMQ_MANAGEMENT_PORT ?? "15672",
   bunIdleTimeout: parseInt(process.env.BUN_IDLE_TIMEOUT ?? "60"),
+  isTest: process.env.NODE_ENV === "test",
+  nodeEnv: process.env.NODE_ENV ?? "dev",
 };

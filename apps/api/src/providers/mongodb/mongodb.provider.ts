@@ -1,12 +1,23 @@
-import type { IProvider } from "../provider.ts";
+import { MongoMemoryServer } from "mongodb-memory-server";
 import * as mongoose from "mongoose";
 import { environment } from "../../environment.ts";
 import { logger } from "../../logger.ts";
+import type { IProvider } from "../provider.ts";
 
 export class MongodbProvider implements IProvider {
+  private memoryServer!: MongoMemoryServer;
+
   async awake() {
+    if (environment.isTest) {
+      this.memoryServer = await MongoMemoryServer.create();
+    }
+
+    const mongoURI = environment.isTest
+      ? this.memoryServer.getUri()
+      : environment.mongoURI;
+
     await mongoose
-      .connect(environment.mongoURI, {
+      .connect(mongoURI, {
         dbName: environment.dbName,
         autoIndex: !environment.isProduction,
         minPoolSize: 5,
@@ -17,8 +28,8 @@ export class MongodbProvider implements IProvider {
       .then(() => {
         logger.info("Connected to MongoDB");
       })
-      .catch((err) => {
-        logger.error("Failed to connect to MongoDB", err);
+      .catch(() => {
+        logger.error("Failed to connect to MongoDB");
       });
   }
 

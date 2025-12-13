@@ -19,6 +19,7 @@
   },
   "scripts": {
     "dev": "bun run --env-file=.env.develop --watch src/main.ts",
+    "test": "bun run --env-file=.env.test --watch src/main.ts",
     "database": "docker compose -f docker-database.yml up -d",
     "cache": "docker compose -f docker-cache.yml up -d",
     "queue": "docker compose -f docker-queue.yml up -d",
@@ -32,7 +33,8 @@
     "build": "bun --env-file=.env.prod build src/main.ts --compile --outfile build/api",
     "benchmark": "locust -f locustfile.py",
     "deploy": "docker compose --env-file=.env.prod -f docker-compose.infra.yml up -d --build",
-    "test": "bun test src/bun.test.ts"
+    "run:test": "bun test src/bun.test.ts",
+    "test:all": "bun test"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",
