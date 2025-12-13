@@ -21,7 +21,6 @@ const generateRandomUser = () => {
 
 describe("User Module Integration Tests (Create User Only)", () => {
   it("should check if API is running (GET /ping)", async () => {
-    console.log(API_KEY);
     try {
       const res = await fetch(`${BASE_URL}/ping`, {
         headers: {
@@ -40,11 +39,6 @@ describe("User Module Integration Tests (Create User Only)", () => {
   it("should create a user successfully (POST /)", async () => {
     const testUser = generateRandomUser();
 
-    console.log(
-      `Tentando criar usuário em ${BASE_URL}/ com payload:`,
-      testUser
-    );
-
     const res = await fetch(`${BASE_URL}/user`, {
       method: "POST",
       headers: {
@@ -54,7 +48,6 @@ describe("User Module Integration Tests (Create User Only)", () => {
       body: JSON.stringify(testUser),
     });
 
-    // Tenta ler o body mesmo se der erro, pra debug
     const bodyText = await res.text();
     let body: any;
     try {
