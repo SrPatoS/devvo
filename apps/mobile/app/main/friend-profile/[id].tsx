@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-  Dimensions,
 } from "react-native";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -19,29 +18,54 @@ import {
   Target, 
   Code,
   UserMinus,
+  UserPlus,
+  Clock,
   TrendingUp
 } from "lucide-react-native";
-import { useFriendProfile, useRemoveFriend } from "@/hooks/use-friendship";
+import { 
+  useFriendProfile, 
+  useRemoveFriend, 
+  useSendFriendRequest, 
+} from "@/hooks/use-friendship";
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useReferences } from "@/hooks/use-references";
 import { IconComponent } from "@/components/icons/icon.component";
+import { useUserProfile } from "@/hooks/use-user-profile";
 
 export default function FriendProfileScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  // const { user } = useAuth(); // Removed
+  const { data: currentUser } = useUserProfile();
   const { showAlert, AlertComponent } = useCustomAlert();
 
   const { 
     data: profile, 
     isLoading, 
-    error 
+    error,
+    refetch 
   } = useFriendProfile(id as string);
   
   const { data: references } = useReferences();
 
   const removeFriendMutation = useRemoveFriend();
+  const sendRequestMutation = useSendFriendRequest();
+  // const acceptRequestMutation = useAcceptRequest();
+
+  const handleSendRequest = async () => {
+    try {
+      await sendRequestMutation.mutateAsync(profile!.id);
+      showAlert({ title: "Sucesso", message: "Solicitação de amizade enviada!" });
+      refetch();
+    } catch (error: any) {
+      showAlert({ 
+        title: "Erro", 
+        message: error.response?.data?.message || "Erro ao enviar solicitação." 
+      });
+    }
+  };
 
   const handleRemoveFriend = () => {
     showAlert({
@@ -59,7 +83,7 @@ export default function FriendProfileScreen() {
               showAlert({ 
                 title: "Sucesso", 
                 message: "Amigo removido.",
-                buttons: [{ text: "Ok", onPress: () => router.back() }]
+                buttons: [{ text: "Ok", onPress: () => refetch() }]
               });
             } catch (error: any) {
               showAlert({ 
@@ -92,15 +116,46 @@ export default function FriendProfileScreen() {
     );
   }
 
+  const isSelf = currentUser?.id === profile.id;
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.headerTop}>
         <TouchableOpacity onPress={() => router.back()} style={styles.iconButton}>
           <ArrowLeft color={colors.text} size={24} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={handleRemoveFriend} style={styles.iconButton}>
-          <UserMinus color={colors.text} size={24} />
-        </TouchableOpacity>
+        
+        {!isSelf && (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {profile.friendshipStatus === 'friends' && (
+              <TouchableOpacity onPress={handleRemoveFriend} style={styles.iconButton}>
+                <UserMinus color={colors.text} size={24} />
+              </TouchableOpacity>
+            )}
+            
+            {profile.friendshipStatus === 'none' && (
+              <TouchableOpacity onPress={handleSendRequest} style={[styles.iconButton, { backgroundColor: colors.primary }]}>
+                {sendRequestMutation.isPending ? (
+                    <ActivityIndicator size="small" color="white" />
+                ) : (
+                    <UserPlus color="white" size={24} />
+                )}
+              </TouchableOpacity>
+            )}
+
+            {profile.friendshipStatus === 'pending' && (
+               <View style={[styles.iconButton, { opacity: 0.7 }]}>
+                 <Clock color={colors.text} size={24} />
+               </View>
+            )}
+
+             {profile.friendshipStatus === 'received' && (
+               <View style={[styles.iconButton, { opacity: 0.7 }]}>
+                 <Text style={{ color: colors.text, fontSize: 10 }}>Recebida</Text>
+               </View>
+            )}
+          </View>
+        )}
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>

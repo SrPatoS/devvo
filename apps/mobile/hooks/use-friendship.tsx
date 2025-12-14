@@ -43,6 +43,7 @@ export interface FriendProfile extends Friend {
   stars: number;
   interestedLanguages: string[];
   dailyGoal: number;
+  friendshipStatus: "none" | "friends" | "pending" | "received";
   activityStats: {
     dailyXp: number;
     dailyGoal: number;

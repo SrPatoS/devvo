@@ -18,6 +18,7 @@ export interface UserProfile {
   interestedLanguages: string[];
   difficultyLevel: string;
   dailyGoal: number;
+  nextLevelXp?: number | null;
 }
 
 async function fetchUserProfile(): Promise<UserProfile> {

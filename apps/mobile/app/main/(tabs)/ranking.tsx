@@ -1,15 +1,152 @@
 import { useTheme } from "@react-navigation/native";
-import { Clock, Trophy } from "lucide-react-native";
+import {
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  TrendingUp,
+  Trophy,
+} from "lucide-react-native";
 import React, { useCallback, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import {
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 
 import { RankingSkeleton } from "@/components/ui/ranking-skeleton.component";
 
-import { LeaderboardEntry, useLeaderboard } from "@/hooks/use-leaderboard";
+import {
+  LeaderboardEntry,
+  LeaderboardResponse,
+  useLeaderboard,
+} from "@/hooks/use-leaderboard";
+
+const RankingStatusBanner = ({ data }: { data: LeaderboardResponse }) => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
+  const user = data.ranking.find((r) => r.rank === data.userRank);
+
+  if (!user) return null;
+
+  let message = "";
+  let subMessage = "";
+  let type: "success" | "warning" | "danger" | "info" = "info";
+  let Icon = TrendingUp;
+
+  const xpNeeded =
+    data.nextLeagueMinXp !== undefined && data.userTotalXp !== undefined
+      ? Math.max(0, data.nextLeagueMinXp - data.userTotalXp)
+      : 0;
+
+  // Lógica de Promoção
+  if (data.promotionCutoff > 0) {
+    if (user.rank <= data.promotionCutoff) {
+        // Está na zona de promoção (Rank)
+        if (xpNeeded > 0) {
+            // MAS falta XP Total
+            type = "warning";
+            Icon = AlertTriangle;
+            message = "Falta XP para garantir a promoção!";
+            subMessage = `Você tem a posição, mas precisa de +${xpNeeded} XP Total.`;
+        } else {
+             // Tem Rank E XP
+            type = "success";
+            Icon = CheckCircle;
+            message = "Você está na zona de promoção!";
+            
+            const firstOut = data.ranking.find(
+                (r) => r.rank === data.promotionCutoff + 1,
+            );
+            if (firstOut) {
+                const diff = user.xp - firstOut.xp;
+                subMessage = `${diff} XP à frente da zona de corte.`;
+            }
+        }
+    } else {
+      // Quer subir (Fora do Rank)
+      const target = data.ranking.find((r) => r.rank === data.promotionCutoff);
+      if (target) {
+        const diff = target.xp - user.xp;
+        
+        type = "info";
+        Icon = TrendingUp;
+
+        if (xpNeeded > 0) {
+           message = "Suba no Ranking e ganhe XP!";
+           subMessage = `Faltam ${diff + 1} XP no Ranking e ${xpNeeded} XP Total.`;
+        } else {
+           message = `Faltam ${diff + 1} XP para subir de rank!`; 
+           subMessage = "Entre no Top 5 para ser promovido.";
+        }
+      }
+    }
+  }
+
+  // Lógica de Rebaixamento (Se não estivermos focados na promoção)
+  if (type !== "success" && type !== "warning" && data.demotionCutoff > 0) {
+    if (user.rank > data.demotionCutoff) {
+      const target = data.ranking.find((r) => r.rank === data.demotionCutoff);
+      if (target) {
+        const diff = target.xp - user.xp;
+        message = "Zona de Rebaixamento!";
+        subMessage = `Ganhe ${diff + 1} XP para se salvar.`;
+        type = "danger";
+        Icon = AlertTriangle;
+      }
+    }
+  }
+
+  const getColors = () => {
+    switch (type) {
+      case "success":
+        return { bg: "#2CB67D20", border: "#2CB67D", text: "#2CB67D" };
+      case "warning":
+        return { bg: "#ff950020", border: "#ff9500", text: "#ff9500" };
+      case "danger":
+        return { bg: "#ff5e3a20", border: "#ff5e3a", text: "#ff5e3a" };
+      case "info":
+      default:
+        return { bg: colors.card, border: colors.primary, text: colors.text };
+    }
+  };
+
+  const theme = getColors();
+
+  return (
+    <View
+      style={[
+        styles.statusBanner,
+        { backgroundColor: theme.bg, borderColor: theme.border },
+      ]}
+    >
+      <View
+        style={[
+            styles.statusIconContainer, 
+            { backgroundColor: type === 'info' ? colors.primary : theme.text }
+        ]}
+      >
+        <Icon size={20} color={type === 'info' ? "white" : "white"} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.statusTitle, { color: theme.text }]}>
+          {message}
+        </Text>
+        {subMessage ? (
+          <Text style={styles.statusSubtitle}>{subMessage}</Text>
+        ) : null}
+      </View>
+    </View>
+  );
+};
 
 const LeagueBanner = ({
   league,
@@ -22,9 +159,9 @@ const LeagueBanner = ({
   const styles = getStyles(colors);
 
   const endDate = new Date(seasonEndsAt);
-  const daysLeft = Math.ceil(
-    (endDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24),
-  );
+  const now = new Date();
+  const diffTime = Math.max(0, endDate.getTime() - now.getTime());
+  const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
   return (
     <LinearGradient
@@ -55,11 +192,13 @@ const RankingItem = ({
   isCurrentUser,
   promotionCutoff,
   demotionCutoff,
+  onPress,
 }: {
   item: LeaderboardEntry;
   isCurrentUser: boolean;
   promotionCutoff?: number;
   demotionCutoff?: number;
+  onPress: () => void;
 }) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
@@ -68,7 +207,9 @@ const RankingItem = ({
   const isDemoting = demotionCutoff && item.rank > demotionCutoff;
 
   return (
-    <View
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.7}
       style={[
         styles.rankingItem,
         isCurrentUser ? styles.rankingItemCurrentUser : undefined,
@@ -105,13 +246,14 @@ const RankingItem = ({
           }
         />
       )}
-    </View>
+    </TouchableOpacity>
   );
 };
 
 export default function RankingScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const router = useRouter();
   const { data, refetch, isLoading } = useLeaderboard();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -154,6 +296,7 @@ export default function RankingScreen() {
                 isCurrentUser={item.rank === data?.userRank}
                 promotionCutoff={data?.promotionCutoff}
                 demotionCutoff={data?.demotionCutoff}
+                onPress={() => router.push(`/main/friend-profile/${item.userId}`)}
               />
             </>
           )}
@@ -161,10 +304,13 @@ export default function RankingScreen() {
             <View style={styles.headerContainer}>
               <Text style={styles.title}>Ranking</Text>
               {data && (
-                <LeagueBanner
-                  league={data.league}
-                  seasonEndsAt={data.seasonEndsAt}
-                />
+                <>
+                  <LeagueBanner
+                    league={data.league}
+                    seasonEndsAt={data.seasonEndsAt}
+                  />
+                  <RankingStatusBanner data={data} />
+                </>
               )}
             </View>
           }
@@ -255,6 +401,33 @@ const getStyles = (colors: any) =>
       color: "white",
       fontSize: 12,
       fontWeight: "600",
+    },
+    // Status Banner
+    statusBanner: {
+      flexDirection: "row",
+      alignItems: "center",
+      padding: 12,
+      borderRadius: 12,
+      borderWidth: 1,
+      gap: 12,
+    },
+    statusIconContainer: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    statusTitle: {
+      fontSize: 14,
+      fontFamily: "SpaceGroteskBold",
+      marginBottom: 2,
+    },
+    statusSubtitle: {
+      fontSize: 12,
+      color: colors.text,
+      opacity: 0.8,
+      fontFamily: "InterRegular",
     },
     listContent: {
       paddingHorizontal: 20,

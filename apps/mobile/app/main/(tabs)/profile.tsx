@@ -112,37 +112,16 @@ const WeeklyActivity = () => {
   );
 };
 
-const Achievements = () => {
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
-  const { data: achievements, isLoading } = useUserAchievements();
-
-  return (
-    <View style={styles.section}>
-      <View style={styles.sectionHeader}>
-        <Trophy color={colors.primary} size={20} />
-        <Text style={styles.sectionTitle}>Conquistas</Text>
-      </View>
-      {isLoading ? (
-        <Text style={styles.loadingText}>Carregando conquistas...</Text>
-      ) : achievements && achievements.length > 0 ? (
-        <View style={styles.achievementsGrid}>
-          {achievements.map((achievement, index) => (
-            <View key={index} style={styles.achievementCard}>
-              <View style={styles.achievementIconContainer}>
-                <IconComponent icon={achievement.icon} />
-              </View>
-              <Text style={styles.achievementLabel}>{achievement.name}</Text>
-            </View>
-          ))}
-        </View>
-      ) : (
-        <Text style={styles.emptyText}>
-          Nenhuma conquista desbloqueada ainda. Continue praticando!
-        </Text>
-      )}
-    </View>
-  );
+const LEVEL_THRESHOLDS: Record<number, number> = {
+  1: 100,
+  2: 300,
+  3: 700,
+  4: 1500,
+  5: 3000,
+  6: 5000,
+  7: 8000,
+  8: 12000,
+  9: 20000,
 };
 
 export default function ProfileScreen() {
@@ -151,7 +130,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { data: profile, isLoading, refetch: refetchProfile } = useUserProfile();
   const { refetch: refetchStats } = useActivityStats();
-  const { refetch: refetchAchievements } = useUserAchievements();
+  const { data: achievements, refetch: refetchAchievements } = useUserAchievements();
   const { data: references } = useReferences();
   const { signOut } = useAuth();
 
@@ -175,11 +154,16 @@ export default function ProfileScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <ProfileSkeleton />
+            <View style={{ marginTop: 20 }}>
+                <ProfileSkeleton />
+            </View>
         </ScrollView>
       </SafeAreaView>
     );
   }
+
+  const nextLevelXp = profile.nextLevelXp || LEVEL_THRESHOLDS[profile.level] || 100;
+  const progressPercent = Math.min(100, (profile.xp / nextLevelXp) * 100);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -188,7 +172,7 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
         }
       >
         <View style={styles.profileHeader}>
@@ -200,13 +184,40 @@ export default function ProfileScreen() {
           {profile.username && (
             <Text style={styles.username}>@{profile.username}</Text>
           )}
+
+          {profile.leagueTitle && (
+            <View style={styles.leagueBadge}>
+              <Trophy size={14} color="#FFD700" />
+              <Text style={styles.leagueText}>{profile.leagueTitle}</Text>
+            </View>
+          )}
+
           {profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
+          
           <TouchableOpacity
             style={styles.editButton}
             onPress={() => router.push("/main/edit-profile")}
           >
             <Text style={styles.editButtonText}>Editar Perfil</Text>
           </TouchableOpacity>
+        </View>
+
+        <View style={styles.levelContainer}>
+            <View style={styles.levelHeader}>
+                <Text style={styles.levelText}>Nível {profile.level}</Text>
+                <Text style={styles.xpText}>{profile.xp} / {nextLevelXp} XP</Text>
+            </View>
+            <View style={styles.progressBarBg}>
+                <View 
+                    style={[
+                        styles.progressBarFill, 
+                        { width: `${progressPercent}%` }
+                    ]} 
+                />
+            </View>
+            <Text style={styles.xpLeftText}>
+                Faltam {Math.max(0, nextLevelXp - profile.xp)} XP para o próximo nível
+            </Text>
         </View>
 
         <View style={styles.statsContainer}>
@@ -218,8 +229,8 @@ export default function ProfileScreen() {
           />
           <StatCard
             icon={Trophy}
-            label="XP Total"
-            value={profile.xp}
+            label="Conquistas"
+            value={achievements?.length || 0}
             color="#7F5AF0"
           />
         </View>
@@ -262,7 +273,34 @@ export default function ProfileScreen() {
           <ChevronRight color={colors.text} size={20} style={{ marginLeft: "auto" }} />
         </TouchableOpacity>
 
-        <Achievements />
+        <View style={styles.section}>
+            <View style={[styles.sectionHeader, { justifyContent: "space-between" }]}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Trophy color={colors.primary} size={20} />
+                    <Text style={styles.sectionTitle}>Conquistas</Text>
+                </View>
+                <TouchableOpacity onPress={() => router.push("/main/achievements")}>
+                    <Text style={{ color: colors.primary, fontFamily: "SpaceGroteskBold", fontSize: 14 }}>Ver Todas</Text>
+                </TouchableOpacity>
+            </View>
+
+            {achievements && achievements.length > 0 ? (
+                <View style={styles.achievementsGrid}>
+                {achievements.slice(0, 6).map((achievement, index) => (
+                    <View key={index} style={styles.achievementCard}>
+                    <View style={styles.achievementIconContainer}>
+                        <IconComponent icon={achievement.icon} />
+                    </View>
+                    <Text style={styles.achievementLabel} numberOfLines={2}>{achievement.name}</Text>
+                    </View>
+                ))}
+                </View>
+            ) : (
+                <Text style={styles.emptyText}>
+                Nenhuma conquista desbloqueada ainda.
+                </Text>
+            )}
+        </View>
         <View style={{ flex: 1, alignItems: "center", marginBottom: 30 }}>
           <TouchableOpacity style={styles.logoutButton} onPress={signOut}>
             <LogOut color={colors.text} size={20} style={{ opacity: 0.7 }} />
@@ -437,10 +475,10 @@ const getStyles = (colors: any) =>
     achievementsGrid: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: 12,
+      justifyContent: "space-between",
     },
     achievementCard: {
-      width: (width - 40 - 32 - 24) / 3,
+      width: "31%",
       aspectRatio: 1,
       backgroundColor: colors.background,
       borderRadius: 12,
@@ -449,6 +487,7 @@ const getStyles = (colors: any) =>
       justifyContent: "center",
       alignItems: "center",
       padding: 8,
+      marginBottom: 12,
     },
     achievementIconContainer: {
       width: 40,
@@ -507,8 +546,66 @@ const getStyles = (colors: any) =>
     },
     historyButtonText: {
       fontSize: 16,
-      fontSize: 16,
       fontFamily: "SpaceGroteskBold",
       color: colors.text,
+    },
+    leagueBadge: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      backgroundColor: colors.card,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 20,
+      marginTop: 8,
+      borderWidth: 1,
+      borderColor: "#FFD700",
+    },
+    leagueText: {
+      fontSize: 12,
+      fontFamily: "SpaceGroteskBold",
+      color: colors.text,
+    },
+    levelContainer: {
+        backgroundColor: colors.card,
+        borderRadius: 16,
+        padding: 16,
+        marginBottom: 20,
+    },
+    levelHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        marginBottom: 8,
+        alignItems: "center",
+    },
+    levelText: {
+        fontSize: 16,
+        fontFamily: "SpaceGroteskBold",
+        color: colors.text,
+    },
+    xpText: {
+        fontSize: 12,
+        color: colors.text,
+        opacity: 0.7,
+        fontFamily: "InterMedium",
+    },
+    progressBarBg: {
+        height: 12,
+        backgroundColor: colors.border,
+        borderRadius: 6,
+        overflow: "hidden",
+    },
+    progressBarFill: {
+        height: "100%",
+        backgroundColor: "#2CB67D",
+        borderRadius: 6,
+    },
+    xpLeftText: {
+        marginTop: 8,
+        fontSize: 12,
+        color: colors.text,
+        opacity: 0.6,
+        textAlign: "center",
+        fontFamily: "InterRegular",
     },
   });

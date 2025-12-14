@@ -4,6 +4,7 @@ import { environment } from "@/environment/environment";
 import api from "@/libs/axios";
 
 export interface LeaderboardEntry {
+  userId: string;
   name: string;
   profilePicture: string;
   xp: number;
@@ -17,6 +18,9 @@ export interface LeaderboardResponse {
   userRank: number;
   promotionCutoff: number;
   demotionCutoff: number;
+  userTotalXp?: number;
+  nextLeagueMinXp?: number;
+  currentLeagueMaxXp?: number;
 }
 
 async function fetchLeaderboard(): Promise<LeaderboardResponse> {
