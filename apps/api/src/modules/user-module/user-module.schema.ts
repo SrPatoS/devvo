@@ -39,6 +39,7 @@ export const UserModuleSchema: SchemaDefinition = {
   interestedLanguages: { type: [String], default: [] },
   pushToken: { type: String, default: null },
   dailyGoal: { type: Number, default: 100, min: 10, max: 1000 },
+  points: { type: Number, default: 0 },
 };
 
 export type UserModule = {
@@ -63,6 +64,7 @@ export type UserModule = {
   interestedLanguages: string[];
   pushToken: string | null;
   dailyGoal: number;
+  points: number;
 } & BaseProperties;
 
 export const UserModuleModel = applicationModel<UserModule>(
