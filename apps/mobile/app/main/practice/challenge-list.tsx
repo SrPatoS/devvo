@@ -1,5 +1,5 @@
 import { useTheme } from "@react-navigation/native";
-import { ChevronLeft, Zap } from "lucide-react-native";
+import { ChevronLeft, Zap, CheckCircle2 } from "lucide-react-native";
 import React from "react";
 import { FlatList, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -65,7 +65,10 @@ export default function ChallengeListScreen() {
                    <Zap color={colors.primary} size={24} />
                 </View>
                 <View style={styles.cardInfo}>
-                    <Text style={styles.cardTitle}>{item.title}</Text>
+                    <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
+                        <Text style={styles.cardTitle}>{item.title}</Text>
+                        {item.isCompleted && <CheckCircle2 size={20} color="#4ade80" />}
+                    </View>
                     <Text style={styles.cardDesc}>{item.description}</Text>
                     <View style={styles.badges}>
                         <View style={styles.badge}>

@@ -9,6 +9,8 @@ export interface SandboxChallenge {
   difficultyId: string;
   points: number;
   initialCode?: string;
+  difficulty?: { title: string };
+  isCompleted?: boolean;
 }
 
 export function useSandboxChallenges(language?: string) {

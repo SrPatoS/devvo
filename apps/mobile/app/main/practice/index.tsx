@@ -60,7 +60,12 @@ export default function PracticeHubScreen() {
                 <Code color={colors.primary} size={32} />
             </View>
             <View style={styles.cardInfo}>
-                <Text style={styles.languageName}>{item.name}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={styles.languageName}>{item.name}</Text>
+                    <View style={{ backgroundColor: colors.primary, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, marginLeft: 8 }}>
+                         <Text style={{ color: '#fff', fontSize: 10, fontFamily: 'SpaceGroteskBold' }}>BETA</Text>
+                    </View>
+                </View>
                 <Text style={styles.cardDesc}>Desafios de algoritmos e lógica</Text>
             </View>
             <View style={styles.arrowContainer}>

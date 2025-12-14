@@ -1,6 +1,7 @@
-import { Image } from "expo-image";
 import React, { useEffect, useMemo } from "react";
 import { Animated, StyleSheet } from "react-native";
+
+import { Image } from "expo-image";
 
 export function AnimatedSplashScreen({
   onAnimationComplete,
@@ -22,12 +23,7 @@ export function AnimatedSplashScreen({
   }, [isAppReady, opacity, onAnimationComplete]);
 
   return (
-    <Animated.View
-      style={[
-        styles.container,
-        { opacity },
-      ]}
-    >
+    <Animated.View style={[styles.container, { opacity }]}>
       <Image
         source={require("@/assets/images/splash-icon.png")}
         style={styles.image}
@@ -40,7 +36,7 @@ export function AnimatedSplashScreen({
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "#2f95dc", // Matches app.json background
+    backgroundColor: "#0F0F0F", // Matches app.json background
     alignItems: "center",
     justifyContent: "center",
     zIndex: 1000,

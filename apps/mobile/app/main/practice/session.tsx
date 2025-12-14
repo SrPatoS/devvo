@@ -15,7 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { CodeEditor } from "@/components/ui/code-editor.component";
-import { useRunCode } from "@/hooks/use-run-code";
+import { useSubmitChallenge } from "@/hooks/use-submit-challenge";
 import { useSounds } from "@/contexts/sound.context";
 import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 
@@ -35,7 +35,7 @@ export default function PracticeSessionScreen() {
   const { playSound } = useSounds();
   
   const params = useLocalSearchParams();
-  const { challengeTitle, languageId, languageName, initialCode } = params;
+  const { challengeTitle, languageId, languageName, initialCode, challengeId } = params;
   
   // Mapping our language names to Piston API language names
   const pistonLanguage = (languageName as string)?.toLowerCase() || 'javascript';
@@ -44,28 +44,24 @@ export default function PracticeSessionScreen() {
   const [output, setOutput] = useState("");
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
-  const { mutate: executeCode, isPending: isRunning } = useRunCode();
+  const { mutate: submitChallenge, isPending: isRunning } = useSubmitChallenge();
 
   const handleRunCode = () => {
     setStatus('idle');
     setOutput("");
 
-    executeCode(
-      { language: pistonLanguage, code },
+    submitChallenge(
+      { challengeId: challengeId as string, language: pistonLanguage, code },
       {
         onSuccess: (result) => {
-          if (result.stdout) {
-            setOutput(result.stdout);
+          if (result.success) {
+            setOutput((result.output ? result.output + "\n\n" : "") + `✅ ${result.message} (+${result.pointsAwarded} pts)`);
             setStatus('success');
-            if (result.code === 0) {
-              playSound("success");
-            }
-          } else if (result.stderr) {
-            setOutput(result.stderr);
-            setStatus('error');
+            playSound("success");
           } else {
-            setOutput("Programa executado sem saída.");
-            setStatus('success');
+             // Test Failed
+             setOutput((result.output ? result.output + "\n\n" : "") + `❌ ${result.message}`);
+             setStatus('error');
           }
         },
         onError: (error: any) => {

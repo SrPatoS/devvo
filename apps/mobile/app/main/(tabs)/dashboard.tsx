@@ -127,7 +127,12 @@ const PracticeButton = ({ onPress }: { onPress: () => void }) => {
             <Code color="white" size={24} />
         </View>
         <View style={{ flex: 1 }}>
-            <Text style={styles.practiceTitle}>Pratique Agora</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={styles.practiceTitle}>Pratique Agora</Text>
+                <View style={{ backgroundColor: 'white', borderRadius: 4, paddingHorizontal: 4, paddingVertical: 2 }}>
+                    <Text style={{ color: '#7F5AF0', fontSize: 10, fontFamily: 'SpaceGroteskBold' }}>BETA</Text>
+                </View>
+            </View>
             <Text style={styles.practiceSubtitle}>Desafios de código rápidos</Text>
         </View>
         <ChevronRight color="white" size={24} />
