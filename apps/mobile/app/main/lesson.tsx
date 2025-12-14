@@ -7,6 +7,8 @@ import {
     FileText,
     Lightbulb,
     Play,
+    Square,
+    Volume2
 } from "lucide-react-native";
 import React from "react";
 import {
@@ -29,8 +31,9 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useLessonByUnit } from "@/hooks/use-lesson-by-unit";
 import { ContentBlock, Unit } from "@/hooks/use-unit";
+import { useTextToSpeech } from "@/hooks/use-text-to-speech";
 
-const FormattedText = ({ text, baseStyle, boldStyle, codeStyle }) => {
+const FormattedText = ({ text, baseStyle, boldStyle, codeStyle }: { text: string; baseStyle?: any; boldStyle?: any; codeStyle?: any }) => {
   const parts = text.split(/(\*\*.*?\*\*|`.*?`)/g).filter(Boolean);
 
   return (
@@ -65,6 +68,7 @@ export default function LessonPage() {
   const colorScheme = useColorScheme();
   const styles = getStyles(colors, unitData.color);
   const { showAlert, AlertComponent } = useCustomAlert();
+  const { isSpeaking, toggle } = useTextToSpeech();
 
   const navigateToPractice = () => {
     router.push({
@@ -167,6 +171,25 @@ export default function LessonPage() {
                   {lesson.title}
                 </Text>
               </View>
+              <TouchableOpacity
+                onPress={() => {
+                   const textToRead = [
+                     lesson.title,
+                     "Teoria",
+                     ...lesson.content.map(b => typeof b.content === 'string' ? b.content.replace(/\*\*/g, '').replace(/`/g, '') : ''),
+                     lesson.tips.length > 0 ? "Dicas Importantes" : "",
+                     ...lesson.tips
+                   ].join(". ");
+                   toggle(textToRead);
+                }}
+                style={styles.ttsButton}
+              >
+                  {isSpeaking ? (
+                      <Square size={24} color="white" fill="white" />
+                  ) : (
+                      <Volume2 size={24} color="white" />
+                  )}
+              </TouchableOpacity>
             </View>
           </View>
         </View>
@@ -288,6 +311,14 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       padding: 12,
       borderRadius: 16,
       backgroundColor: colors.card,
+    },
+    ttsButton: {
+        padding: 8,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginLeft: 8,
+        backgroundColor: 'rgba(255,255,255,0.2)',
+        borderRadius: 12,
     },
     lessonTitle: { color: "white", fontSize: 24, fontWeight: "bold", flex: 1 },
     section: {
