@@ -59,7 +59,7 @@ export class FriendshipSendRequestUseCase {
           await this.notificationProvider.send(
             friend.pushToken,
             "Novo Pedido de Amizade! 👥",
-            `${sender.name} quer ser seu amigo no Rocket Code!`
+            `${sender.name} quer ser seu amigo no Devvo!`
           );
         }
 
@@ -84,7 +84,7 @@ export class FriendshipSendRequestUseCase {
       await this.notificationProvider.send(
         friend.pushToken,
         "Novo Pedido de Amizade! 👥",
-        `${sender.name} quer ser seu amigo no Rocket Code!`
+        `${sender.name} quer ser seu amigo no Devvo!`
       );
     }
 

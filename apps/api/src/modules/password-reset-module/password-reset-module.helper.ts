@@ -84,7 +84,7 @@ export class PasswordResetModuleHelper {
 <body>
   <div class="container">
     <div class="header">
-      <div class="brand">Rocket Code</div>
+      <div class="brand">Devvo</div>
     </div>
 
     <div class="content">
@@ -99,7 +99,7 @@ export class PasswordResetModuleHelper {
     </div>
 
     <div class="footer">
-      <div class="small">Se precisar de ajuda, responda a este e-mail ou contate <strong>rocketcodesuporte@gmail.com</strong></div>
+      <div class="small">Se precisar de ajuda, responda a este e-mail ou contate <strong>devvosuporte@gmail.com</strong></div>
     </div>
   </div>
 </body>
