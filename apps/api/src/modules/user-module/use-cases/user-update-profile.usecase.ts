@@ -12,6 +12,7 @@ export interface UpdateProfileData {
   bio?: string;
   interestedLanguages?: string[];
   dailyGoal?: number;
+  difficultyLevel?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 }
 
 export class UserUpdateProfileUseCase {
@@ -57,6 +58,7 @@ export class UserUpdateProfileUseCase {
     if (data.interestedLanguages !== undefined)
       user.interestedLanguages = data.interestedLanguages;
     if (data.dailyGoal !== undefined) user.dailyGoal = data.dailyGoal;
+    if (data.difficultyLevel !== undefined) user.difficultyLevel = data.difficultyLevel;
 
     await user.save();
 
@@ -102,8 +104,8 @@ export class UserUpdateProfileUseCase {
       console.error("Error invalidating profile cache:", error);
     }
 
-    // If languages were updated, invalidate unit cache too
-    if (data.interestedLanguages !== undefined) {
+    // If languages or difficulty were updated, invalidate unit cache too
+    if (data.interestedLanguages !== undefined || data.difficultyLevel !== undefined) {
       try {
         await this.unitModuleCache.delete(userId);
       } catch (error) {
@@ -137,6 +139,7 @@ export class UserUpdateProfileUseCase {
       bio: user.bio || null,
       interestedLanguages: user.interestedLanguages || [],
       dailyGoal: user.dailyGoal,
+      difficultyLevel: user.difficultyLevel,
       profilePicture: avatarUrl,
       level: user.level,
       xp: user.xp,

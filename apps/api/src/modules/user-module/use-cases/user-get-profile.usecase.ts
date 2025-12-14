@@ -44,6 +44,8 @@ export class UserGetProfileUseCase {
       leagueTitle: user.leagueTitle,
       auth: user.auth,
       interestedLanguages: user.interestedLanguages || [],
+      difficultyLevel: user.difficultyLevel,
+      dailyGoal: user.dailyGoal,
     };
 
     // Store in cache with MEDIUM TTL (5 minutes) - data changes when user updates profile or gains XP/level

@@ -1,8 +1,8 @@
+import { NotFoundError } from "../../../application/error/application.error.ts";
 import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
+import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { UnitModuleCache } from "../unit-module.cache.ts";
 import { UnitModuleModel } from "../unit-module.schema.ts";
-import { UserModuleModel } from "../../user-module/user-module.schema.ts";
-import { NotFoundError } from "../../../application/error/application.error.ts";
 
 export class UnitModuleReadUseCase {
   private readonly unitModuleCache: UnitModuleCache;
@@ -11,8 +11,8 @@ export class UnitModuleReadUseCase {
     this.unitModuleCache = new UnitModuleCache();
   }
 
-  async handle(userId: string) {
-    const cacheKey = userId;
+  async handle(userId: string, languageId?: string) {
+    const cacheKey = languageId ? `${userId}:${languageId}` : userId;
 
     // Try to get from cache first
     const cachedData = await this.unitModuleCache.get(cacheKey);
@@ -26,14 +26,20 @@ export class UnitModuleReadUseCase {
       throw new NotFoundError({ message: "Usuário não encontrado." });
     }
 
-    // If not in cache, fetch from database with filtering
+    const matchQuery: any = {
+      isActive: true,
+      difficultyLevel: user.difficultyLevel,
+    };
+
+    if (languageId) {
+      matchQuery.languageId = languageId;
+    } else {
+      matchQuery.languageId = { $in: user.interestedLanguages };
+    }
+
     const units = await UnitModuleModel.aggregate([
       {
-        $match: {
-          isActive: true,
-          difficultyLevel: user.difficultyLevel,
-          language: { $in: user.interestedLanguages },
-        },
+        $match: matchQuery,
       },
       { $sort: { order: 1 } },
       {
@@ -76,12 +82,12 @@ export class UnitModuleReadUseCase {
           description: 1,
           difficultyLevel: 1,
           language: 1,
+          languageId: 1,
           progress: { $ifNull: [{ $first: "$result.score" }, 0] },
         },
       },
     ]).exec();
 
-    // Calculate status based on prerequisites
     for (const unit of units) {
       if (!unit.prerequisiteUnitId) {
         unit.status = unit.completed ? "completed" : "available";
@@ -95,22 +101,8 @@ export class UnitModuleReadUseCase {
       }
     }
 
-    const lastCompletedIndex = units
-      .map((u) => u.status)
-      .lastIndexOf("completed");
+    await this.unitModuleCache.set(cacheKey, units, CacheTTL.MEDIUM);
 
-    let startIndex = lastCompletedIndex >= 0 ? lastCompletedIndex : 0;
-    if (lastCompletedIndex === -1) {
-      const firstAvailable = units.findIndex((u) => u.status === "available");
-      startIndex = firstAvailable !== -1 ? firstAvailable : 0;
-    }
-
-    const nextIndex = startIndex + 1;
-    const result = units.slice(startIndex, nextIndex + 5);
-
-    // Store in cache with MEDIUM TTL (5 minutes)
-    await this.unitModuleCache.set(cacheKey, result, CacheTTL.MEDIUM);
-
-    return result;
+    return units;
   }
 }

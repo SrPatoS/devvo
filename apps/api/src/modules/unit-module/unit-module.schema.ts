@@ -14,6 +14,7 @@ const unitModuleSchema: SchemaDefinition = {
     required: true,
   },
   language: { type: String, required: true },
+  languageId: { type: String, required: true },
 };
 
 export type UnitModule = {
@@ -26,6 +27,7 @@ export type UnitModule = {
   order: number;
   difficultyLevel: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
   language: string;
+  languageId: string;
 };
 
 export type UnitStatus = "locked" | "available" | "in-progress" | "completed";
