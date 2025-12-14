@@ -152,7 +152,7 @@ export default function Modules() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const onNavigateToPractice = () => {
-    router.push("/main/practice" as any);
+    router.push("/main/sandbox" as any);
   };
 
   // Filter languages that the user is interested in

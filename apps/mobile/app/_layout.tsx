@@ -30,7 +30,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { AnimatedSplashScreen } from "@/components/ui/animated-splash-screen.component";
 import { useColorScheme } from "@/components/useColorScheme";
 
-import { usePushNotifications } from "@/hooks/use-push-notifications";
+import { usePushNotifications, requestNotificationPermissionsEarly } from "@/hooks/use-push-notifications";
 import { useSession } from "@/hooks/use-session";
 
 export { ErrorBoundary } from "expo-router";
@@ -56,6 +56,10 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) {
       SplashScreen.hideAsync();
+      // Request notification permissions during splash screen
+      requestNotificationPermissionsEarly().catch(err => {
+        console.log("Error requesting notification permissions:", err);
+      });
     }
   }, [loaded]);
 
@@ -146,7 +150,7 @@ function RootLayoutNav() {
               contentStyle: { backgroundColor: "transparent" },
             }}
           />
-          <Stack.Screen name="main/practice" options={{ headerShown: false }} />
+          <Stack.Screen name="main/sandbox" options={{ headerShown: false }} />
         </Stack>
       </ThemeProvider>
     </ErrorProvider>

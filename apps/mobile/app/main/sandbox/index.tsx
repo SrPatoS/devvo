@@ -52,7 +52,7 @@ export default function PracticeHubScreen() {
             style={styles.card}
             activeOpacity={0.7}
             onPress={() => router.push({
-                pathname: "/main/practice/challenge-list",
+                pathname: "/main/sandbox/challenge-list",
                 params: { languageId: item.id, languageName: item.name }
             })}
           >

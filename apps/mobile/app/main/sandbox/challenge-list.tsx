@@ -24,7 +24,7 @@ export default function ChallengeListScreen() {
 
   const handleChallengePress = (challenge: any) => {
     router.push({
-        pathname: "/main/practice/session",
+        pathname: "/main/sandbox/session",
         params: { 
             challengeId: challenge._id,
             challengeTitle: challenge.title, 
