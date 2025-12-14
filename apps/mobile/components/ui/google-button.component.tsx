@@ -10,6 +10,7 @@ import { useGoogleAuth } from "@/hooks/use-google-auth";
 interface ButtonProps {
   onPress?: () => void;
   onSuccess?: () => void;
+  onBeforeSignIn?: () => boolean | Promise<boolean>;
 }
 
 export function GoogleButtonComponent(props: ButtonProps) {
@@ -19,6 +20,11 @@ export function GoogleButtonComponent(props: ButtonProps) {
   const { showAlert, AlertComponent } = useCustomAlert();
 
   const onGoogleSignIn = async () => {
+    if (props.onBeforeSignIn) {
+      const canProceed = await props.onBeforeSignIn();
+      if (!canProceed) return;
+    }
+
     await handlerSingIn(props.onSuccess, (message: string) => {
       showAlert({
         title: "Erro",

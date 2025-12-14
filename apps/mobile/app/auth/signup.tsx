@@ -1,7 +1,7 @@
-import { Lock, Mail, Rocket, User } from "lucide-react-native";
+import { Lock, Mail, Rocket, User, Check } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { useTheme } from "@react-navigation/native";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,6 +23,9 @@ const signupSchema = z.object({
   password: z
     .string({ message: "Senha obrigatória" })
     .min(6, "Senha deve ter no mínimo 6 caracteres"),
+  acceptTerms: z.literal(true, {
+    errorMap: () => ({ message: "Você deve aceitar os termos" }),
+  }),
 });
 
 type SignupFormValues = z.infer<typeof signupSchema>;
@@ -31,9 +34,14 @@ export default function SignupScreen() {
   const {
     control,
     handleSubmit,
+    getValues,
+    setError,
     formState: { errors },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
+    defaultValues: {
+      acceptTerms: false, // Default to unchecked
+    } as any,
   });
 
   const { isPending, error, mutate } = useSignup();
@@ -46,14 +54,15 @@ export default function SignupScreen() {
   };
 
   const onSubmit = (data: SignupFormValues) => {
-    mutate(data, {
+    // Exclude acceptTerms from API payload if needed, or backend ignores it.
+    // Usually valid to send or just ignore.
+    const { acceptTerms, ...payload } = data;
+    mutate(payload, {
       onSuccess: () => {
         router.push("/auth/difficulty-selection");
       },
     });
   };
-
-
 
   return (
     <FloatingBackgroundComponent>
@@ -135,6 +144,35 @@ export default function SignupScreen() {
             )}
           />
 
+          <Controller
+            control={control}
+            name="acceptTerms"
+            render={({ field: { onChange, value } }) => (
+              <View style={{ marginBottom: 16 }}>
+                <View style={styles.termsContainer}>
+                  <TouchableOpacity
+                    style={[styles.checkbox, value && styles.checkboxChecked]}
+                    onPress={() => onChange(!value)}
+                    activeOpacity={0.7}
+                  >
+                    {value && <Check size={14} color="white" />}
+                  </TouchableOpacity>
+                  <Text style={styles.termsText}>
+                    Li e concordo com os{" "}
+                    <Link href="/main/privacy" asChild>
+                      <Text style={styles.termsLink}>Termos de Uso e Privacidade</Text>
+                    </Link>
+                  </Text>
+                </View>
+                {errors.acceptTerms && (
+                  <Text style={[styles.errorText, { marginLeft: 0 }]}>
+                    {errors.acceptTerms.message}
+                  </Text>
+                )}
+              </View>
+            )}
+          />
+
           {error && <ErrorComponent message={error.response?.data.message} />}
 
           <Button
@@ -152,7 +190,20 @@ export default function SignupScreen() {
             <View style={styles.divider} />
           </View>
 
-          <GoogleButtonComponent onSuccess={onSuccessLogin} />
+          <GoogleButtonComponent
+            onSuccess={onSuccessLogin}
+            onBeforeSignIn={() => {
+              const accepted = getValues("acceptTerms");
+              if (!accepted) {
+                setError("acceptTerms", {
+                  type: "manual",
+                  message: "Você deve aceitar os termos",
+                });
+                return false; // Prevent login
+              }
+              return true; // Allow login
+            }}
+          />
 
           <Text style={styles.loginText}>
             Já tem uma conta?{" "}
@@ -202,4 +253,34 @@ const getStyles = (colors: any) =>
     dividerText: { marginHorizontal: 8, color: colors.text, opacity: 0.7, fontFamily: "InterRegular" },
     loginText: { color: colors.text, textAlign: "center", marginTop: 10, opacity: 0.7, fontFamily: "InterRegular" },
     loginLink: { color: colors.primary, textDecorationLine: "underline", fontFamily: "InterMedium" },
+    termsContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        width: '100%',
+    },
+    checkbox: {
+        width: 20,
+        height: 20,
+        borderRadius: 4,
+        borderWidth: 2,
+        borderColor: colors.text,
+        marginRight: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    checkboxChecked: {
+        backgroundColor: colors.primary,
+        borderColor: colors.primary,
+    },
+    termsText: {
+        fontSize: 14,
+        color: colors.text,
+        fontFamily: 'InterRegular',
+        flex: 1,
+    },
+    termsLink: {
+        color: colors.primary,
+        fontFamily: 'InterMedium',
+        textDecorationLine: 'underline',
+    },
   });
