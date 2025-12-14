@@ -302,7 +302,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       alignItems: "center",
       padding: 10,
     },
-    backText: { color: "white", marginLeft: 4 },
+    backText: { color: "white", marginLeft: 4, fontFamily: "SpaceGroteskBold", fontSize: 16 },
     lessonHeader: {
       paddingHorizontal: 16,
     },
@@ -320,7 +320,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
         backgroundColor: 'rgba(255,255,255,0.2)',
         borderRadius: 12,
     },
-    lessonTitle: { color: "white", fontSize: 24, fontWeight: "bold", flex: 1 },
+    lessonTitle: { color: "white", fontSize: 24, fontFamily: "SpaceGroteskBold", flex: 1 },
     section: {
       backgroundColor: colors.card,
       borderColor: colors.border,
@@ -343,32 +343,33 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     sectionTitle: {
       color: colors.text,
       fontSize: 20,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
     sectionSubtitle: {
       color: colors.text,
       opacity: 0.7,
       fontSize: 14,
       marginBottom: 16,
+      fontFamily: "InterRegular",
     },
     heading1: {
       color: colors.text,
       fontSize: 22,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       marginBottom: 8,
       marginTop: 12,
     },
     heading2: {
       color: colors.primary,
       fontSize: 18,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       marginBottom: 8,
       marginTop: 10,
     },
     heading3: {
       color: colors.text,
       fontSize: 16,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       marginBottom: 6,
       marginTop: 8,
     },
@@ -377,6 +378,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       fontSize: 15,
       lineHeight: 24,
       opacity: 0.8,
+      fontFamily: "InterMedium",
     },
     listItemContainer: {
       flexDirection: "row",
@@ -388,6 +390,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       marginRight: 8,
       fontSize: 15,
       lineHeight: 24,
+      fontFamily: "SpaceGroteskBold",
     },
     listItemText: {
       color: colors.text,
@@ -395,15 +398,16 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       fontSize: 15,
       lineHeight: 24,
       flex: 1,
+      fontFamily: "InterMedium",
     },
     boldText: {
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.primary,
     },
     inlineCodeText: {
       backgroundColor: colors.border,
       color: colors.text,
-      fontFamily: "monospace",
+      fontFamily: "JetBrainsMonoRegular",
       borderRadius: 4,
       paddingHorizontal: 5,
       marginHorizontal: 2,
@@ -425,6 +429,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       fontSize: 14,
       flex: 1,
       lineHeight: 20,
+      fontFamily: "InterMedium",
     },
     exampleBox: {
       backgroundColor: colors.background,
@@ -432,14 +437,14 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       padding: 12,
       marginTop: 14,
     },
-    exampleTitle: { color: colors.text, fontWeight: "500", marginBottom: 8 },
+    exampleTitle: { color: colors.text, fontFamily: "SpaceGroteskBold", marginBottom: 8 },
     codeBox: {
       backgroundColor: "#000",
       borderRadius: 12,
       padding: 16,
       marginBottom: 6,
     },
-    codeText: { color: "#49CC02", fontFamily: "monospace", fontSize: 14 },
+    codeText: { color: "#49CC02", fontFamily: "JetBrainsMonoRegular", fontSize: 14 },
     resourceListContainer: {
       gap: 12,
     },
@@ -461,7 +466,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     },
     resourceTitle: {
       color: colors.text,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       fontSize: 15,
       marginBottom: 2,
     },
@@ -469,5 +474,6 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       color: colors.text,
       opacity: 0.7,
       fontSize: 12,
+      fontFamily: "InterRegular",
     },
   });

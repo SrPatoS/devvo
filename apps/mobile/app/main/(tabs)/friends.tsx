@@ -456,7 +456,7 @@ const getStyles = (colors: any) =>
     },
     headerTitle: {
       fontSize: 28,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
     },
     headerSubtitle: {
@@ -464,6 +464,7 @@ const getStyles = (colors: any) =>
       color: colors.text,
       opacity: 0.7,
       marginTop: 4,
+      fontFamily: "InterRegular",
     },
     tabsContainer: {
       flexDirection: "row",
@@ -489,7 +490,7 @@ const getStyles = (colors: any) =>
       fontSize: 10,
       marginTop: 4,
       color: colors.text,
-      fontWeight: "600",
+      fontFamily: "InterMedium",
     },
     activeTabLabel: {
       color: colors.primary,
@@ -509,7 +510,7 @@ const getStyles = (colors: any) =>
     badgeText: {
       color: "white",
       fontSize: 10,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
     content: {
       flex: 1,
@@ -541,19 +542,20 @@ const getStyles = (colors: any) =>
     },
     friendName: {
       fontSize: 16,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
     },
     friendLevel: {
       fontSize: 14,
       color: colors.text,
       opacity: 0.7,
+      fontFamily: "InterRegular",
     },
     friendLeague: {
       fontSize: 12,
       color: colors.primary,
-      fontWeight: "600",
       marginTop: 2,
+      fontFamily: "InterMedium",
     },
     searchContainer: {
       flexDirection: "row",
@@ -573,6 +575,7 @@ const getStyles = (colors: any) =>
       flex: 1,
       fontSize: 16,
       color: colors.text,
+      fontFamily: "InterMedium",
     },
     addButton: {
       backgroundColor: colors.primary,
@@ -591,7 +594,7 @@ const getStyles = (colors: any) =>
     statusText: {
       fontSize: 12,
       color: "white",
-      fontWeight: "bold",
+      fontFamily: "InterMedium",
     },
     requestCard: {
       backgroundColor: colors.card,
@@ -629,11 +632,11 @@ const getStyles = (colors: any) =>
     },
     acceptText: {
       color: "white",
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
     rejectText: {
       color: "#FF5252",
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
     rankingCard: {
       flexDirection: "row",
@@ -659,7 +662,7 @@ const getStyles = (colors: any) =>
     },
     rankNumber: {
       fontSize: 18,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
       opacity: 0.7,
     },
@@ -668,7 +671,7 @@ const getStyles = (colors: any) =>
     },
     currentUserText: {
       color: colors.primary,
-      fontWeight: "600",
+      fontFamily: "InterMedium",
     },
     emptyState: {
       alignItems: "center",
@@ -681,6 +684,7 @@ const getStyles = (colors: any) =>
       opacity: 0.5,
       marginTop: 16,
       textAlign: "center",
+      fontFamily: "InterRegular",
     },
     ctaButton: {
       marginTop: 20,
@@ -691,6 +695,6 @@ const getStyles = (colors: any) =>
     },
     ctaText: {
       color: "white",
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
   });

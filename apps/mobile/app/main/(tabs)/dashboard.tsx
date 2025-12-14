@@ -235,7 +235,7 @@ const getStyles = (colors: Record<string, any>) =>
     sectionTitle: {
       color: colors.text,
       fontSize: 18,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       marginBottom: 12,
     },
     // Timeline Module
@@ -300,17 +300,19 @@ const getStyles = (colors: Record<string, any>) =>
     moduleTitle: {
       color: colors.text,
       fontSize: 18,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
     moduleSubtitle: {
       color: colors.text,
       opacity: 0.7,
       fontSize: 14,
+      fontFamily: "InterMedium",
     },
   moduleStatusText: {
       color: colors.text,
       opacity: 0.7,
       fontSize: 12,
+      fontFamily: "InterRegular",
     },
     // Track Card
     trackCard: {
@@ -329,18 +331,19 @@ const getStyles = (colors: Record<string, any>) =>
     trackTitle: {
         color: colors.text,
         fontSize: 18,
-        fontWeight: "bold",
+        fontFamily: "SpaceGroteskBold",
         marginBottom: 4,
     },
     trackSubtitle: {
         color: colors.text,
         opacity: 0.7,
         fontSize: 14,
+        fontFamily: "InterMedium",
     },
     trackProgressText: {
         color: colors.text,
         fontSize: 12,
-        fontWeight: "bold",
+        fontFamily: "SpaceGroteskBold",
     },
     trackIconContainer: {
         width: 48,
@@ -365,15 +368,17 @@ const getStyles = (colors: Record<string, any>) =>
     dailyChallengeTitle: {
       color: "white",
       fontSize: 18,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
     dailyChallengeSubtitle: {
       color: "white",
       opacity: 0.8,
+      fontFamily: "InterMedium",
     },
     dailyChallengeProgressText: {
       color: "white",
       fontSize: 12,
+      fontFamily: "InterMedium",
     },
     // Recent Achievements
     achievementsContainer: {
@@ -404,5 +409,6 @@ const getStyles = (colors: Record<string, any>) =>
       color: colors.text,
       fontSize: 12,
       textAlign: "center",
+      fontFamily: "InterMedium",
     },
   });

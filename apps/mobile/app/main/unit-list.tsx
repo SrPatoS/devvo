@@ -166,10 +166,11 @@ const getStyles = (colors: Record<string, any>) =>
     backText: {
         color: "white",
         fontSize: 14,
+        fontFamily: "SpaceGroteskBold",
     },
     headerTitle: {
         fontSize: 24,
-        fontWeight: "bold",
+        fontFamily: "SpaceGroteskBold",
         color: "white",
     },
     // Timeline Module
@@ -252,12 +253,13 @@ const getStyles = (colors: Record<string, any>) =>
     moduleTitle: {
       color: colors.text,
       fontSize: 18,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
     moduleSubtitle: {
       color: colors.text,
       opacity: 0.7,
       fontSize: 14,
+      fontFamily: "InterMedium",
     },
     moduleStatus: {
       flexDirection: "row",
@@ -269,5 +271,6 @@ const getStyles = (colors: Record<string, any>) =>
       color: colors.text,
       opacity: 0.7,
       fontSize: 12,
+      fontFamily: "InterRegular",
     },
   });

@@ -114,13 +114,14 @@ const getStyles = (colors: any) =>
     },
     title: {
       fontSize: 20,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
       marginBottom: 12,
       textAlign: "center",
     },
     message: {
       fontSize: 16,
+      fontFamily: "InterRegular",
       color: colors.text,
       opacity: 0.8,
       marginBottom: 24,
@@ -156,7 +157,7 @@ const getStyles = (colors: any) =>
     buttonText: {
       color: "white",
       fontSize: 16,
-      fontWeight: "600",
+      fontFamily: "SpaceGroteskBold",
     },
     cancelButtonText: {
       color: colors.text,

@@ -13,7 +13,17 @@ import "react-native-reanimated";
 import Colors from "@/constants/Colors";
 import { ErrorProvider } from "@/contexts/error.context";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { useFonts } from "expo-font";
+import {
+  SpaceGrotesk_700Bold,
+  useFonts,
+} from "@expo-google-fonts/space-grotesk";
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+} from "@expo-google-fonts/inter";
+import {
+  JetBrainsMono_400Regular,
+} from "@expo-google-fonts/jetbrains-mono";
 import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 
@@ -32,6 +42,10 @@ export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     ...FontAwesome.font,
+    SpaceGroteskBold: SpaceGrotesk_700Bold,
+    InterRegular: Inter_400Regular,
+    InterMedium: Inter_500Medium,
+    JetBrainsMonoRegular: JetBrainsMono_400Regular,
   });
   const [isSplashAnimationComplete, setSplashAnimationComplete] =
     useState(false);

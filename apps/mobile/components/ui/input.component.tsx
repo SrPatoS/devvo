@@ -66,6 +66,7 @@ const getStyles = (colors: Record<string, any>) =>
     input: {
       flex: 1,
       fontSize: 15,
+      fontFamily: "InterMedium",
       color: colors.text,
     },
   });

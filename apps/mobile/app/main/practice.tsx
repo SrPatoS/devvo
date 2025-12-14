@@ -208,7 +208,7 @@ export default function PracticePage() {
                   colors={colors.primary}
                 >
                   <Trophy size={20} color="white" />
-                  <Text style={{ color: "white", fontWeight: "600" }}>
+                  <Text style={{ color: "white", fontFamily: "SpaceGroteskBold" }}>
                     Continuar Aprendendo
                   </Text>
                 </AltButtonComponent>
@@ -315,7 +315,7 @@ export default function PracticePage() {
             disabled={selectedAnswer === null}
             style={{ opacity: selectedAnswer !== null ? 1 : 0.5 }}
           >
-            <Text style={{ color: "white", fontWeight: "bold", fontSize: 16 }}>
+            <Text style={{ color: "white", fontFamily: "SpaceGroteskBold", fontSize: 16 }}>
               Verificar
             </Text>
           </AltButtonComponent>
@@ -338,7 +338,7 @@ export default function PracticePage() {
             colors={isCorrect ? "#00c853" : "#ff4d4d"}
             style={{ marginTop: 12 }}
           >
-            <Text style={{ color: "white", fontWeight: "bold" }}>
+            <Text style={{ color: "white", fontFamily: "SpaceGroteskBold" }}>
               {currentQuestionIndex < practiceData.questions.length - 1
                 ? "Próxima Questão"
                 : "Ver Resultados"}
@@ -374,7 +374,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     questionText: {
       color: colors.text,
       fontSize: 22,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       textAlign: "center",
       marginBottom: 20,
     },
@@ -384,7 +384,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       padding: 16,
       marginVertical: 12,
     },
-    codeText: { color: "#49CC02", fontFamily: "monospace", fontSize: 14 },
+    codeText: { color: "#49CC02", fontFamily: "JetBrainsMonoRegular", fontSize: 14 },
     optionsContainer: { gap: 12, marginTop: 20 },
     optionButton: {
       backgroundColor: colors.card,
@@ -399,7 +399,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     selectedOption: { borderColor: colors.primary },
     correctOption: { borderColor: "#00c853" },
     incorrectOption: { borderColor: "#ff4d4d" },
-    optionText: { color: colors.text, fontSize: 16, flex: 1 },
+    optionText: { color: colors.text, fontSize: 16, flex: 1, fontFamily: "InterMedium" },
     feedbackBox: {
       position: "absolute",
       bottom: 0,
@@ -415,7 +415,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     feedbackTitle: {
       color: "white",
       fontSize: 20,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       marginBottom: 8,
     },
     feedbackText: {
@@ -423,8 +423,9 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       fontSize: 15,
       lineHeight: 22,
       opacity: 0.9,
+      fontFamily: "InterRegular",
     },
-    btnText: { color: colors.text, fontWeight: "600", fontSize: 16 },
+    btnText: { color: colors.text, fontFamily: "SpaceGroteskBold", fontSize: 16 },
     completionSafeArea: { flex: 1, backgroundColor: colors.background },
     completionContainer: { flexGrow: 1, justifyContent: "center", padding: 20 },
     completionCard: {
@@ -445,7 +446,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     completionTitle: {
       color: colors.text,
       fontSize: 28,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       marginBottom: 8,
     },
     completionSubtitle: {
@@ -454,6 +455,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       fontSize: 16,
       marginBottom: 24,
       textAlign: "center",
+      fontFamily: "InterRegular",
     },
     completionStars: { flexDirection: "row", gap: 8, marginBottom: 24 },
     completionStats: { width: "100%", gap: 12, marginBottom: 24 },
@@ -466,13 +468,13 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       borderRadius: 16,
     },
     statItem: { flexDirection: "row", alignItems: "center", gap: 8 },
-    statLabel: { color: colors.text, fontSize: 16 },
-    statValue: { color: colors.primary, fontSize: 16, fontWeight: "bold" },
+    statLabel: { color: colors.text, fontSize: 16, fontFamily: "InterMedium" },
+    statValue: { color: colors.primary, fontSize: 16, fontFamily: "SpaceGroteskBold" },
     reviewButton: { marginTop: 12, padding: 12 },
     reviewButtonText: {
       color: colors.primary,
       fontSize: 16,
-      fontWeight: "600",
+      fontFamily: "SpaceGroteskBold",
     },
     statusContainer: {
       alignItems: "center",
@@ -480,7 +482,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       minHeight: 80,
       justifyContent: "center",
     },
-    statusText: { color: colors.primary, fontSize: 16, fontWeight: "600" },
+    statusText: { color: colors.primary, fontSize: 16, fontFamily: "InterMedium" },
     footerContainer: {
       padding: 20,
       backgroundColor: colors.background,

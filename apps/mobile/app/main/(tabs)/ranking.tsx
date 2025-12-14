@@ -222,7 +222,7 @@ const getStyles = (colors: any) =>
     },
     title: {
       fontSize: 24,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
     },
     leagueBanner: {
@@ -245,7 +245,7 @@ const getStyles = (colors: any) =>
     leagueName: {
       color: "white",
       fontSize: 20,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
     seasonInfo: {
       alignItems: "flex-end",
@@ -276,7 +276,7 @@ const getStyles = (colors: any) =>
     },
     rankNumber: {
       fontSize: 18,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
       width: 30,
       textAlign: "center",
@@ -292,13 +292,14 @@ const getStyles = (colors: any) =>
     },
     userName: {
       fontSize: 16,
-      fontWeight: "600",
+      fontFamily: "InterMedium",
       color: colors.text,
     },
     userXp: {
       fontSize: 14,
       color: colors.text,
       opacity: 0.7,
+      fontFamily: "InterRegular",
     },
     textHighlight: {
       color: colors.primary,
@@ -320,7 +321,7 @@ const getStyles = (colors: any) =>
     },
     zoneText: {
       fontSize: 12,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: "#2CB67D",
       textTransform: "uppercase",
     },
@@ -338,7 +339,7 @@ const getStyles = (colors: any) =>
     emptyTitle: {
       color: colors.text,
       fontSize: 18,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       textAlign: "center",
       marginTop: 16,
     },
@@ -347,5 +348,6 @@ const getStyles = (colors: any) =>
       opacity: 0.5,
       textAlign: "center",
       fontSize: 14,
+      fontFamily: "InterRegular",
     },
   });

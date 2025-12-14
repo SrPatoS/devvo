@@ -310,13 +310,14 @@ const getStyles = (colors: any) =>
     },
     name: {
       fontSize: 24,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
     },
     username: {
       fontSize: 16,
       color: colors.text,
       opacity: 0.7,
+      fontFamily: "InterMedium",
     },
     bio: {
       fontSize: 14,
@@ -324,6 +325,7 @@ const getStyles = (colors: any) =>
       opacity: 0.6,
       textAlign: "center",
       marginTop: 4,
+      fontFamily: "InterRegular",
     },
     editButton: {
       marginTop: 12,
@@ -335,7 +337,7 @@ const getStyles = (colors: any) =>
     editButtonText: {
       color: "white",
       fontSize: 14,
-      fontWeight: "600",
+      fontFamily: "SpaceGroteskBold",
     },
     logoutButton: {
       flexDirection: "row",
@@ -348,7 +350,7 @@ const getStyles = (colors: any) =>
       fontSize: 14,
       color: colors.text,
       opacity: 0.7,
-      fontWeight: "500",
+      fontFamily: "InterMedium",
     },
     statsContainer: {
       flexDirection: "row",
@@ -374,10 +376,11 @@ const getStyles = (colors: any) =>
       fontSize: 12,
       color: colors.text,
       opacity: 0.7,
+      fontFamily: "InterMedium",
     },
     statValue: {
       fontSize: 24,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
     },
     section: {
@@ -394,13 +397,14 @@ const getStyles = (colors: any) =>
     },
     sectionTitle: {
       fontSize: 16,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
     },
     goalText: {
       fontSize: 14,
       color: colors.text,
       marginBottom: 8,
+      fontFamily: "InterMedium",
     },
     chartContainer: {
       flexDirection: "row",
@@ -428,6 +432,7 @@ const getStyles = (colors: any) =>
       fontSize: 10,
       color: colors.text,
       opacity: 0.6,
+      fontFamily: "InterRegular",
     },
     achievementsGrid: {
       flexDirection: "row",
@@ -463,6 +468,7 @@ const getStyles = (colors: any) =>
       color: colors.text,
       textAlign: "center",
       lineHeight: 12,
+      fontFamily: "InterMedium",
     },
     emptyText: {
       color: colors.text,
@@ -470,6 +476,7 @@ const getStyles = (colors: any) =>
       textAlign: "center",
       fontSize: 14,
       padding: 20,
+      fontFamily: "InterRegular",
     },
     languagesContainer: {
       flexDirection: "row",
@@ -487,7 +494,7 @@ const getStyles = (colors: any) =>
     languageText: {
       color: colors.text,
       fontSize: 12,
-      fontWeight: "600",
+      fontFamily: "InterMedium",
     },
     historyButton: {
       flexDirection: "row",
@@ -500,7 +507,8 @@ const getStyles = (colors: any) =>
     },
     historyButtonText: {
       fontSize: 16,
-      fontWeight: "600",
+      fontSize: 16,
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
     },
   });

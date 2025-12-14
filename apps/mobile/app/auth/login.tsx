@@ -171,7 +171,7 @@ const getStyles = (colors) =>
     title: {
       fontSize: 28,
       color: colors.text,
-      fontWeight: "700",
+      fontFamily: "SpaceGroteskBold",
       textAlign: "center",
       marginBottom: 4,
     },
@@ -181,9 +181,10 @@ const getStyles = (colors) =>
       opacity: 0.7,
       textAlign: "center",
       marginBottom: 16,
+      fontFamily: "InterRegular",
     },
-    label: { color: colors.text, marginBottom: 4 },
-    loginButtonText: { color: "white", fontWeight: "600", fontSize: 16 },
+    label: { color: colors.text, marginBottom: 4, fontFamily: "InterMedium" },
+    loginButtonText: { color: "white", fontFamily: "SpaceGroteskBold", fontSize: 16 },
     dividerContainer: {
       flexDirection: "row",
       alignItems: "center",
@@ -191,7 +192,7 @@ const getStyles = (colors) =>
       width: "100%",
     },
     divider: { flex: 1, height: 1, backgroundColor: "rgba(128, 128, 128, 0.3)" },
-    dividerText: { marginHorizontal: 8, color: colors.text, opacity: 0.7 },
-    loginText: { color: colors.text, textAlign: "center", marginTop: 10, opacity: 0.7 },
-    loginLink: { color: colors.primary, textDecorationLine: "underline" },
+    dividerText: { marginHorizontal: 8, color: colors.text, opacity: 0.7, fontFamily: "InterRegular" },
+    loginText: { color: colors.text, textAlign: "center", marginTop: 10, opacity: 0.7, fontFamily: "InterRegular" },
+    loginLink: { color: colors.primary, textDecorationLine: "underline", fontFamily: "InterMedium" },
   });

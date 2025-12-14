@@ -1,5 +1,5 @@
 const tintColorLight = "#2f95dc";
-const tintColorDark = "#6C5CE7"; // Purple accent
+const tintColorDark = "#6C5CE7";
 
 export default {
   light: {
@@ -13,11 +13,11 @@ export default {
   },
   dark: {
     text: "#FFFFFF",
-    background: "#0F0F0F", // Deep, matte black
+    background: "#0F0F0F",
     tint: tintColorDark,
     tabIconDefault: "#666666",
     tabIconSelected: tintColorDark,
-    card: "#1E1E1E", // Dark gray, slight contrast
+    card: "#1E1E1E",
     border: "#333333",
   },
 };

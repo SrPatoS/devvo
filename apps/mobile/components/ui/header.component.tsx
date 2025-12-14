@@ -12,7 +12,7 @@ export const HeaderComponent = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.titleContainer}>
-          <Text style={styles.title}>Rocket Code</Text>
+          <Text style={styles.title}>Devvo</Text>
         </View>
       </View>
       <Text style={styles.subtitle}>
@@ -43,7 +43,7 @@ const getStyles = (colors: Record<string, any>) =>
     title: {
       color: colors.text,
       fontSize: 24,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
     },
     subtitle: {
       color: colors.text,
