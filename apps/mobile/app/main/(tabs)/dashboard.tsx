@@ -1,5 +1,5 @@
 import { useTheme } from "@react-navigation/native";
-import { CheckCircle2, Flame, Lock, Star } from "lucide-react-native";
+import { Flame, ChevronRight } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import {
   FlatList,
@@ -14,14 +14,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
-import { IconComponent } from "@/components/icons/icon.component";
 import { HeaderComponent } from "@/components/ui/header.component";
-import { ProgressComponent } from "@/components/ui/progress.component";
+import { IconComponent } from "@/components/icons/icon.component"; // Keep if Recent Achievements uses it
+import { ProgressComponent } from "@/components/ui/progress.component"; // Daily Challenge uses it
 import { Skeleton } from "@/components/ui/skeleton.component";
 
 import { useActivityStats } from "@/hooks/use-activity-stats";
-import { Unit, useUnit } from "@/hooks/use-unit";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
+import { useUserProfile } from "@/hooks/use-user-profile";
+import { useReferences } from "@/hooks/use-references";
 
 const DailyChallenge = () => {
   const { colors } = useTheme();
@@ -114,104 +115,100 @@ const RecentAchievements = () => {
   );
 };
 
+import { useUnit } from "@/hooks/use-unit";
+import { useMemo } from "react";
+
 export default function Modules() {
-  const { data: unitList, refetch } = useUnit();
   const router = useRouter();
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  
+  const { data: userProfile } = useUserProfile();
+  const { data: references } = useReferences();
+  const { data: allUnits, refetch: refetchUnits } = useUnit();
+
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Filter languages that the user is interested in
+  const userTracks = references?.languages.filter(lang => 
+    userProfile?.interestedLanguages?.includes(lang.id)
+  ) || [];
+
+  const tracksProgress = useMemo(() => {
+    if (!allUnits) return {};
+    const stats: Record<string, { total: number; completed: number }> = {};
+    
+    allUnits.forEach((unit) => {
+      // Prioritize languageId for grouping, fallback to language name
+      const lang = unit.languageId || unit.language || "unknown"; 
+      if (!stats[lang]) {
+        stats[lang] = { total: 0, completed: 0 };
+      }
+      stats[lang].total += 1;
+      if (unit.status === "completed") {
+        stats[lang].completed += 1;
+      }
+    });
+
+    return stats;
+  }, [allUnits]);
 
   const onRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    await refetch();
+    await refetchUnits();
     setIsRefreshing(false);
-  }, [refetch]);
+  }, [refetchUnits]);
 
-  const onNavigateToLesson = (data: Unit) => {
-    if (data.status !== "locked") {
-      router.push({
-        pathname: "/main/lesson",
-        params: { unitData: JSON.stringify(data) },
-      });
-    }
+  const onNavigateToTrack = (languageId: string, languageName: string) => {
+    router.push({
+        pathname: "/main/unit-list",
+        params: { language: languageId, title: languageName }
+    });
   };
 
-  const renderModule = ({ item, index }: { item: Unit; index: number }) => {
-    const isCompleted = item.status === "completed";
-    const isLocked = item.status === "locked";
-    const isInProgress = item.status === "in-progress";
+  const renderTrack = ({ item }: { item: any }) => {
+    const stats = tracksProgress[item.id] || { total: 0, completed: 0 };
+    const progress = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
 
     return (
-      <View style={styles.timelineItem}>
-        <View style={styles.timelineConnector}>
-          {index !== 0 && <View style={styles.timelineLine} />}
-          <View
-            style={[
-              styles.timelineIconContainer,
-              isCompleted && styles.timelineIconCompleted,
-              isLocked && styles.timelineIconLocked,
-            ]}
-          >
-            {isCompleted && <CheckCircle2 size={24} color="white" />}
-            {isLocked && <Lock size={24} color={colors.text} />}
-          </View>
-          {index !== (unitList?.length ?? 0) - 1 && (
-            <View style={styles.timelineLine} />
-          )}
+      <TouchableOpacity
+        style={styles.trackCard}
+        onPress={() => onNavigateToTrack(item.id, item.name)}
+        activeOpacity={0.7}
+      >
+        <View style={[styles.trackIconContainer, { backgroundColor: item.color + "20" }]}>
+            <IconComponent icon={item.icon || "Code"} size={24} color={item.color} />
         </View>
-
-        <TouchableOpacity
-          style={[styles.moduleCard, isLocked && styles.moduleCardLocked]}
-          onPress={() => onNavigateToLesson(item)}
-          activeOpacity={0.7}
-        >
-          <View style={[styles.moduleIcon, { backgroundColor: item.color }]}>
-            <IconComponent icon={item.icon} />
+        <View style={styles.trackInfo}>
+          <Text style={styles.trackTitle}>{item.name}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 }}>
+            <View style={{ flex: 1, height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: "hidden" }}>
+                <View style={{ width: `${progress}%`, height: "100%", backgroundColor: item.color }} />
+            </View>
+            <Text style={styles.trackProgressText}>{progress}%</Text>
           </View>
-          <View style={styles.moduleContent}>
-            <Text style={styles.moduleTitle}>{item.title}</Text>
-            <Text style={styles.moduleSubtitle}>{item.description}</Text>
-            {isCompleted && (
-              <View style={styles.moduleStatus}>
-                <Star size={14} color="#ffc700" fill="#ffc700" />
-                <Star size={14} color="#ffc700" fill="#ffc700" />
-                <Star size={14} color="#ffc700" fill="#ffc700" />
-                <Text style={styles.moduleStatusText}>Completo!</Text>
-              </View>
-            )}
-            {isInProgress && (
-              <View style={{ width: "80%" }}>
-                <ProgressComponent value={item.progress} />
-              </View>
-            )}
-            {isLocked && (
-              <View style={styles.moduleStatus}>
-                <Lock size={14} color={colors.text} style={{ opacity: 0.5 }} />
-                <Text style={[styles.moduleStatusText, { opacity: 0.5 }]}>
-                  Bloqueado
-                </Text>
-              </View>
-            )}
-          </View>
-        </TouchableOpacity>
-      </View>
+          <Text style={styles.trackSubtitle}>{stats.completed}/{stats.total} módulos</Text>
+        </View>
+        <ChevronRight color={colors.text} size={20} style={{ opacity: 0.5 }} />
+      </TouchableOpacity>
     );
   };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <FlatList
-        data={unitList}
-        renderItem={renderModule}
+        data={userTracks}
+        renderItem={renderTrack}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <>
             <HeaderComponent />
+            <DailyChallenge />
+            <Text style={styles.sectionTitle}>Suas Trilhas</Text>
           </>
         }
         ListFooterComponent={
           <>
-            <DailyChallenge />
             <RecentAchievements />
           </>
         }
@@ -310,16 +307,48 @@ const getStyles = (colors: Record<string, any>) =>
       opacity: 0.7,
       fontSize: 14,
     },
-    moduleStatus: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 4,
-      marginTop: 4,
-    },
-    moduleStatusText: {
+  moduleStatusText: {
       color: colors.text,
       opacity: 0.7,
       fontSize: 12,
+    },
+    // Track Card
+    trackCard: {
+        backgroundColor: colors.card,
+        borderRadius: 16,
+        padding: 16,
+        marginBottom: 16,
+        flexDirection: "row",
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: colors.border,
+    },
+    trackInfo: {
+        flex: 1,
+    },
+    trackTitle: {
+        color: colors.text,
+        fontSize: 18,
+        fontWeight: "bold",
+        marginBottom: 4,
+    },
+    trackSubtitle: {
+        color: colors.text,
+        opacity: 0.7,
+        fontSize: 14,
+    },
+    trackProgressText: {
+        color: colors.text,
+        fontSize: 12,
+        fontWeight: "bold",
+    },
+    trackIconContainer: {
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        justifyContent: "center",
+        alignItems: "center",
+        marginRight: 16,
     },
     // Daily Challenge
     dailyChallengeContainer: {

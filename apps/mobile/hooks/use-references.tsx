@@ -14,6 +14,7 @@ export interface Language {
   id: string;
   name: string;
   color: string;
+  icon: string;
   difficultyLevels: string[];
 }
 

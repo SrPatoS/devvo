@@ -31,13 +31,17 @@ export interface Unit {
   status: "locked" | "available" | "in-progress" | "completed";
   color: string;
   description: string;
+  language: string;
+  languageId: string;
 }
 
-export function useUnit() {
+export function useUnit(language?: string) {
   return useQuery({
-    queryKey: ["unit"],
+    queryKey: ["unit", language],
     queryFn: async () => {
-      const response = await api.get<Unit[]>("/unit");
+      const response = await api.get<Unit[]>("/unit", {
+        params: { language },
+      });
       return response.data;
     },
     staleTime: 1000 * 60, // 1 minute - progress changes with activity

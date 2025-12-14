@@ -2,10 +2,13 @@ import { useTheme } from "@react-navigation/native";
 import { Image } from "expo-image";
 import {
     AlertTriangle,
+    BarChart,
     ChevronLeft,
     Mail,
     Trash2,
-    User
+    User,
+    Check,
+    Code
 } from "lucide-react-native";
 import React, { useEffect } from "react";
 import {
@@ -31,7 +34,7 @@ import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useUpdateUserProfile, useUserProfile, useUpdatePushToken } from "@/hooks/use-user-profile";
 import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
 import { useReferences } from "@/hooks/use-references";
-import { Check, Code } from "lucide-react-native";
+import { IconComponent } from "@/components/icons/icon.component";
 
 const profileSchema = z.object({
   name: z
@@ -46,6 +49,7 @@ const profileSchema = z.object({
     }
   ),
   interestedLanguages: z.array(z.string()),
+  difficultyLevel: z.string({ required_error: "Selecione um nível de dificuldade" }),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -76,10 +80,12 @@ export default function EditProfileScreen() {
       bio: "",
       dailyGoal: "100",
       interestedLanguages: [],
+      difficultyLevel: "",
     },
   });
 
   const interestedLanguages = watch("interestedLanguages");
+  const difficultyLevel = watch("difficultyLevel");
 
   useEffect(() => {
     if (profile) {
@@ -89,6 +95,7 @@ export default function EditProfileScreen() {
         bio: profile.bio || "",
         dailyGoal: String(profile.dailyGoal || 100),
         interestedLanguages: profile.interestedLanguages || [],
+        difficultyLevel: profile.difficultyLevel || "",
       });
     }
   }, [profile, reset]);
@@ -111,6 +118,7 @@ export default function EditProfileScreen() {
       username: data.username || undefined,
       bio: data.bio || undefined,
       interestedLanguages: data.interestedLanguages,
+      difficultyLevel: data.difficultyLevel,
       dailyGoal: parseInt(data.dailyGoal),
     })
       .then(async () => {
@@ -283,6 +291,59 @@ export default function EditProfileScreen() {
           />
         </View>
 
+        {/* Difficulty Selection */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <BarChart color={colors.primary} size={20} />
+            <Text style={styles.sectionTitle}>Nível de Dificuldade</Text>
+          </View>
+          <Text style={styles.label}>Selecione seu nível de experiência</Text>
+          <View>
+            {references?.difficulties.map((diff) => {
+              const isSelected = difficultyLevel === diff.id;
+              return (
+                <TouchableOpacity
+                  key={diff.id}
+                  style={[
+                    styles.languageOption, 
+                    { width: "100%", marginBottom: 8 },
+                    isSelected && {
+                      backgroundColor: diff.color + "20",
+                      borderColor: diff.color,
+                    },
+                  ]}
+                  onPress={() => setValue("difficultyLevel", diff.id)}
+                >
+                  <View
+                    style={[styles.colorDot, { backgroundColor: diff.color + "20" }]} 
+                  >
+                    <IconComponent icon={diff.icon} size={16} color={diff.color} />
+                  </View>
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <Text
+                      style={[
+                        styles.languageOptionText,
+                        isSelected && { color: diff.color, fontWeight: "bold" },
+                      ]}
+                    >
+                      {diff.title}
+                    </Text>
+                    <Text style={{ fontSize: 12, color: colors.text, opacity: 0.7 }}>
+                        {diff.description}
+                    </Text>
+                  </View>
+                  {isSelected && (
+                    <Check
+                      size={16}
+                      color={diff.color}
+                    />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
         {/* Language Selection */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -306,8 +367,10 @@ export default function EditProfileScreen() {
                   onPress={() => toggleLanguage(lang.id)}
                 >
                   <View
-                    style={[styles.colorDot, { backgroundColor: lang.color }]}
-                  />
+                    style={[styles.colorDot, { backgroundColor: lang.color + "20" }]} 
+                  >
+                    <IconComponent icon={lang.icon || "Code"} size={16} color={lang.color} />
+                  </View>
                   <Text
                     style={[
                       styles.languageOptionText,
@@ -345,6 +408,13 @@ export default function EditProfileScreen() {
             onPress={() => router.push("/main/privacy")}
           >
             <Text style={styles.settingText}>Privacidade</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.settingItem, { borderBottomWidth: 0 }]}
+            onPress={() => router.push("/main/advanced-settings")}
+          >
+            <Text style={styles.settingText}>Configurações Avançadas</Text>
           </TouchableOpacity>
         </View>
 
@@ -637,10 +707,11 @@ const getStyles = (colors: any) =>
       marginBottom: 8,
     },
     colorDot: {
-      width: 10,
-      height: 10,
-      borderRadius: 5,
-      marginRight: 8,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      justifyContent: "center",
+      alignItems: "center",
     },
     languageOptionText: {
       fontSize: 14,

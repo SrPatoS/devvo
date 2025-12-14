@@ -23,6 +23,8 @@ import {
 } from "lucide-react-native";
 import { useFriendProfile, useRemoveFriend } from "@/hooks/use-friendship";
 import { useCustomAlert } from "@/hooks/use-custom-alert";
+import { useReferences } from "@/hooks/use-references";
+import { IconComponent } from "@/components/icons/icon.component";
 
 export default function FriendProfileScreen() {
   const { id } = useLocalSearchParams();
@@ -36,6 +38,8 @@ export default function FriendProfileScreen() {
     isLoading, 
     error 
   } = useFriendProfile(id as string);
+  
+  const { data: references } = useReferences();
 
   const removeFriendMutation = useRemoveFriend();
 
@@ -174,11 +178,18 @@ export default function FriendProfileScreen() {
             <Text style={styles.sectionTitle}>Interesses</Text>
           </View>
           <View style={styles.tagsContainer}>
-            {profile.interestedLanguages.map((lang, index) => (
-              <View key={index} style={styles.tag}>
-                <Text style={styles.tagText}>{lang}</Text>
-              </View>
-            ))}
+            {profile.interestedLanguages.map((langId, index) => {
+                const langDetails = references?.languages.find(l => l.id === langId);
+                // Fallback to displaying ID if not found, or maybe just skip it
+                if (!langDetails) return null;
+
+                return (
+                  <View key={index} style={[styles.tag, { borderColor: langDetails.color, backgroundColor: langDetails.color + "10", flexDirection: "row", alignItems: "center", gap: 6 }]}>
+                    <IconComponent icon={langDetails.icon || "Code"} size={14} color={langDetails.color} />
+                    <Text style={[styles.tagText, { color: langDetails.color }]}>{langDetails.name}</Text>
+                  </View>
+                );
+            })}
             {profile.interestedLanguages.length === 0 && (
               <Text style={styles.emptyText}>Nenhum interesse listado.</Text>
             )}

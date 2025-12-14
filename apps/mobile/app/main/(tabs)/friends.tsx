@@ -1,42 +1,47 @@
+import { useTheme } from "@react-navigation/native";
+import {
+  Bell,
+  Check,
+  ChevronRight,
+  Search,
+  Trophy,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react-native";
 import React, { useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  FlatList,
   ActivityIndicator,
+  FlatList,
   RefreshControl,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { Image } from "expo-image";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "@react-navigation/native";
-import { 
-  Search, 
-  UserPlus, 
-  Users, 
-  Trophy, 
-  Bell, 
-  Check, 
-  X,
-  ChevronRight
-} from "lucide-react-native";
-import { useRouter } from "expo-router";
 import {
-  useFriends,
-  usePendingRequests,
-  useSearchUsers,
-  useFriendsRanking,
-  useSendFriendRequest,
-  useAcceptRequest,
-  useRejectRequest,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+
+import { useCustomAlert } from "@/hooks/use-custom-alert";
+import {
   Friend,
+  FriendRanking,
   PendingRequest,
   SearchUser,
-  FriendRanking
+  useAcceptRequest,
+  useFriends,
+  useFriendsRanking,
+  usePendingRequests,
+  useRejectRequest,
+  useSearchUsers,
+  useSendFriendRequest,
 } from "@/hooks/use-friendship";
-import { useCustomAlert } from "@/hooks/use-custom-alert";
 
 type TabType = "friends" | "add" | "requests" | "ranking";
 
@@ -49,27 +54,25 @@ export default function FriendsScreen() {
   const { showAlert, AlertComponent } = useCustomAlert();
 
   // Hooks
-  const { 
-    data: friends, 
-    isLoading: isLoadingFriends, 
-    refetch: refetchFriends 
+  const {
+    data: friends,
+    isLoading: isLoadingFriends,
+    refetch: refetchFriends,
   } = useFriends();
-  
-  const { 
-    data: pendingRequests, 
-    isLoading: isLoadingRequests, 
-    refetch: refetchRequests 
+
+  const {
+    data: pendingRequests,
+    isLoading: isLoadingRequests,
+    refetch: refetchRequests,
   } = usePendingRequests();
-  
-  const { 
-    data: searchResults, 
-    isLoading: isLoadingSearch 
-  } = useSearchUsers(searchQuery);
-  
-  const { 
-    data: ranking, 
-    isLoading: isLoadingRanking, 
-    refetch: refetchRanking 
+
+  const { data: searchResults, isLoading: isLoadingSearch } =
+    useSearchUsers(searchQuery);
+
+  const {
+    data: ranking,
+    isLoading: isLoadingRanking,
+    refetch: refetchRanking,
   } = useFriendsRanking();
 
   // Mutations
@@ -82,7 +85,10 @@ export default function FriendsScreen() {
       await sendRequestMutation.mutateAsync(friendId);
       showAlert({ title: "Sucesso", message: "Solicitação enviada!" });
     } catch (error: any) {
-      showAlert({ title: "Erro", message: error.response?.data?.message || "Erro ao enviar solicitação" });
+      showAlert({
+        title: "Erro",
+        message: error.response?.data?.message || "Erro ao enviar solicitação",
+      });
     }
   };
 
@@ -102,13 +108,19 @@ export default function FriendsScreen() {
     }
   };
 
-  const renderTabButton = (tab: TabType, icon: React.ReactNode, label: string) => (
+  const renderTabButton = (
+    tab: TabType,
+    icon: React.ReactNode,
+    label: string,
+  ) => (
     <TouchableOpacity
       style={[styles.tabButton, activeTab === tab && styles.activeTabButton]}
       onPress={() => setActiveTab(tab)}
     >
       {icon}
-      <Text style={[styles.tabLabel, activeTab === tab && styles.activeTabLabel]}>
+      <Text
+        style={[styles.tabLabel, activeTab === tab && styles.activeTabLabel]}
+      >
         {label}
       </Text>
       {tab === "requests" && pendingRequests && pendingRequests.length > 0 && (
@@ -120,22 +132,30 @@ export default function FriendsScreen() {
   );
 
   const renderFriendItem = ({ item }: { item: Friend }) => (
-    <TouchableOpacity 
+    <TouchableOpacity
       style={styles.friendCard}
       onPress={() => router.push(`/main/friend-profile/${item.id}`)}
     >
       <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
       <View style={styles.friendInfo}>
         <Text style={styles.friendName}>{item.name}</Text>
-        <Text style={styles.friendLevel}>Nível {item.level} • {item.levelTitle || "Iniciante"}</Text>
-        <Text style={styles.friendLeague}>{item.leagueTitle || "Sem Liga"}</Text>
+        <Text style={styles.friendLevel}>
+          Nível {item.level} • {item.levelTitle || "Iniciante"}
+        </Text>
+        <Text style={styles.friendLeague}>
+          {item.leagueTitle || "Sem Liga"}
+        </Text>
       </View>
       <ChevronRight size={20} color={colors.text} style={{ opacity: 0.5 }} />
     </TouchableOpacity>
   );
 
   const renderSearchItem = ({ item }: { item: SearchUser }) => (
-    <View style={styles.friendCard}>
+    <TouchableOpacity
+      style={styles.friendCard}
+      onPress={() => router.push(`/main/friend-profile/${item.id}`)}
+      activeOpacity={0.7}
+    >
       <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
       <View style={styles.friendInfo}>
         <Text style={styles.friendName}>{item.name}</Text>
@@ -166,18 +186,25 @@ export default function FriendsScreen() {
           <Text style={styles.statusText}>Amigos</Text>
         </View>
       )}
-    </View>
+    </TouchableOpacity>
   );
 
   const renderRequestItem = ({ item }: { item: PendingRequest }) => (
     <View style={styles.requestCard}>
-      <View style={styles.requestHeader}>
-        <Image source={{ uri: item.requesterProfilePicture }} style={styles.avatar} />
+      <TouchableOpacity
+        style={styles.requestHeader}
+        onPress={() => router.push(`/main/friend-profile/${item.requesterId}`)}
+        activeOpacity={0.7}
+      >
+        <Image
+          source={{ uri: item.requesterProfilePicture }}
+          style={styles.avatar}
+        />
         <View style={styles.friendInfo}>
           <Text style={styles.friendName}>{item.requesterName}</Text>
           <Text style={styles.friendLevel}>Nível {item.requesterLevel}</Text>
         </View>
-      </View>
+      </TouchableOpacity>
       <View style={styles.requestActions}>
         <TouchableOpacity
           style={[styles.actionButton, styles.rejectButton]}
@@ -197,13 +224,25 @@ export default function FriendsScreen() {
     </View>
   );
 
-  const renderRankingItem = ({ item, index }: { item: FriendRanking; index: number }) => (
-    <View style={[styles.rankingCard, item.isCurrentUser && styles.currentUserCard]}>
+  const renderRankingItem = ({
+    item,
+    index,
+  }: {
+    item: FriendRanking;
+    index: number;
+  }) => (
+    <TouchableOpacity
+      style={[styles.rankingCard, item.isCurrentUser && styles.currentUserCard]}
+      onPress={() => router.push(`/main/friend-profile/${item.id}`)}
+      activeOpacity={0.7}
+    >
       <View style={styles.rankPosition}>
         {index < 3 ? (
           <Trophy
             size={24}
-            color={index === 0 ? "#FFD700" : index === 1 ? "#C0C0C0" : "#CD7F32"}
+            color={
+              index === 0 ? "#FFD700" : index === 1 ? "#C0C0C0" : "#CD7F32"
+            }
           />
         ) : (
           <Text style={styles.rankNumber}>#{item.rank}</Text>
@@ -211,15 +250,33 @@ export default function FriendsScreen() {
       </View>
       <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
       <View style={styles.friendInfo}>
-        <Text style={[styles.friendName, item.isCurrentUser && styles.currentUserName]}>
+        <Text
+          style={[
+            styles.friendName,
+            item.isCurrentUser && styles.currentUserName,
+          ]}
+        >
           {item.name} {item.isCurrentUser && "(Você)"}
         </Text>
-        <Text style={[styles.friendLevel, item.isCurrentUser && styles.currentUserText]}>
+        <Text
+          style={[
+            styles.friendLevel,
+            item.isCurrentUser && styles.currentUserText,
+          ]}
+        >
           {item.xp} XP
         </Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
+
+  const insets = useSafeAreaInsets();
+  // ... other code
+
+  const contentContainerStyle = [
+    styles.listContent,
+    { paddingBottom: 100 + insets.bottom },
+  ];
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -229,10 +286,38 @@ export default function FriendsScreen() {
       </View>
 
       <View style={styles.tabsContainer}>
-        {renderTabButton("friends", <Users size={20} color={activeTab === "friends" ? colors.primary : colors.text} />, "Amigos")}
-        {renderTabButton("add", <Search size={20} color={activeTab === "add" ? colors.primary : colors.text} />, "Buscar")}
-        {renderTabButton("requests", <Bell size={20} color={activeTab === "requests" ? colors.primary : colors.text} />, "Solicitações")}
-        {renderTabButton("ranking", <Trophy size={20} color={activeTab === "ranking" ? colors.primary : colors.text} />, "Ranking")}
+        {renderTabButton(
+          "friends",
+          <Users
+            size={20}
+            color={activeTab === "friends" ? colors.primary : colors.text}
+          />,
+          "Amigos",
+        )}
+        {renderTabButton(
+          "add",
+          <Search
+            size={20}
+            color={activeTab === "add" ? colors.primary : colors.text}
+          />,
+          "Buscar",
+        )}
+        {renderTabButton(
+          "requests",
+          <Bell
+            size={20}
+            color={activeTab === "requests" ? colors.primary : colors.text}
+          />,
+          "Solicitações",
+        )}
+        {renderTabButton(
+          "ranking",
+          <Trophy
+            size={20}
+            color={activeTab === "ranking" ? colors.primary : colors.text}
+          />,
+          "Ranking",
+        )}
       </View>
 
       <View style={styles.content}>
@@ -241,13 +326,22 @@ export default function FriendsScreen() {
             data={friends}
             renderItem={renderFriendItem}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.listContent}
-            refreshControl={<RefreshControl refreshing={isLoadingFriends} onRefresh={refetchFriends} tintColor={colors.primary} />}
+            contentContainerStyle={contentContainerStyle}
+            refreshControl={
+              <RefreshControl
+                refreshing={isLoadingFriends}
+                onRefresh={refetchFriends}
+                tintColor={colors.primary}
+              />
+            }
             ListEmptyComponent={
               <View style={styles.emptyState}>
                 <Users size={48} color={colors.border} />
                 <Text style={styles.emptyText}>Você ainda não tem amigos.</Text>
-                <TouchableOpacity style={styles.ctaButton} onPress={() => setActiveTab("add")}>
+                <TouchableOpacity
+                  style={styles.ctaButton}
+                  onPress={() => setActiveTab("add")}
+                >
                   <Text style={styles.ctaText}>Encontrar amigos</Text>
                 </TouchableOpacity>
               </View>
@@ -276,16 +370,20 @@ export default function FriendsScreen() {
                 data={searchResults}
                 renderItem={renderSearchItem}
                 keyExtractor={(item) => item.id}
-                contentContainerStyle={styles.listContent}
+                contentContainerStyle={contentContainerStyle}
                 ListEmptyComponent={
                   searchQuery.length > 0 ? (
                     <View style={styles.emptyState}>
-                      <Text style={styles.emptyText}>Nenhum usuário encontrado.</Text>
+                      <Text style={styles.emptyText}>
+                        Nenhum usuário encontrado.
+                      </Text>
                     </View>
                   ) : (
                     <View style={styles.emptyState}>
                       <Search size={48} color={colors.border} />
-                      <Text style={styles.emptyText}>Digite para buscar usuários.</Text>
+                      <Text style={styles.emptyText}>
+                        Digite para buscar usuários.
+                      </Text>
                     </View>
                   )
                 }
@@ -299,12 +397,20 @@ export default function FriendsScreen() {
             data={pendingRequests}
             renderItem={renderRequestItem}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.listContent}
-            refreshControl={<RefreshControl refreshing={isLoadingRequests} onRefresh={refetchRequests} tintColor={colors.primary} />}
+            contentContainerStyle={contentContainerStyle}
+            refreshControl={
+              <RefreshControl
+                refreshing={isLoadingRequests}
+                onRefresh={refetchRequests}
+                tintColor={colors.primary}
+              />
+            }
             ListEmptyComponent={
               <View style={styles.emptyState}>
                 <Bell size={48} color={colors.border} />
-                <Text style={styles.emptyText}>Nenhuma solicitação pendente.</Text>
+                <Text style={styles.emptyText}>
+                  Nenhuma solicitação pendente.
+                </Text>
               </View>
             }
           />
@@ -315,269 +421,276 @@ export default function FriendsScreen() {
             data={ranking}
             renderItem={renderRankingItem}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.listContent}
-            refreshControl={<RefreshControl refreshing={isLoadingRanking} onRefresh={refetchRanking} tintColor={colors.primary} />}
+            contentContainerStyle={contentContainerStyle}
+            refreshControl={
+              <RefreshControl
+                refreshing={isLoadingRanking}
+                onRefresh={refetchRanking}
+                tintColor={colors.primary}
+              />
+            }
           />
         )}
       </View>
-      
+
       <AlertComponent />
     </SafeAreaView>
   );
 }
 
-const getStyles = (colors: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-  },
-  header: {
-    padding: 20,
-    paddingBottom: 10,
-  },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: colors.text,
-  },
-  headerSubtitle: {
-    fontSize: 16,
-    color: colors.text,
-    opacity: 0.7,
-    marginTop: 4,
-  },
-  tabsContainer: {
-    flexDirection: "row",
-    backgroundColor: colors.card,
-    marginHorizontal: 16,
-    marginTop: 10,
-    borderRadius: 16,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  tabButton: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 12,
-  },
-  activeTabButton: {
-    backgroundColor: colors.background,
-  },
-  tabLabel: {
-    fontSize: 10,
-    marginTop: 4,
-    color: colors.text,
-    fontWeight: "600",
-  },
-  activeTabLabel: {
-    color: colors.primary,
-  },
-  badge: {
-    position: "absolute",
-    top: 4,
-    right: 12,
-    backgroundColor: "#FF5252",
-    borderRadius: 10,
-    minWidth: 18,
-    height: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 4,
-  },
-  badgeText: {
-    color: "white",
-    fontSize: 10,
-    fontWeight: "bold",
-  },
-  content: {
-    flex: 1,
-    paddingTop: 16,
-  },
-  listContent: {
-    padding: 16,
-    paddingBottom: 100,
-  },
-  friendCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.card,
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: colors.border,
-  },
-  friendInfo: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  friendName: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: colors.text,
-  },
-  friendLevel: {
-    fontSize: 14,
-    color: colors.text,
-    opacity: 0.7,
-  },
-  friendLeague: {
-    fontSize: 12,
-    color: colors.primary,
-    fontWeight: "600",
-    marginTop: 2,
-  },
-  searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.card,
-    margin: 16,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    height: 50,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  searchIcon: {
-    marginRight: 10,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 16,
-    color: colors.text,
-  },
-  addButton: {
-    backgroundColor: colors.primary,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: "#FFC107",
-    borderRadius: 12,
-  },
-  statusText: {
-    fontSize: 12,
-    color: "white",
-    fontWeight: "bold",
-  },
-  requestCard: {
-    backgroundColor: colors.card,
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  requestHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  requestActions: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  actionButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 10,
-    borderRadius: 10,
-    gap: 6,
-  },
-  acceptButton: {
-    backgroundColor: "#4CAF50",
-  },
-  rejectButton: {
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: "#FF5252",
-  },
-  acceptText: {
-    color: "white",
-    fontWeight: "bold",
-  },
-  rejectText: {
-    color: "#FF5252",
-    fontWeight: "bold",
-  },
-  rankingCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.card,
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: "transparent",
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  currentUserCard: {
-    backgroundColor: colors.card,
-    borderLeftColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  rankPosition: {
-    width: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  rankNumber: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: colors.text,
-    opacity: 0.7,
-  },
-  currentUserName: {
-    color: colors.primary,
-  },
-  currentUserText: {
-    color: colors.primary,
-    fontWeight: "600",
-  },
-  emptyState: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 40,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: colors.text,
-    opacity: 0.5,
-    marginTop: 16,
-    textAlign: "center",
-  },
-  ctaButton: {
-    marginTop: 20,
-    backgroundColor: colors.primary,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
-  ctaText: {
-    color: "white",
-    fontWeight: "bold",
-  },
-});
+const getStyles = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    loadingContainer: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 20,
+    },
+    header: {
+      padding: 20,
+      paddingBottom: 10,
+    },
+    headerTitle: {
+      fontSize: 28,
+      fontWeight: "bold",
+      color: colors.text,
+    },
+    headerSubtitle: {
+      fontSize: 16,
+      color: colors.text,
+      opacity: 0.7,
+      marginTop: 4,
+    },
+    tabsContainer: {
+      flexDirection: "row",
+      backgroundColor: colors.card,
+      marginHorizontal: 16,
+      marginTop: 10,
+      borderRadius: 16,
+      padding: 4,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    tabButton: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 12,
+      borderRadius: 12,
+    },
+    activeTabButton: {
+      backgroundColor: colors.background,
+    },
+    tabLabel: {
+      fontSize: 10,
+      marginTop: 4,
+      color: colors.text,
+      fontWeight: "600",
+    },
+    activeTabLabel: {
+      color: colors.primary,
+    },
+    badge: {
+      position: "absolute",
+      top: 4,
+      right: 12,
+      backgroundColor: "#FF5252",
+      borderRadius: 10,
+      minWidth: 18,
+      height: 18,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 4,
+    },
+    badgeText: {
+      color: "white",
+      fontSize: 10,
+      fontWeight: "bold",
+    },
+    content: {
+      flex: 1,
+      paddingTop: 16,
+    },
+    listContent: {
+      padding: 16,
+      paddingBottom: 100,
+    },
+    friendCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.card,
+      padding: 16,
+      borderRadius: 16,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    avatar: {
+      width: 50,
+      height: 50,
+      borderRadius: 25,
+      backgroundColor: colors.border,
+    },
+    friendInfo: {
+      flex: 1,
+      marginLeft: 12,
+    },
+    friendName: {
+      fontSize: 16,
+      fontWeight: "bold",
+      color: colors.text,
+    },
+    friendLevel: {
+      fontSize: 14,
+      color: colors.text,
+      opacity: 0.7,
+    },
+    friendLeague: {
+      fontSize: 12,
+      color: colors.primary,
+      fontWeight: "600",
+      marginTop: 2,
+    },
+    searchContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.card,
+      margin: 16,
+      paddingHorizontal: 16,
+      borderRadius: 12,
+      height: 50,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    searchIcon: {
+      marginRight: 10,
+    },
+    searchInput: {
+      flex: 1,
+      fontSize: 16,
+      color: colors.text,
+    },
+    addButton: {
+      backgroundColor: colors.primary,
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    statusBadge: {
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      backgroundColor: "#FFC107",
+      borderRadius: 12,
+    },
+    statusText: {
+      fontSize: 12,
+      color: "white",
+      fontWeight: "bold",
+    },
+    requestCard: {
+      backgroundColor: colors.card,
+      padding: 16,
+      borderRadius: 16,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    requestHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 12,
+    },
+    requestActions: {
+      flexDirection: "row",
+      gap: 12,
+    },
+    actionButton: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 10,
+      borderRadius: 10,
+      gap: 6,
+    },
+    acceptButton: {
+      backgroundColor: "#4CAF50",
+    },
+    rejectButton: {
+      backgroundColor: colors.background,
+      borderWidth: 1,
+      borderColor: "#FF5252",
+    },
+    acceptText: {
+      color: "white",
+      fontWeight: "bold",
+    },
+    rejectText: {
+      color: "#FF5252",
+      fontWeight: "bold",
+    },
+    rankingCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.card,
+      padding: 16,
+      borderRadius: 16,
+      marginBottom: 12,
+      borderLeftWidth: 4,
+      borderLeftColor: "transparent",
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    currentUserCard: {
+      backgroundColor: colors.card,
+      borderLeftColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    rankPosition: {
+      width: 40,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    rankNumber: {
+      fontSize: 18,
+      fontWeight: "bold",
+      color: colors.text,
+      opacity: 0.7,
+    },
+    currentUserName: {
+      color: colors.primary,
+    },
+    currentUserText: {
+      color: colors.primary,
+      fontWeight: "600",
+    },
+    emptyState: {
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 40,
+    },
+    emptyText: {
+      fontSize: 16,
+      color: colors.text,
+      opacity: 0.5,
+      marginTop: 16,
+      textAlign: "center",
+    },
+    ctaButton: {
+      marginTop: 20,
+      backgroundColor: colors.primary,
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      borderRadius: 20,
+    },
+    ctaText: {
+      color: "white",
+      fontWeight: "bold",
+    },
+  });

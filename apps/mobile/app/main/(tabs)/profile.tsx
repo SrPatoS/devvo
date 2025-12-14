@@ -23,6 +23,7 @@ import { useActivityStats } from "@/hooks/use-activity-stats";
 import { useAuth } from "@/hooks/use-auth";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
 import { useUserProfile } from "@/hooks/use-user-profile";
+import { useReferences } from "@/hooks/use-references";
 
 const { width } = Dimensions.get("window");
 
@@ -151,6 +152,7 @@ export default function ProfileScreen() {
   const { data: profile, isLoading, refetch: refetchProfile } = useUserProfile();
   const { refetch: refetchStats } = useActivityStats();
   const { refetch: refetchAchievements } = useUserAchievements();
+  const { data: references } = useReferences();
   const { signOut } = useAuth();
 
   const [refreshing, setRefreshing] = React.useState(false);
@@ -233,11 +235,18 @@ export default function ProfileScreen() {
           </View>
           <View style={styles.languagesContainer}>
             {profile.interestedLanguages && profile.interestedLanguages.length > 0 ? (
-              profile.interestedLanguages.map((lang: string, index: number) => (
-                <View key={index} style={styles.languageBadge}>
-                  <Text style={styles.languageText}>{lang}</Text>
-                </View>
-              ))
+              profile.interestedLanguages.map((langId: string, index: number) => {
+                const langDetails = references?.languages.find(l => l.id === langId);
+                // If language not found in references, we could show ID or nothing. Let's show ID as fallback or nothing.
+                if (!langDetails) return null;
+
+                return (
+                  <View key={index} style={[styles.languageBadge, { borderColor: langDetails.color, backgroundColor: langDetails.color + "10", flexDirection: "row", alignItems: "center", gap: 6 }]}>
+                    <IconComponent icon={langDetails.icon || "Code"} size={14} color={langDetails.color} />
+                    <Text style={[styles.languageText, { color: langDetails.color }]}>{langDetails.name}</Text>
+                  </View>
+                );
+              })
             ) : (
               <Text style={styles.emptyText}>Nenhuma linguagem selecionada.</Text>
             )}
