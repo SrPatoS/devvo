@@ -4,11 +4,11 @@ import { UserChangePasswordUseCase } from "./use-cases/user-change-password.usec
 import { UserGetActivityStatsUseCase } from "./use-cases/user-get-activity-stats.usecase.ts";
 import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";
 import { UserModuleCreateUseCase } from "./use-cases/user-module-create.usecase.ts";
+import { UserPushTokenUpdateUseCase } from "./use-cases/user-push-token-update.usecase.ts";
 import { UserRequestAccountDeletionUseCase } from "./use-cases/user-request-account-deletion.usecase.ts";
-import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
 import { UserUnitHistoryUseCase } from "./use-cases/user-unit-history.usecase.ts";
 import { UserUpdateOnboardingPreferencesUseCase } from "./use-cases/user-update-onboarding-preferences.usecase.ts";
-
+import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
 import { UserUpdatePushTokenUseCase } from "./use-cases/user-update-push-token.usecase.ts";
 
 export class UserModuleController {
@@ -96,6 +96,14 @@ export class UserModuleController {
     const body = await context.req.json();
     const useCase = new UserUpdateOnboardingPreferencesUseCase();
     const result = await useCase.handle(userId, body);
+    return context.json(result);
+  }
+
+  async pushToken(context: Context) {
+    const useCase = new UserPushTokenUpdateUseCase();
+    const userId = context.get("userId") as string;
+    const body = await context.req.json();
+    const result = await useCase.handle(userId, body.pushToken);
     return context.json(result);
   }
 }

@@ -19,3 +19,7 @@ export const UpdateProfileValidationSchema = z.object({
   bio: z.string().optional(),
   dailyGoal: z.number().min(10).max(1000).optional(),
 });
+
+export const UpdatePushTokenValidationSchema = z.object({
+  pushToken: z.string().min(1),
+});

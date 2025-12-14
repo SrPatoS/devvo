@@ -6,6 +6,7 @@ import {
   CreateUserValidationSchema,
   ChangePasswordValidationSchema,
   UpdateProfileValidationSchema,
+  UpdatePushTokenValidationSchema,
 } from "./user-module.validation.ts";
 
 const controller = new UserModuleController();
@@ -61,4 +62,11 @@ userModuleRoute.delete(
   "/account",
   authMiddleware,
   controller.requestAccountDeletion.bind(controller)
+);
+
+userModuleRoute.patch(
+  "push-token",
+  authMiddleware,
+  validationMiddleware(UpdatePushTokenValidationSchema),
+  controller.pushToken.bind(controller)
 );
