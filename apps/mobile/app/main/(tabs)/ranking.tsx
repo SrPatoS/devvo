@@ -29,6 +29,8 @@ import {
   useLeaderboard,
 } from "@/hooks/use-leaderboard";
 
+import { useSounds } from "@/contexts/sound.context";
+
 const RankingStatusBanner = ({ data }: { data: LeaderboardResponse }) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
@@ -256,6 +258,7 @@ export default function RankingScreen() {
   const router = useRouter();
   const { data, refetch, isLoading } = useLeaderboard();
   const [refreshing, setRefreshing] = useState(false);
+  const { playSound } = useSounds();
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -296,7 +299,10 @@ export default function RankingScreen() {
                 isCurrentUser={item.rank === data?.userRank}
                 promotionCutoff={data?.promotionCutoff}
                 demotionCutoff={data?.demotionCutoff}
-                onPress={() => router.push(`/main/friend-profile/${item.userId}`)}
+                onPress={() => {
+                  playSound("click");
+                  router.push(`/main/friend-profile/${item.userId}`);
+                }}
               />
             </>
           )}

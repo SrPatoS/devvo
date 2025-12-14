@@ -31,6 +31,7 @@ import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useReferences } from "@/hooks/use-references";
 import { IconComponent } from "@/components/icons/icon.component";
 import { useUserProfile } from "@/hooks/use-user-profile";
+import { useSounds } from "@/contexts/sound.context";
 
 export default function FriendProfileScreen() {
   const { id } = useLocalSearchParams();
@@ -40,6 +41,7 @@ export default function FriendProfileScreen() {
   // const { user } = useAuth(); // Removed
   const { data: currentUser } = useUserProfile();
   const { showAlert, AlertComponent } = useCustomAlert();
+  const { playSound } = useSounds();
 
   const { 
     data: profile, 
@@ -57,6 +59,7 @@ export default function FriendProfileScreen() {
   const handleSendRequest = async () => {
     try {
       await sendRequestMutation.mutateAsync(profile!.id);
+      playSound("success");
       showAlert({ title: "Sucesso", message: "Solicitação de amizade enviada!" });
       refetch();
     } catch (error: any) {
@@ -80,6 +83,7 @@ export default function FriendProfileScreen() {
             if (!profile) return;
             try {
               await removeFriendMutation.mutateAsync(profile.id);
+              playSound("success");
               showAlert({ 
                 title: "Sucesso", 
                 message: "Amigo removido.",

@@ -7,11 +7,11 @@ import {
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { StatusBar } from "react-native";
-// Import StatusBar from react-native
 import "react-native-reanimated";
 
 import Colors from "@/constants/Colors";
 import { ErrorProvider } from "@/contexts/error.context";
+import { SoundProvider } from "@/contexts/sound.context";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import {
   SpaceGrotesk_700Bold,
@@ -33,7 +33,6 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { useSession } from "@/hooks/use-session";
 
-// Moved down
 export { ErrorBoundary } from "expo-router";
 
 SplashScreen.preventAutoHideAsync();
@@ -73,7 +72,9 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RootLayoutNav />
+      <SoundProvider>
+        <RootLayoutNav />
+      </SoundProvider>
     </QueryClientProvider>
   );
 }
@@ -83,7 +84,6 @@ function RootLayoutNav() {
   const { isAuthenticated, loading } = useSession();
   const router = useRouter();
 
-  // Only register for push notifications when authenticated
   usePushNotifications(isAuthenticated);
 
   useEffect(() => {

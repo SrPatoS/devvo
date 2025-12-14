@@ -35,6 +35,7 @@ import {
   useSavePractice,
 } from "@/hooks/use-save-practice";
 import { Unit } from "@/hooks/use-unit";
+import { useSounds } from "@/contexts/sound.context";
 
 export default function PracticePage() {
   const router = useRouter();
@@ -52,6 +53,8 @@ export default function PracticePage() {
   const [isCompleted, setIsCompleted] = useState(false);
   const [recordedAnswers, setRecordedAnswers] = useState<AnswerPayload[]>([]);
   const [saveAttempted, setSaveAttempted] = useState(false);
+  
+  const { playSound } = useSounds();
 
   const { data: practiceData } = usePracticeByLesson(lessonData._id);
   const {
@@ -63,6 +66,12 @@ export default function PracticePage() {
 
   const navigateToLesson = () => router.back();
   const navigateToModules = () => router.replace("/main/dashboard");
+
+  useEffect(() => {
+    if (isCompleted) {
+      playSound("success");
+    }
+  }, [isCompleted]);
 
   const executeSave = useCallback(async () => {
     const finalScore = Math.round(score);
