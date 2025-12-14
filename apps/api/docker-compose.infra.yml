@@ -3,6 +3,8 @@ services:
     build: .
     env_file:
       - .env.prod
+    environment:
+      - RUN_CRON_JOBS=true
     restart: always
     networks:
       - server-network
@@ -10,11 +12,31 @@ services:
       - dragonfly
       - rabbitmq
     deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "1"
+          memory: "1g"
+
+  backend-worker:
+    build: .
+    env_file:
+      - .env.prod
+    environment:
+      - RUN_CRON_JOBS=false
+    restart: always
+    networks:
+      - server-network
+    depends_on:
+      - dragonfly
+      - rabbitmq
+      - backend
+    deploy:
       replicas: 2
       resources:
         limits:
           cpus: "1"
-          memory: "2g"
+          memory: "1g"
 
   dragonfly:
     image: docker.dragonflydb.io/dragonflydb/dragonfly:v1.27.1

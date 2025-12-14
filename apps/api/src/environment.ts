@@ -27,4 +27,5 @@ export const environment = {
   bunIdleTimeout: parseInt(process.env.BUN_IDLE_TIMEOUT ?? "60"),
   isTest: process.env.NODE_ENV === "test",
   nodeEnv: process.env.NODE_ENV ?? "dev",
+  runCronJobs: process.env.RUN_CRON_JOBS === "true",
 };
