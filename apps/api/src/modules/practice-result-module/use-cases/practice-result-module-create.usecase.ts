@@ -11,6 +11,7 @@ import { LeagueBucketAddXpUseCase } from "../../league-bucket-module/use-cases/l
 import { UserProgressionService } from "../../user-module/services/user-progression.service.ts";
 import { UnitModuleCache } from "../../unit-module/unit-module.cache.ts";
 import { UserModuleCache } from "../../user-module/user-module.cache.ts";
+import { UnitModuleModel } from "../../unit-module/unit-module.schema.ts";
 
 export class PracticeResultModuleCreateUseCase {
   private readonly unitModuleCache: UnitModuleCache;
@@ -105,11 +106,19 @@ export class PracticeResultModuleCreateUseCase {
 
       // Invalidate caches to ensure fresh data on next request
       try {
-        await Promise.all([
-          this.unitModuleCache.delete(userId), // Units cache
+        const promises: Promise<void | number>[] = [
+          this.unitModuleCache.delete(userId), // Dashboard units cache
           this.userModuleCache.delete(`profile:${userId}`), // Profile cache
           this.userModuleCache.delete(`activity-stats:${userId}`), // Activity stats cache
-        ]);
+        ];
+
+        // Fetch unit to get languageId for specific cache invalidation
+        const unit = await UnitModuleModel.findById(data.unitId).select("languageId").lean();
+        if (unit && unit.languageId) {
+          promises.push(this.unitModuleCache.delete(`${userId}:${unit.languageId}`));
+        }
+
+        await Promise.all(promises);
       } catch (error) {
         console.error("Error invalidating cache:", error);
       }

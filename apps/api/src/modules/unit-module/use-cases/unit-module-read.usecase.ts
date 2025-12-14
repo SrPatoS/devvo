@@ -45,11 +45,20 @@ export class UnitModuleReadUseCase {
       {
         $lookup: {
           from: "practice-result",
-          localField: "_id",
-          foreignField: "unitId",
+          let: { unitId: "$_id", userId: userId },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$unitId", "$$unitId"] },
+                    { $eq: ["$userId", "$$userId"] },
+                  ],
+                },
+              },
+            },
+          ],
           as: "result",
-          let: { userId },
-          pipeline: [{ $match: { $expr: { $eq: ["$userId", "$$userId"] } } }],
         },
       },
       {
