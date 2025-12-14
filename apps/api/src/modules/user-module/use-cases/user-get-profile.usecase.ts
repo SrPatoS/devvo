@@ -50,6 +50,7 @@ export class UserGetProfileUseCase {
       interestedLanguages: user.interestedLanguages || [],
       difficultyLevel: user.difficultyLevel,
       dailyGoal: user.dailyGoal,
+      points: user.points || 0,
       nextLevelXp: nextLevel ? nextLevel.xpRequired : null
     };
 

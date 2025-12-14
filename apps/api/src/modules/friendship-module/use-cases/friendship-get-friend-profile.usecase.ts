@@ -83,6 +83,7 @@ export class FriendshipGetFriendProfileUseCase {
       level: friend.level,
       xp: friend.xp,
       stars: friend.stars,
+      points: friend.points || 0,
       levelTitle: friend.levelTitle,
       leagueTitle: friend.leagueTitle,
       interestedLanguages: friend.interestedLanguages || [],
