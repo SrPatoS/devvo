@@ -1,10 +1,11 @@
 import type { Context } from "hono";
 import { getIpFromContext } from "../../application/helper/ip.helper.ts";
+import { RabbitmqProvider } from "../../providers/rabbitmq/rabbitmq.provider.ts";
+import { QueueName } from "../../queue.ts";
 import { UserChangePasswordUseCase } from "./use-cases/user-change-password.usecase.ts";
 import { UserGetActivityStatsUseCase } from "./use-cases/user-get-activity-stats.usecase.ts";
 import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";
 import { UserModuleCreateUseCase } from "./use-cases/user-module-create.usecase.ts";
-import { UserPushTokenUpdateUseCase } from "./use-cases/user-push-token-update.usecase.ts";
 import { UserRequestAccountDeletionUseCase } from "./use-cases/user-request-account-deletion.usecase.ts";
 import { UserUnitHistoryUseCase } from "./use-cases/user-unit-history.usecase.ts";
 import { UserUpdateOnboardingPreferencesUseCase } from "./use-cases/user-update-onboarding-preferences.usecase.ts";
@@ -100,10 +101,15 @@ export class UserModuleController {
   }
 
   async pushToken(context: Context) {
-    const useCase = new UserPushTokenUpdateUseCase();
     const userId = context.get("userId") as string;
     const body = await context.req.json();
-    const result = await useCase.handle(userId, body.pushToken);
-    return context.json(result);
+    await RabbitmqProvider.addQueue(QueueName.USER_UPDATE_PUSH_TOKEN, {
+      userId,
+      token: body.pushToken,
+    });
+    return context.json({
+      success: true,
+      message: "Push token update queued successfully",
+    });
   }
 }

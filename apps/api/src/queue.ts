@@ -1,9 +1,10 @@
 import type { IQueue } from "./providers/rabbitmq/rabbitmq.provider.ts";
+import { ErrorReportQueue } from "./queues/error-report.queue.ts";
+import { UserAccountDeletionRequestQueue } from "./queues/user-account-deletion-request.queue.ts";
 import { UserCreateAchievementsQueue } from "./queues/user-create-achievements.queue.ts";
 import { UserLeagueSetQueue } from "./queues/user-league-set.queue.ts";
 import { UserRecalculateProgressionQueue } from "./queues/user-recalculate-progression.queue.ts";
-import { UserAccountDeletionRequestQueue } from "./queues/user-account-deletion-request.queue.ts";
-import { ErrorReportQueue } from "./queues/error-report.queue.ts";
+import { UserUpdatePushTokenQueue } from "./queues/user-update-push-token.queue.ts";
 
 export enum QueueName {
   USER_RECALCULATE_PROGRESSION = "user-recalculate-progression",
@@ -11,6 +12,7 @@ export enum QueueName {
   USER_SET_LEAGUE = "user-set-league",
   USER_ACCOUNT_DELETION_REQUEST = "user-account-deletion-request",
   ERROR_REPORT = "error-report",
+  USER_UPDATE_PUSH_TOKEN = "user-update-push-token",
 }
 
 export const queueList: IQueue[] = [
@@ -19,4 +21,5 @@ export const queueList: IQueue[] = [
   new UserLeagueSetQueue(),
   new UserAccountDeletionRequestQueue(),
   new ErrorReportQueue(),
+  new UserUpdatePushTokenQueue(),
 ];
