@@ -1,6 +1,6 @@
 import { useTheme } from "@react-navigation/native";
-import { Flame, ChevronRight } from "lucide-react-native";
-import React, { useCallback, useState } from "react";
+import { Flame, ChevronRight, Code } from "lucide-react-native";
+import React, { useCallback, useState, useMemo } from "react";
 import {
   FlatList,
   RefreshControl,
@@ -23,6 +23,7 @@ import { useActivityStats } from "@/hooks/use-activity-stats";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { useReferences } from "@/hooks/use-references";
+import { useUnit } from "@/hooks/use-unit";
 
 const DailyChallenge = () => {
   const { colors } = useTheme();
@@ -115,8 +116,24 @@ const RecentAchievements = () => {
   );
 };
 
-import { useUnit } from "@/hooks/use-unit";
-import { useMemo } from "react";
+// New Component for Practice Button
+const PracticeButton = ({ onPress }: { onPress: () => void }) => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
+  return (
+    <TouchableOpacity style={styles.practiceButton} onPress={onPress}>
+        <View style={styles.practiceIconCircle}>
+            <Code color="white" size={24} />
+        </View>
+        <View style={{ flex: 1 }}>
+            <Text style={styles.practiceTitle}>Pratique Agora</Text>
+            <Text style={styles.practiceSubtitle}>Desafios de código rápidos</Text>
+        </View>
+        <ChevronRight color="white" size={24} />
+    </TouchableOpacity>
+  );
+};
 
 export default function Modules() {
   const router = useRouter();
@@ -128,6 +145,10 @@ export default function Modules() {
   const { data: allUnits, refetch: refetchUnits } = useUnit();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const onNavigateToPractice = () => {
+    router.push("/main/practice" as any);
+  };
 
   // Filter languages that the user is interested in
   const userTracks = references?.languages.filter(lang => 
@@ -204,6 +225,7 @@ export default function Modules() {
           <>
             <HeaderComponent />
             <DailyChallenge />
+            <PracticeButton onPress={onNavigateToPractice} />
             <Text style={styles.sectionTitle}>Suas Trilhas</Text>
           </>
         }
@@ -410,5 +432,33 @@ const getStyles = (colors: Record<string, any>) =>
       fontSize: 12,
       textAlign: "center",
       fontFamily: "InterMedium",
+    },
+    // Practice Button
+    practiceButton: {
+        backgroundColor: "#7F5AF0", // Purple
+        borderRadius: 20,
+        padding: 16,
+        marginBottom: 20,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 16,
+    },
+    practiceIconCircle: {
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        backgroundColor: "rgba(255,255,255,0.2)",
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    practiceTitle: {
+        fontSize: 18,
+        fontFamily: "SpaceGroteskBold",
+        color: "white",
+    },
+    practiceSubtitle: {
+        fontSize: 14,
+        fontFamily: "InterMedium",
+        color: "rgba(255,255,255,0.8)",
     },
   });
