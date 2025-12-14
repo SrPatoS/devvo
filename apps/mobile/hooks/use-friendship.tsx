@@ -41,6 +41,7 @@ export interface FriendRanking extends Friend {
 export interface FriendProfile extends Friend {
   bio: string | null;
   stars: number;
+  points: number;
   interestedLanguages: string[];
   dailyGoal: number;
   friendshipStatus: "none" | "friends" | "pending" | "received";

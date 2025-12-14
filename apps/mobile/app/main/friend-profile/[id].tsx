@@ -20,7 +20,8 @@ import {
   UserMinus,
   UserPlus,
   Clock,
-  TrendingUp
+  TrendingUp,
+  Coins
 } from "lucide-react-native";
 import { 
   useFriendProfile, 
@@ -198,6 +199,14 @@ export default function FriendProfileScreen() {
             </View>
             <Text style={styles.statValue}>{profile.leagueTitle || "-"}</Text>
             <Text style={styles.statLabel}>Liga</Text>
+          </View>
+          
+          <View style={styles.statCard}>
+            <View style={[styles.statIcon, { backgroundColor: "#FFF3E0" }]}>
+              <Coins size={24} color="#F59E0B" />
+            </View>
+            <Text style={styles.statValue}>{profile.points || 0}</Text>
+            <Text style={styles.statLabel}>Bits</Text>
           </View>
         </View>
 

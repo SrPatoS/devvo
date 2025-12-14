@@ -18,6 +18,7 @@ export interface UserProfile {
   interestedLanguages: string[];
   difficultyLevel: string;
   dailyGoal: number;
+  points: number;
   nextLevelXp?: number | null;
 }
 

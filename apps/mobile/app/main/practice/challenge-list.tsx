@@ -72,7 +72,7 @@ export default function ChallengeListScreen() {
                     <Text style={styles.cardDesc}>{item.description}</Text>
                     <View style={styles.badges}>
                         <View style={styles.badge}>
-                            <Text style={styles.badgeText}>{item.points} pts</Text>
+                            <Text style={styles.badgeText}>{item.points} Bits</Text>
                         </View>
                         <View style={[styles.badge, styles.difficultyBadge]}>
                             <Text style={styles.badgeText}>{(item as any).difficulty?.title || "Desconhecido"}</Text>

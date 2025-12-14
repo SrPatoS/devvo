@@ -1,6 +1,6 @@
 import { useTheme } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { LogOut, Star, Target, TrendingUp, Trophy, Code, History, ChevronRight } from "lucide-react-native";
+import { LogOut, Star, Target, TrendingUp, Trophy, Code, History, ChevronRight, Coins } from "lucide-react-native";
 import React from "react";
 import {
     Dimensions,
@@ -232,6 +232,12 @@ export default function ProfileScreen() {
             label="Conquistas"
             value={achievements?.length || 0}
             color="#7F5AF0"
+          />
+          <StatCard
+            icon={Coins}
+            label="Bits"
+            value={profile.points || 0}
+            color="#F59E0B"
           />
         </View>
 
