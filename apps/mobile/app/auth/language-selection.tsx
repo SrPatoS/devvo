@@ -15,6 +15,7 @@ import { registerForPushNotificationsAsync } from "@/hooks/use-push-notification
 import { useUpdatePushToken } from "@/hooks/use-user-profile";
 import { useUpdateOnboardingPreferences } from "@/hooks/use-update-onboarding-preferences";
 import { Check, ChevronRight } from "lucide-react-native";
+import { IconComponent } from "@/components/icons/icon.component";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -102,9 +103,9 @@ export default function LanguageSelection() {
                   onPress={() => toggleSelection(lang.id)}
                   activeOpacity={0.8}
                 >
-                  <View
-                    style={[styles.colorDot, { backgroundColor: lang.color }]}
-                  />
+                  <View style={{ marginBottom: 12 }}>
+                    <IconComponent icon={lang.icon} color={lang.color} size={32} />
+                  </View>
                   <Text
                     style={[
                       styles.langName,
