@@ -2,7 +2,7 @@ import { useTheme } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { CheckCircle2, ChevronLeft, Lock, Star } from "lucide-react-native";
+import { CheckCircle2, ChevronLeft, Lock, Star, Play } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import {
   FlatList,
@@ -46,25 +46,33 @@ export default function UnitListScreen() {
     // ... (keep existing renderModule logic but simpler to just not touch it if possible, but I need to replace the component body start)
     const isCompleted = item.status === "completed";
     const isLocked = item.status === "locked";
-    const isInProgress = item.status === "in-progress";
+    const isInProgress = item.status === "in-progress"; // Fix: Restore this line
+    const isCurrent = item.status === "available" || isInProgress;
+    const isFirst = index === 0;
+    const isLast = index === (unitList?.length ?? 0) - 1;
 
     return (
       <View style={styles.timelineItem}>
         <View style={styles.timelineConnector}>
-          {index !== 0 && <View style={styles.timelineLine} />}
+          <View 
+            style={[
+              styles.timelineLineAbsolute,
+              isFirst && { top: 24 },
+              isLast && { bottom: undefined, height: 24 }
+            ]} 
+          />
           <View
             style={[
               styles.timelineIconContainer,
               isCompleted && styles.timelineIconCompleted,
               isLocked && styles.timelineIconLocked,
+              isCurrent && styles.timelineIconCurrent,
             ]}
           >
             {isCompleted && <CheckCircle2 size={24} color="white" />}
             {isLocked && <Lock size={24} color={colors.text} />}
+            {isCurrent && <Play size={20} color="white" fill="white" style={{ marginLeft: 2 }} />}
           </View>
-          {index !== (unitList?.length ?? 0) - 1 && (
-            <View style={styles.timelineLine} />
-          )}
         </View>
 
         <TouchableOpacity
@@ -167,17 +175,25 @@ const getStyles = (colors: Record<string, any>) =>
     // Timeline Module
     timelineItem: {
       flexDirection: "row",
-      alignItems: "flex-start",
+      alignItems: "stretch",
       gap: 12,
     },
     timelineConnector: {
       alignItems: "center",
       width: 40,
     },
-    timelineLine: {
+    timelineLine: { // Keep for reference or remove if unused, but absolute is preferred
       flex: 1,
       width: 2,
       backgroundColor: colors.border,
+    },
+    timelineLineAbsolute: {
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        width: 2,
+        left: 19, // (40 width - 2 width) / 2 = 19
+        backgroundColor: colors.border,
     },
     timelineIconContainer: {
       width: 40,
@@ -195,6 +211,16 @@ const getStyles = (colors: Record<string, any>) =>
       backgroundColor: colors.card,
       borderWidth: 2,
       borderColor: colors.border,
+    },
+    timelineIconCurrent: {
+      backgroundColor: colors.primary,
+      borderWidth: 2,
+      borderColor: colors.primary,
+      shadowColor: colors.primary,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 8,
+      elevation: 4,
     },
     moduleCard: {
       flex: 1,
