@@ -6,16 +6,22 @@ import { QueryHelper } from "../../../application/helper/query.helper.ts";
 
 export class FriendshipGetFriendProfileUseCase {
   async handle(userId: string, friendId: string) {
-    // Check if they are friends
+    // Check friendship status
     const friendship = await FriendshipModuleModel.findOne({
       $or: [
-        { userId, friendId, status: FriendshipStatus.ACCEPTED },
-        { userId: friendId, friendId: userId, status: FriendshipStatus.ACCEPTED },
+        { userId, friendId },
+        { userId: friendId, friendId: userId },
       ],
     });
 
-    if (!friendship) {
-      throw new BadRequestError({ message: "Você não é amigo deste usuário." });
+    let friendshipStatus: "none" | "friends" | "pending" | "received" = "none";
+
+    if (friendship) {
+      if (friendship.status === FriendshipStatus.ACCEPTED) {
+        friendshipStatus = "friends";
+      } else if (friendship.status === FriendshipStatus.PENDING) {
+        friendshipStatus = friendship.userId === userId ? "pending" : "received";
+      }
     }
 
     // Get friend details
@@ -81,6 +87,7 @@ export class FriendshipGetFriendProfileUseCase {
       leagueTitle: friend.leagueTitle,
       interestedLanguages: friend.interestedLanguages || [],
       dailyGoal: friend.dailyGoal || 100,
+      friendshipStatus,
       activityStats: {
         dailyXp,
         dailyGoal: friend.dailyGoal || 100,

@@ -1,4 +1,5 @@
 import { UserModuleModel } from "../user-module.schema.ts";
+import { UserLevelModuleModel } from "../../user-level-module/user-level-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
 import { UserModuleCache } from "../user-module.cache.ts";
@@ -30,6 +31,9 @@ export class UserGetProfileUseCase {
     const avatarUrl = user.profilePicture ||
       `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}&backgroundColor=7F5AF0`;
 
+    // Get next level requirements
+    const nextLevel = await UserLevelModuleModel.findOne({ level: user.level + 1 });
+
     const result = {
       id: user._id.toString(),
       name: user.name,
@@ -46,6 +50,7 @@ export class UserGetProfileUseCase {
       interestedLanguages: user.interestedLanguages || [],
       difficultyLevel: user.difficultyLevel,
       dailyGoal: user.dailyGoal,
+      nextLevelXp: nextLevel ? nextLevel.xpRequired : null
     };
 
     // Store in cache with MEDIUM TTL (5 minutes) - data changes when user updates profile or gains XP/level

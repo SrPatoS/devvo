@@ -46,6 +46,7 @@ export class LeagueBucketGetLeaderboardUseCase {
     const userRank = userIndex !== -1 ? userIndex + 1 : 0;
 
     const ranking = sortedUsers.map((u, index) => ({
+      userId: u.userId,
       name: u.name,
       profilePicture: u.profilePicture,
       xp: u.xp,
@@ -57,21 +58,23 @@ export class LeagueBucketGetLeaderboardUseCase {
     // Determine promotion/demotion zones
     const leagues = await UserLeagueModuleModel.find().sort({ order: 1 });
     const currentLeague = leagues.find((l) => l._id.toString() === bucket.leagueId);
-    
+
     let promotionCutoff = 0;
     let demotionCutoff = 0;
+    let nextLeague: any = null;
+    let prevLeague: any = null;
 
     if (currentLeague) {
-        const nextLeague = leagues.find((l) => l.order === currentLeague.order + 1);
-        const prevLeague = leagues.find((l) => l.order === currentLeague.order - 1);
+      nextLeague = leagues.find((l) => l.order === currentLeague.order + 1);
+      prevLeague = leagues.find((l) => l.order === currentLeague.order - 1);
 
-        if (nextLeague) {
-            promotionCutoff = 5;
-        }
+      if (nextLeague) {
+        promotionCutoff = 5;
+      }
 
-        if (prevLeague && ranking.length > 10) {
-             demotionCutoff = ranking.length - 5;
-        }
+      if (prevLeague && ranking.length > 10) {
+        demotionCutoff = ranking.length - 5;
+      }
     }
 
     const result = {
@@ -81,6 +84,9 @@ export class LeagueBucketGetLeaderboardUseCase {
       userRank: userRank,
       promotionCutoff,
       demotionCutoff,
+      userTotalXp: user?.xp || 0,
+      nextLeagueMinXp: nextLeague?.minXp,
+      currentLeagueMaxXp: currentLeague?.maxXp,
     };
 
     // Store in cache with SHORT TTL (1 minute) - leaderboard changes frequently
