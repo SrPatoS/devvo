@@ -76,32 +76,34 @@ export class PracticeResultModuleCreateUseCase {
     );
 
     if (isCompleted) {
-      await Promise.all([
-        await RabbitmqProvider.addQueue(
-          QueueName.USER_RECALCULATE_PROGRESSION,
-          userId
-        ),
-        await RabbitmqProvider.addQueue(QueueName.USER_CREATE_ACHIEVEMENTS, {
-          practiceId: data.practiceId,
-          userId: userId,
-          date: data.date,
-        }),
-      ]);
+      if (!alreadyCompleted) {
+        await Promise.all([
+          await RabbitmqProvider.addQueue(
+            QueueName.USER_RECALCULATE_PROGRESSION,
+            userId
+          ),
+          await RabbitmqProvider.addQueue(QueueName.USER_CREATE_ACHIEVEMENTS, {
+            practiceId: data.practiceId,
+            userId: userId,
+            date: data.date,
+          }),
+        ]);
 
-      // League Integration
-      try {
-        await new LeagueBucketJoinUseCase().handle(userId);
-        await new LeagueBucketAddXpUseCase().handle(userId, data.xpEarned);
-      } catch (error) {
-        console.error("Error updating league:", error);
-      }
+        // League Integration
+        try {
+          await new LeagueBucketJoinUseCase().handle(userId);
+          await new LeagueBucketAddXpUseCase().handle(userId, data.xpEarned);
+        } catch (error) {
+          console.error("Error updating league:", error);
+        }
 
-      // Check for level progression
-      try {
-        const progressionService = new UserProgressionService();
-        await progressionService.checkAndUpgradeLevel(userId);
-      } catch (error) {
-        console.error("Error checking progression:", error);
+        // Check for level progression
+        try {
+          const progressionService = new UserProgressionService();
+          await progressionService.checkAndUpgradeLevel(userId);
+        } catch (error) {
+          console.error("Error checking progression:", error);
+        }
       }
 
       // Invalidate caches to ensure fresh data on next request
