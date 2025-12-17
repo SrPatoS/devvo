@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { secureHeaders } from "hono/secure-headers";
 import z from "zod";
 import { pt } from "zod/v4/locales";
 import { apiKeyMiddleware } from "./application/middlewares/api-key.middleware.ts";
@@ -12,6 +13,20 @@ import { route } from "./route.ts";
 const main = async () => {
   z.config(pt());
   const server = new Hono();
+
+  server.use(
+    secureHeaders({
+      referrerPolicy: "no-referrer",
+      xFrameOptions: "DENY",
+      xContentTypeOptions: "nosniff",
+      strictTransportSecurity: "max-age=63072000; includeSubDomains; preload",
+      contentSecurityPolicy: {
+        defaultSrc: ["'none'"],
+      },
+      xXssProtection: "1",
+    })
+  );
+
   errorMiddleware(server);
   server.use(apiKeyMiddleware);
 
