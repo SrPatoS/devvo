@@ -14,6 +14,7 @@ export type DashboardStats = {
   activitiesToday: number;
   usersGrowth: number;
   recordsBroken: number;
+  dailyUsers: { day: string; count: number }[];
 };
 
 export class AdminDashboardModuleGetStatsUseCase {
@@ -38,6 +39,7 @@ export class AdminDashboardModuleGetStatsUseCase {
       .startOf("month")
       .toJSDate();
 
+    // Buscar dados básicos em paralelo
     const [
       totalUsers,
       totalUnits,
@@ -60,6 +62,36 @@ export class AdminDashboardModuleGetStatsUseCase {
       }),
     ]);
 
+    // Calcular novos usuários nos últimos 30 dias para o gráfico
+    const thirtyDaysAgo = now.minus({ days: 30 }).startOf("day").toJSDate();
+
+    const dailyUsersRaw = await UserModuleModel.aggregate([
+      {
+        $match: {
+          createdAt: { $gte: thirtyDaysAgo },
+          isActive: true
+        }
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { _id: 1 } }
+    ]);
+
+    // Preencher dias vazios para o gráfico não ficar quebrado
+    const dailyUsers: { day: string; count: number }[] = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = now.minus({ days: i }).toFormat("yyyy-MM-dd");
+      const found = dailyUsersRaw.find(item => item._id === d);
+      dailyUsers.push({
+        day: d,
+        count: found ? found.count : 0
+      });
+    }
+
     let usersGrowth = 0;
     if (lastMonthNewUsers > 0) {
       usersGrowth = Number(
@@ -79,9 +111,11 @@ export class AdminDashboardModuleGetStatsUseCase {
       activitiesToday,
       usersGrowth,
       recordsBroken: 0,
+      dailyUsers
     };
 
     await this.cache.set("stats", stats, CacheTTL.SHORT);
+
 
     return {
       success: true,
