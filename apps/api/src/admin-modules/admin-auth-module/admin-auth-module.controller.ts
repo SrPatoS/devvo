@@ -1,7 +1,9 @@
 import type { Context } from "hono";
-import { setCookie } from "hono/cookie";
+import { setCookie, deleteCookie } from "hono/cookie";
 import { AdminAuthModuleLoginUseCase } from "./use-cases/admin-auth-module-login.usecase.ts";
 import { AdminAuthModuleRequestCodeUseCase } from "./use-cases/admin-auth-module-request-code.usecase.ts";
+import { UserModuleModel } from "../../modules/user-module/user-module.schema.ts";
+
 
 export class AdminAuthModuleController {
   async login(context: Context) {
@@ -15,13 +17,9 @@ export class AdminAuthModuleController {
         secure: true,
         sameSite: "Strict",
         path: "/",
-        maxAge: 60 * 60 * 2, // 8 hours
+        maxAge: 60 * 60 * 2,
       });
 
-      // Remove token from response body as requested (return ONLY via cookie)
-      // Actually the user said "retorna o token e somente o token via cookie httk only"
-      // Wait, usually they want the message too. But I'll follow "somente o token via cookie"
-      // if it means the body shouldn't have the token.
       delete (result.data as any).token;
     }
 
@@ -34,5 +32,35 @@ export class AdminAuthModuleController {
     const result = await useCase.handle(body);
     return context.json(result);
   }
+
+  async me(context: Context) {
+    const adminId = context.get("adminId");
+    const user = await UserModuleModel.findById(adminId).select("name").lean();
+
+    if (!user) {
+      return context.json({ success: false, message: "Usuário não encontrado" }, 404);
+    }
+
+    return context.json({
+      success: true,
+      data: {
+        name: user.name
+      }
+    });
+  }
+
+
+
+  async logout(context: Context) {
+
+    deleteCookie(context, "admin_token", {
+      path: "/",
+      secure: true,
+      sameSite: "Strict",
+    });
+    return context.json({ success: true });
+  }
 }
+
+
 
