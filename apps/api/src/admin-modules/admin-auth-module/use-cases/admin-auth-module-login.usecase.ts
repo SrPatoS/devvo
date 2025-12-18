@@ -46,7 +46,6 @@ export class AdminAuthModuleLoginUseCase {
       });
     }
 
-    // Remover o código após o uso
     await this.cache.delete(`login-code:${data.email}`);
 
     const payload: Object = {
@@ -55,7 +54,7 @@ export class AdminAuthModuleLoginUseCase {
     };
 
     const config: jwt.SignOptions = {
-      expiresIn: "2h", // Sessão admin um pouco mais longa talvez?
+      expiresIn: "2h",
     };
 
     const token = jwt.sign(payload, environment.jwtSecret, config);

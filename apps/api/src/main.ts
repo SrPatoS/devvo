@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import z from "zod";
 import { pt } from "zod/v4/locales";
@@ -14,6 +15,30 @@ import { route } from "./route.ts";
 const main = async () => {
   z.config(pt());
   const server = new Hono();
+
+  server.use(
+    "*",
+    cors({
+      origin: (origin) => {
+        if (
+          origin === environment.apiAdminFrontEnd ||
+          !environment.isProduction
+        ) {
+          return origin;
+        }
+        return null;
+      },
+      allowHeaders: [
+        "Content-Type",
+        "x-api-key",
+        "Authorization",
+        "x-xsrf-token",
+      ],
+      allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+      credentials: true,
+      maxAge: 600,
+    })
+  );
 
   server.use(
     secureHeaders({
