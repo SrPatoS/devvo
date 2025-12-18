@@ -1,6 +1,6 @@
-export type ApiResponse = {
+export type ApiResponse<T = any> = {
   success: boolean;
-  data?: any;
+  data?: T;
   meta?: {
     timestamp: string;
   };

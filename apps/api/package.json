@@ -27,6 +27,7 @@
     "up:cache:dev": "bun run --env-file=.env.develop cache",
     "up:queue:dev": "bun run --env-file=.env.develop queue",
     "create:module": "bun run src/application/cli/module/module.cli.ts",
+    "create:admin:module": "bun run src/application/cli/module/admin-module.cli.ts",
     "seed:privacy-terms": "bun run --env-file=.env.develop src/scripts/seed-privacy-terms.ts",
     "seed:leagues": "bun run --env-file=.env.develop src/scripts/seed-leagues.ts",
     "seed:rankings": "bun run --env-file=.env.develop src/scripts/seed-ranking-buckets.ts",

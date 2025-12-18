@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import z from "zod";
 import { pt } from "zod/v4/locales";
+import { adminRouter } from "./admin-modules/admin.route.ts";
 import { apiKeyMiddleware } from "./application/middlewares/api-key.middleware.ts";
 import { errorMiddleware } from "./application/middlewares/error.middleware.ts";
 import { configureScheduled } from "./application/node-cron/node-cron.ts";
@@ -39,6 +40,10 @@ const main = async () => {
   configureScheduled();
 
   server.get("/ping", (c) => c.json({ success: true }));
+
+  if (environment.enabledAdminRoutes) {
+    server.route("/api/admin", adminRouter);
+  }
 
   server.route("/", route);
 

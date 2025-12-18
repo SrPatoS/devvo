@@ -34,8 +34,7 @@ export class AuthModuleController {
   async logout(context: Context) {
     const useCase = new AuthModuleLogoutUseCase();
     const userId = context.get("userId") as string;
-    const body = await context.req.json();
-    const result = await useCase.handle(userId, body.refreshToken);
+    const result = await useCase.handle(userId);
     return context.json(result);
   }
 
