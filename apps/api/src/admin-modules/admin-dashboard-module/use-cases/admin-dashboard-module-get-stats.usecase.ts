@@ -1,11 +1,11 @@
 import { DateTime } from "luxon";
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { LessonModuleModel } from "../../../modules/lesson-module/lesson-module.schema.ts";
 import { PracticeResultModuleModel } from "../../../modules/practice-result-module/practice-result-module.schema.ts";
 import { UnitModuleModel } from "../../../modules/unit-module/unit-module.schema.ts";
 import { UserModuleModel } from "../../../modules/user-module/user-module.schema.ts";
-import type { ApiResponse } from "../../../application/api/application.api.ts";
-import { AdminDashboardModuleCache } from "../admin-dashboard-module.cache.ts";
 import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
+import { AdminDashboardModuleCache } from "../admin-dashboard-module.cache.ts";
 
 export type DashboardStats = {
   totalUsers: number;
@@ -33,7 +33,10 @@ export class AdminDashboardModuleGetStatsUseCase {
     const now = DateTime.now();
     const todayStart = now.startOf("day").toJSDate();
     const startOfCurrentMonth = now.startOf("month").toJSDate();
-    const startOfLastMonth = now.minus({ months: 1 }).startOf("month").toJSDate();
+    const startOfLastMonth = now
+      .minus({ months: 1 })
+      .startOf("month")
+      .toJSDate();
 
     const [
       totalUsers,
@@ -57,7 +60,6 @@ export class AdminDashboardModuleGetStatsUseCase {
       }),
     ]);
 
-
     let usersGrowth = 0;
     if (lastMonthNewUsers > 0) {
       usersGrowth = Number(
@@ -79,7 +81,7 @@ export class AdminDashboardModuleGetStatsUseCase {
       recordsBroken: 0,
     };
 
-    await this.cache.set("stats", stats, CacheTTL.MEDIUM);
+    await this.cache.set("stats", stats, CacheTTL.SHORT);
 
     return {
       success: true,
@@ -88,5 +90,3 @@ export class AdminDashboardModuleGetStatsUseCase {
     };
   }
 }
-
-
