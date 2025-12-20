@@ -11,6 +11,8 @@ import { environment } from "./environment.ts";
 import { logger } from "./logger.ts";
 import { providers } from "./providers/provider.ts";
 import { route } from "./route.ts";
+import { metricsMiddleware } from "./application/middlewares/metrics.middleware.ts";
+import { register } from "./application/monitoring/metrics.ts";
 
 const main = async () => {
   z.config(pt());
@@ -55,6 +57,7 @@ const main = async () => {
 
   errorMiddleware(server);
   server.use(apiKeyMiddleware);
+  server.use(metricsMiddleware);
 
   await Promise.all(
     providers.map((provider) => {
@@ -65,6 +68,11 @@ const main = async () => {
   configureScheduled();
 
   server.get("/ping", (c) => c.json({ success: true }));
+
+  server.get("/metrics", async (c) => {
+    c.header("Content-Type", register.contentType);
+    return c.text(await register.metrics());
+  });
 
   if (environment.enabledAdminRoutes) {
     server.route("/api/admin", adminRouter);
