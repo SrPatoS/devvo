@@ -13,7 +13,7 @@ import { TransparentCardComponent } from "@/components/ui/transparent-card.compo
 
 export default function Welcome() {
   const router = useRouter();
-  
+
   const { colors } = useTheme();
   const styles = getStyles(colors);
 
