@@ -12,10 +12,5 @@ services:
     ports:
       - "9000:9000"
 
-networks:
-  server-network:
-    external: true
-    name: code-quest-backend_server-network
-
 volumes:
   portainer_data:
