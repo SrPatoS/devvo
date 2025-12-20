@@ -1,5 +1,11 @@
 import type { Context, Next } from "hono";
-import { httpRequestsTotal, httpRequestDurationSeconds } from "../monitoring/metrics.ts";
+import {
+  httpRequestsTotal,
+  httpRequestDurationSeconds,
+  processCpuUserSecondsTotal,
+  processCpuSystemSecondsTotal,
+  processMemoryRssBytes
+} from "../monitoring/metrics.ts";
 
 export const metricsMiddleware = async (c: Context, next: Next) => {
   const { method, path } = c.req;
@@ -10,18 +16,19 @@ export const metricsMiddleware = async (c: Context, next: Next) => {
   }
 
   const start = performance.now();
-
   await next();
-
   const end = performance.now();
   const durationInSeconds = (end - start) / 1000;
   const status = c.res.status.toString();
+  const route = c.req.path; // ou c.req.routePath se disponível para pattern da rota
 
-  // Usamos path como rota. Em Hono, para pegar o pattern da rota (ex: /user/:id) 
-  // poderíamos usar c.req.routePath se disponível em versões recentes, 
-  // mas aqui simplificaremos com path ou fallback.
-  const route = c.req.path;
-
+  // Atualiza métricas de requisições
   httpRequestsTotal.inc({ method, route, status });
   httpRequestDurationSeconds.observe({ method, route, status }, durationInSeconds);
+
+  // Atualiza métricas do processo
+  const usage = process.cpuUsage();
+  processCpuUserSecondsTotal.set(usage.user / 1e6);   // microsegundos → segundos
+  processCpuSystemSecondsTotal.set(usage.system / 1e6);
+  processMemoryRssBytes.set(process.memoryUsage().rss);
 };
