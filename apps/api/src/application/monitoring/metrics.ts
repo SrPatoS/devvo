@@ -16,10 +16,9 @@ export const httpRequestsTotal = new Counter({
 });
 
 export const httpRequestDurationSeconds = new Histogram({
-  name: "http_request_duration_seconds",
-  help: "Duration of HTTP requests in seconds",
+  name: "http_request_duration_seconds_timeline",
+  help: "Time of each HTTP request (for timeline graph)",
   labelNames: ["method", "route", "status"],
-  buckets: [0.05, 0.1, 0.3, 0.5, 0.7, 1, 3, 5],
   registers: [register],
 });
 
