@@ -1,0 +1,21 @@
+services:
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    command: -H unix:///var/run/docker.sock
+    restart: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - server-network
+    ports:
+      - "9000:9000"
+
+networks:
+  server-network:
+    external: true
+    name: code-quest-backend_server-network
+
+volumes:
+  portainer_data:
