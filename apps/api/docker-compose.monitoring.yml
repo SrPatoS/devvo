@@ -45,6 +45,18 @@ services:
     networks:
       - server-network
 
+  mongodb-exporter:
+    image: percona/mongodb_exporter:0.40.0
+    env_file:
+      - .env.prod
+    command:
+      - "--mongodb.uri=${MONGO_URI}"
+      - "--collect-all"
+    ports:
+      - "9216:9216"
+    networks:
+      - server-network
+    restart: always
 
 networks:
   server-network:
