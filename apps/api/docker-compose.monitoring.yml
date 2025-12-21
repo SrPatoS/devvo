@@ -38,8 +38,6 @@ services:
     container_name: node-exporter
     restart: always
     pid: host
-    ports:
-      - "9100:9100"
     volumes:
       - /:/host:ro,rslave
     command:
