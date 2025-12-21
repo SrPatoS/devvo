@@ -46,6 +46,7 @@ services:
       - server-network
 
   mongodb-exporter:
+    container_name: mongodb-exporter
     image: percona/mongodb_exporter:0.47.2
     env_file:
       - .env.prod
