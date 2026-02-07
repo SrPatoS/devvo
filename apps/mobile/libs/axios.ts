@@ -66,9 +66,6 @@ api.interceptors.response.use(
 
     const refreshToken = await SecureStore.getItemAsync("refreshToken");
     const expiredAccessToken = await SecureStore.getItemAsync("token");
-    console.log(expiredAccessToken);
-
-    console.log(refreshToken);
 
     if (!refreshToken || !expiredAccessToken) {
       await SecureStore.deleteItemAsync("token");
@@ -98,8 +95,6 @@ api.interceptors.response.use(
         { headers: { "x-api-key": environment.apiKey } }, // sem Authorization
       );
 
-      console.log(resp);
-
       const { accessToken, refreshToken: newRefresh } = resp.data.data;
 
       await SecureStore.setItemAsync("token", accessToken);
@@ -112,7 +107,6 @@ api.interceptors.response.use(
       return api(originalRequest);
     } catch (err) {
       onRefreshFailed(err);
-      console.log("dey merda", err);
       await SecureStore.deleteItemAsync("token");
       await SecureStore.deleteItemAsync("refreshToken");
       router.replace("/auth/login");
