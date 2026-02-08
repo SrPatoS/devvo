@@ -22,7 +22,7 @@ export class UserProgressionModuleCreateUseCase {
       throw new Error("User not found");
     }
 
-    delete user._id;
+    const { _id, ...userData } = user.toObject();
 
     await UserProgressionModuleModel.updateOne(
       {
@@ -30,7 +30,7 @@ export class UserProgressionModuleCreateUseCase {
         date: today,
       },
       {
-        $set: user,
+        $set: userData,
       },
       {
         upsert: true,
