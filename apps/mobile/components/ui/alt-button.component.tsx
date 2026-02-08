@@ -19,19 +19,20 @@ export const AltButtonComponent: React.FC<AltButtonProps> = ({
 }) => {
   const backgroundColor = disabled ? "#e5e7eb" : colors;
   const shadowColor = disabled ? "#9ca3af" : ColorHelper.darken(colors, -0.2);
+  const lipHeight = 6;
 
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [
+      style={[
         styles.container,
         style as ViewStyle,
         {
           backgroundColor: shadowColor,
-          borderRadius: 16,
           height: (style as ViewStyle)?.height || 50,
-          transform: [{ translateY: pressed ? 4 : 0 }] // Move the whole button down? No, just the face.
+          // We need to ensure the container is large enough to show the lip?
+          // No, if face moves up, container background is exposed at bottom.
         },
       ]}
     >
@@ -41,13 +42,7 @@ export const AltButtonComponent: React.FC<AltButtonProps> = ({
             styles.buttonFace,
             {
               backgroundColor: backgroundColor,
-              transform: [{ translateY: pressed ? 2 : -4 }], // Default is UP (-4), pressed is DOWN (0 relative to container? No.)
-              // Let's rethink the 3D logic.
-              // Container is the shadow (fixed).
-              // Face is on top.
-              // Default: Face is translateY(-4) (above shadow).
-              // Pressed: Face is translateY(0) (on shadow).
-              marginBottom: 0, 
+              transform: [{ translateY: pressed ? 0 : -lipHeight }],
             },
           ]}
         >
@@ -61,7 +56,8 @@ export const AltButtonComponent: React.FC<AltButtonProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderRadius: 16,
-    borderWidth: 0,
+    justifyContent: 'center', 
+    alignItems: 'center', // Added to ensure children are centered cross-axis if needed
   },
   buttonFace: {
     width: "100%",

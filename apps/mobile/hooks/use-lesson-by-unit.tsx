@@ -4,19 +4,14 @@ import api from "@/libs/axios";
 import { ApiResponseType } from "@/types/api-response.type";
 
 import { PracticeItem } from "@/hooks/use-practice-by-lesson";
-import { CodeExample, ContentBlock, ExternalResource } from "@/hooks/use-unit";
 
 export interface Lesson {
   _id: string;
   title: string;
-  content: ContentBlock[];
-  tips: string[];
-  codeExamples: CodeExample[];
   practiceText: string;
   practiceXP: number;
   practiceExercises: number;
   practice: PracticeItem;
-  externalResources: ExternalResource[];
   unitId: string;
 }
 

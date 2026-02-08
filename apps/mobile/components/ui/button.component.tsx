@@ -32,22 +32,20 @@ export const Button: React.FC<ButtonProps> = ({
     ? ColorHelper.darken(colors.primary, -0.2) 
     : colors.border; // For outline, maybe just border color as shadow?
 
+  const lipHeight = 4;
   const content = loading ? <ActivityIndicator color={gradient ? "white" : colors.primary} /> : children;
 
   return (
     <Pressable
       {...props}
       disabled={loading || disabled}
-      style={({ pressed }) => [
+      style={[
         styles.container,
-        style, // Allow overriding dimensions
+        style, 
         {
           backgroundColor: shadowColor,
           height: (style as any)?.height || 56,
           borderRadius: 16,
-          transform: [{ translateY: pressed ? 4 : 0 }] // Move container?? No, strict 3D usually moves Face.
-          // Wait, if I move container I define margins.
-          // Let's stick to the AltButton pattern: Container is static (shadow), Face moves.
         }
       ]}
     >
@@ -59,8 +57,7 @@ export const Button: React.FC<ButtonProps> = ({
               backgroundColor: baseColor,
               borderWidth: gradient ? 0 : 2,
               borderColor: gradient ? "transparent" : shadowColor,
-              transform: [{ translateY: pressed ? 0 : -4 }], // Default UP (-4), Pressed DOWN (0)
-              marginBottom: -4, // Counteract the UP translation to align with container bottom
+              transform: [{ translateY: pressed ? 0 : -lipHeight }], 
             }
           ]}
         >
@@ -75,6 +72,8 @@ const styles = StyleSheet.create({
     container: {
       borderRadius: 16,
       marginVertical: 4,
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     buttonFace: {
       width: "100%",

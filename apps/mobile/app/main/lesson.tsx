@@ -106,7 +106,7 @@ export default function LessonPage() {
           colors={colors.primary}
           onPress={navigateToPractice}
         >
-          <Play size={20} color="white" style={{ marginRight: 6 }} />
+          <Play size={20} color="white" />
           <Text style={{ color: "white", fontWeight: "600", fontSize: 16 }}>
             Começar Exercícios
           </Text>

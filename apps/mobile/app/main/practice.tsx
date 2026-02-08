@@ -209,6 +209,7 @@ export default function PracticePage() {
                 <AltButtonComponent
                   onPress={navigateToModules}
                   colors={colors.primary}
+                  style={{ width: "100%" }}
                 >
                   <Trophy size={20} color="white" />
                   <Text style={{ color: "white", fontWeight: "600" }}>

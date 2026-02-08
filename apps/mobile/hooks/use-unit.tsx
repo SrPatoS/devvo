@@ -2,24 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
 
-export interface ContentBlock {
-  type: "heading" | "paragraph" | "code" | "list";
-  content: string | string[];
-  level?: 1 | 2 | 3;
-}
 
-export interface CodeExample {
-  title: string;
-  code: string;
-  explanation: ContentBlock[];
-}
-
-export interface ExternalResource {
-  title: string;
-  description: string;
-  url: string;
-  icon: string;
-}
 
 export interface Unit {
   id: string;
