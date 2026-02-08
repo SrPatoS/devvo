@@ -2,7 +2,7 @@ import { useTheme } from "@react-navigation/native";
 import React from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Ionicons } from "@expo/vector-icons";
+import { Map, Trophy, Users, UserCircle } from "lucide-react-native";
 import { Tabs } from "expo-router";
 
 export default function MainLayout() {
@@ -46,9 +46,9 @@ export default function MainLayout() {
         <Tabs.Screen
           name="dashboard"
           options={{
-            title: "Início",
+            title: "Missões",
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="home" color={color} size={size} />
+              <Map color={color} size={size} />
             ),
           }}
         />
@@ -57,25 +57,25 @@ export default function MainLayout() {
           options={{
             title: "Ranking",
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="trophy" color={color} size={size} />
+              <Trophy color={color} size={size} />
             ),
           }}
         />
         <Tabs.Screen
           name="friends"
           options={{
-            title: "Amigos",
+            title: "Clã",
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="people" color={color} size={size} />
+              <Users color={color} size={size} />
             ),
           }}
         />
         <Tabs.Screen
           name="profile"
           options={{
-            title: "Perfil",
+            title: "Herói",
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="person" color={color} size={size} />
+              <UserCircle color={color} size={size} />
             ),
           }}
         />

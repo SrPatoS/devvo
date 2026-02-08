@@ -1,5 +1,6 @@
 import { useTheme } from "@react-navigation/native";
 import {
+  Bot,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -17,6 +18,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  Pressable, // Add Pressable
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -26,6 +28,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
+import { ColorHelper } from "@/helpers/color.helper"; // Add ColorHelper
 
 import { Lesson } from "@/hooks/use-lesson-by-unit";
 import { usePracticeByLesson } from "@/hooks/use-practice-by-lesson";
@@ -272,7 +275,20 @@ export default function PracticePage() {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.questionText}>{question.question}</Text>
+        <View style={styles.questionSection}>
+          <View style={styles.mascotContainer}>
+             <View style={[styles.mascotAvatar, { backgroundColor: unitData.color }]}>
+                <Bot size={40} color="white" />
+             </View>
+          </View>
+          <View style={styles.bubbleContainer}>
+             <View style={styles.speechBubble}>
+               <Text style={styles.questionText}>{question.question}</Text>
+               <View style={styles.bubbleArrow} />
+             </View>
+          </View>
+        </View>
+
         {question.code && (
           <View style={styles.codeBox}>
             <Text style={styles.codeText}>{question.code}</Text>
@@ -283,25 +299,63 @@ export default function PracticePage() {
           {question.options.map((option, index) => {
             const isSelected = selectedAnswer === index;
             const isCorrectOption = index === question.correctAnswer;
-            const showCorrect = showFeedback && isCorrectOption;
-            const showIncorrect = showFeedback && isSelected && !isCorrect;
+            const baseColor = showFeedback
+              ? isCorrectOption
+                ? "#00c853" // Green
+                : isSelected && !isCorrect
+                ? "#ff4d4d" // Red
+                : colors.card // Default/Disabled look
+              : isSelected
+              ? colors.primary // Blue/Theme
+              : colors.card; // Default
+
+            const shadowColor = showFeedback
+              ? isCorrectOption
+                ? "#009624" // Dark Green
+                : isSelected && !isCorrect
+                ? "#d50000" // Dark Red
+                : colors.border // Default Shadow
+              : isSelected
+              ? ColorHelper.darken(colors.primary, -0.2) // Dark Blue
+              : colors.border; // Default Shadow
+
+            // Text color logic
+            const textColor = (showFeedback && (isCorrectOption || (isSelected && !isCorrect))) || isSelected 
+                ? (baseColor === colors.card ? colors.text : "white") 
+                : colors.text;
 
             return (
-              <TouchableOpacity
+              <Pressable
                 key={index}
                 disabled={showFeedback}
                 onPress={() => handleAnswerSelect(index)}
-                style={[
-                  styles.optionButton,
-                  isSelected && styles.selectedOption,
-                  showCorrect && styles.correctOption,
-                  showIncorrect && styles.incorrectOption,
+                style={({ pressed }) => [
+                  styles.optionButtonContainer,
+                  {
+                    backgroundColor: shadowColor,
+                    transform: [{ translateY: pressed ? 4 : 0 }]
+                  }
                 ]}
               >
-                <Text style={styles.optionText}>{option}</Text>
-                {showCorrect && <CheckCircle2 color={"#00c853"} size={24} />}
-                {showIncorrect && <XCircle color={"#ff4d4d"} size={24} />}
-              </TouchableOpacity>
+                <View
+                  style={[
+                    styles.optionButtonFace,
+                    {
+                      backgroundColor: baseColor,
+                      borderColor: (showFeedback || isSelected) ? shadowColor : colors.border,
+                       // If unselected Card color, border should be there?
+                       // If Card color, use Border color.
+                      borderWidth: (baseColor === colors.card) ? 2 : 0, // Border only if white/card
+                      transform: [{ translateY: -4 }], // Always up by default to show shadow
+                      marginBottom: -4 // Compensate
+                    }
+                  ]}
+                >
+                  <Text style={[styles.optionText, { color: textColor }]}>{option}</Text>
+                  {showFeedback && isCorrectOption && <CheckCircle2 color="white" size={24} />}
+                  {showFeedback && isSelected && !isCorrect && <XCircle color="white" size={24} />}
+                </View>
+              </Pressable>
             );
           })}
         </View>
@@ -371,34 +425,76 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       padding: 20,
       paddingTop: 30,
     },
+    questionSection: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      marginBottom: 20,
+      gap: 12,
+    },
+    mascotContainer: {
+      marginTop: 10,
+    },
+    mascotAvatar: {
+      width: 60,
+      height: 60,
+      borderRadius: 30,
+      justifyContent: "center",
+      alignItems: "center",
+      elevation: 4,
+    },
+    bubbleContainer: {
+      flex: 1,
+    },
+    speechBubble: {
+      backgroundColor: colors.card,
+      padding: 16,
+      borderRadius: 16,
+      borderWidth: 2,
+      borderColor: colors.border,
+      position: "relative",
+    },
+    bubbleArrow: {
+      position: "absolute",
+      top: 20,
+      left: -12,
+      width: 0,
+      height: 0,
+      borderTopWidth: 10,
+      borderBottomWidth: 10,
+      borderRightWidth: 12,
+      borderTopColor: "transparent",
+      borderBottomColor: "transparent",
+      borderRightColor: colors.border,
+    },
     questionText: {
       color: colors.text,
-      fontSize: 22,
-      fontWeight: "bold",
-      textAlign: "center",
-      marginBottom: 20,
+      fontSize: 18,
+      fontFamily: "SpaceGroteskBold",
+      lineHeight: 26,
     },
     codeBox: {
       backgroundColor: "#000",
       borderRadius: 12,
       padding: 16,
       marginVertical: 12,
+      marginLeft: 72, // Align with bubble text
     },
-    codeText: { color: "#49CC02", fontFamily: "monospace", fontSize: 14 },
+    codeText: { color: "#49CC02", fontFamily: "JetBrainsMonoRegular", fontSize: 14 },
     optionsContainer: { gap: 12, marginTop: 20 },
-    optionButton: {
-      backgroundColor: colors.card,
+    optionButtonContainer: {
+      borderRadius: 16,
+      marginBottom: 12, // Space between buttons
+      minHeight: 60,
+    },
+    optionButtonFace: {
+      flex: 1,
       borderRadius: 16,
       padding: 16,
-      borderWidth: 2,
-      borderColor: colors.border,
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
+      width: "100%",
     },
-    selectedOption: { borderColor: colors.primary },
-    correctOption: { borderColor: "#00c853" },
-    incorrectOption: { borderColor: "#ff4d4d" },
     optionText: { color: colors.text, fontSize: 16, flex: 1 },
     feedbackBox: {
       position: "absolute",

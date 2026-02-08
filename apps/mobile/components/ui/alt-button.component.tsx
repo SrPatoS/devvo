@@ -1,5 +1,6 @@
+import { ColorHelper } from "@/helpers/color.helper";
 import React, { ReactNode } from "react";
-import { StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
+import { Pressable, StyleSheet, View, ViewStyle } from "react-native";
 
 interface AltButtonProps {
   children: ReactNode;
@@ -16,34 +17,60 @@ export const AltButtonComponent: React.FC<AltButtonProps> = ({
   style,
   colors = "#3b82f6",
 }) => {
-  const backgroundColor = disabled ? "#4b5563" : colors;
+  const backgroundColor = disabled ? "#e5e7eb" : colors;
+  const shadowColor = disabled ? "#9ca3af" : ColorHelper.darken(colors, -0.2);
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={[styles.touchable, style]}
-      activeOpacity={0.7}
+      style={({ pressed }) => [
+        styles.container,
+        style as ViewStyle,
+        {
+          backgroundColor: shadowColor,
+          borderRadius: 16,
+          height: (style as ViewStyle)?.height || 50,
+          transform: [{ translateY: pressed ? 4 : 0 }] // Move the whole button down? No, just the face.
+        },
+      ]}
     >
-      <View style={[styles.buttonBody, { backgroundColor: backgroundColor }]}>
-        {children}
-      </View>
-    </TouchableOpacity>
+      {({ pressed }) => (
+        <View
+          style={[
+            styles.buttonFace,
+            {
+              backgroundColor: backgroundColor,
+              transform: [{ translateY: pressed ? 2 : -4 }], // Default is UP (-4), pressed is DOWN (0 relative to container? No.)
+              // Let's rethink the 3D logic.
+              // Container is the shadow (fixed).
+              // Face is on top.
+              // Default: Face is translateY(-4) (above shadow).
+              // Pressed: Face is translateY(0) (on shadow).
+              marginBottom: 0, 
+            },
+          ]}
+        >
+          {children}
+        </View>
+      )}
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  touchable: {
-    borderRadius: 12,
-    overflow: "hidden",
+  container: {
+    borderRadius: 16,
+    borderWidth: 0,
   },
-  buttonBody: {
-    height: 45,
+  buttonFace: {
+    width: "100%",
+    height: "100%",
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "row",
-    gap: 4,
-    borderRadius: 12,
+    gap: 8,
+    borderRadius: 16,
     paddingHorizontal: 16,
   },
 });
