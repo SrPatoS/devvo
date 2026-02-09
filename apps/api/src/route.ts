@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { authMiddleware } from "./application/middlewares/auth.middleware.ts";
 import { authModuleRoute } from "./modules/auth-module/auth-module.route.ts";
+import { betaTestModuleRoute } from "./modules/beta-test-module/beta-test-module.route.ts";
 import { errorReportModuleRoute } from "./modules/error-report-module/error-report-module.route.ts";
 import { friendshipModuleRoute } from "./modules/friendship-module/friendship-module.route.ts";
 import { leagueBucketModuleRoute } from "./modules/league-bucket-module/league-bucket-module.route.ts";
@@ -23,6 +24,7 @@ route.route("/auth", authModuleRoute);
 route.route("/password-reset", passwordResetModuleRoute);
 route.route("/reference", referenceModuleRoute);
 route.route("/privacy-terms", privacyTermsRoute);
+route.route("/beta-test", betaTestModuleRoute);
 
 route.use(authMiddleware);
 route.route("/unit", unitModuleRoute);
