@@ -57,6 +57,7 @@ export default function PracticePage() {
   const [isCompleted, setIsCompleted] = useState(false);
   const [recordedAnswers, setRecordedAnswers] = useState<AnswerPayload[]>([]);
   const [saveAttempted, setSaveAttempted] = useState(false);
+  const [lastResult, setLastResult] = useState<{ isCorrect: boolean } | null>(null);
 
   const { data: practiceData } = usePracticeByLesson(lessonData._id);
   const {
@@ -110,7 +111,7 @@ export default function PracticePage() {
   const question = practiceData.questions[currentQuestionIndex];
   const progress =
     ((currentQuestionIndex + 1) / practiceData.questions.length) * 100;
-  const isCorrect = selectedAnswer === question.correctAnswer;
+  const isCorrect = (showFeedback && lastResult?.isCorrect) || selectedAnswer === question.correctAnswer;
   const pointsPerQuestion = 100 / practiceData.questions.length;
 
   const handleAnswerSelect = (index: number) => {
@@ -143,10 +144,13 @@ export default function PracticePage() {
     }
   }
 
+
+
   const handleCheckAnswer = () => {
     const result = checkAnswer();
     if (!result) return;
     
+    setLastResult(result); // Store result
     setShowFeedback(true);
 
     const { isCorrect, answerText, answerIndex } = result;
@@ -175,6 +179,7 @@ export default function PracticePage() {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setSelectedAnswer(null);
       setTextAnswer("");
+      setLastResult(null);
       setShowFeedback(false);
     } else {
       setIsCompleted(true);
@@ -263,9 +268,9 @@ export default function PracticePage() {
                 <AltButtonComponent
                   onPress={executeSave}
                   colors={colors.primary}
-                  style={{ marginTop: 12 }}
+                  style={{ marginTop: 12, minWidth: 200 }}
                 >
-                  <Text style={[styles.btnText, { color: colors.text }]}>
+                  <Text style={[styles.btnText, { color: "white" }]}>
                     Tentar Novamente
                   </Text>
                 </AltButtonComponent>
@@ -472,7 +477,7 @@ export default function PracticePage() {
           <Text style={styles.feedbackText}>{question.explanation}</Text>
           <AltButtonComponent
             onPress={handleNextQuestion}
-            colors={isCorrect ? "#00c853" : "#ff4d4d"}
+            colors={isCorrect ? "#009624" : "#d50000"}
             style={{ marginTop: 12 }}
           >
             <Text style={{ color: "white", fontWeight: "bold" }}>
