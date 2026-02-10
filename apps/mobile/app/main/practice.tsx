@@ -20,6 +20,7 @@ import {
   TouchableOpacity,
   Pressable, // Add Pressable
   View,
+  TextInput,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -31,7 +32,7 @@ import { ProgressComponent } from "@/components/ui/progress.component";
 import { ColorHelper } from "@/helpers/color.helper"; // Add ColorHelper
 
 import { Lesson } from "@/hooks/use-lesson-by-unit";
-import { usePracticeByLesson } from "@/hooks/use-practice-by-lesson";
+import { usePracticeByLesson, QuestionType } from "@/hooks/use-practice-by-lesson";
 import {
   AnswerPayload,
   PracticeResultPayload,
@@ -49,6 +50,7 @@ export default function PracticePage() {
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [textAnswer, setTextAnswer] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
   const [score, setScore] = useState(0);
   const [hearts, setHearts] = useState(3);
@@ -116,23 +118,49 @@ export default function PracticePage() {
     setSelectedAnswer(index);
   };
 
+  const checkAnswer = () => {
+    if (question.type === QuestionType.FILL_IN_THE_BLANK) {
+      if (!textAnswer.trim()) return;
+      
+      const isCorrect =
+        textAnswer.trim().toLowerCase() ===
+        String(question.correctAnswer).trim().toLowerCase();
+      
+      return {
+        isCorrect,
+        answerText: textAnswer,
+        answerIndex: -1, 
+      };
+    } else {
+       // Default to Multiple Choice
+       if (selectedAnswer === null) return;
+       const isCorrect = selectedAnswer === question.correctAnswer;
+       return {
+         isCorrect,
+         answerText: question.options ? question.options[selectedAnswer] : "",
+         answerIndex: selectedAnswer,
+       }
+    }
+  }
+
   const handleCheckAnswer = () => {
-    if (selectedAnswer === null) return;
+    const result = checkAnswer();
+    if (!result) return;
     
     setShowFeedback(true);
 
-    const isAnswerCorrect = selectedAnswer === question.correctAnswer;
+    const { isCorrect, answerText, answerIndex } = result;
 
     const answerData: AnswerPayload = {
       questionOrder: currentQuestionIndex,
       questionText: question.question,
-      selectedAnswerIndex: selectedAnswer,
-      selectedAnswerText: question.options[selectedAnswer],
-      isCorrect: isAnswerCorrect,
+      selectedAnswerIndex: answerIndex,
+      selectedAnswerText: answerText,
+      isCorrect: isCorrect,
     };
     setRecordedAnswers((prev) => [...prev, answerData]);
 
-    if (isAnswerCorrect) {
+    if (isCorrect) {
       setScore((prev) => prev + pointsPerQuestion);
     } else {
       setHearts((prev) => Math.max(0, prev - 1));
@@ -146,6 +174,7 @@ export default function PracticePage() {
     if (currentQuestionIndex < practiceData.questions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setSelectedAnswer(null);
+      setTextAnswer("");
       setShowFeedback(false);
     } else {
       setIsCompleted(true);
@@ -296,69 +325,107 @@ export default function PracticePage() {
           </View>
         )}
 
-        <View style={styles.optionsContainer}>
-          {question.options.map((option, index) => {
-            const isSelected = selectedAnswer === index;
-            const isCorrectOption = index === question.correctAnswer;
-            const baseColor = showFeedback
-              ? isCorrectOption
-                ? "#00c853" // Green
-                : isSelected && !isCorrect
-                ? "#ff4d4d" // Red
-                : colors.card // Default/Disabled look
-              : isSelected
-              ? colors.primary // Blue/Theme
-              : colors.card; // Default
-
-            const shadowColor = showFeedback
-              ? isCorrectOption
-                ? "#009624" // Dark Green
-                : isSelected && !isCorrect
-                ? "#d50000" // Dark Red
-                : colors.border // Default Shadow
-              : isSelected
-              ? ColorHelper.darken(colors.primary, -0.2) // Dark Blue
-              : colors.border; // Default Shadow
-
-            // Text color logic
-            const textColor = (showFeedback && (isCorrectOption || (isSelected && !isCorrect))) || isSelected 
-                ? (baseColor === colors.card ? colors.text : "white") 
-                : colors.text;
-
-            return (
-              <Pressable
-                key={index}
-                disabled={showFeedback}
-                onPress={() => handleAnswerSelect(index)}
-                style={({ pressed }) => [
-                  styles.optionButtonContainer,
-                  {
-                    backgroundColor: shadowColor,
-                    transform: [{ translateY: pressed ? 4 : 0 }]
-                  }
+        <View style={question.type === QuestionType.TRUE_FALSE ? styles.trueFalseContainer : styles.optionsContainer}>
+          {question.type === QuestionType.FILL_IN_THE_BLANK ? (
+            <View>
+              <TextInput
+                style={[
+                  styles.input,
+                  showFeedback &&
+                    (textAnswer.trim().toLowerCase() ===
+                    String(question.correctAnswer).trim().toLowerCase()
+                      ? styles.inputCorrect
+                      : styles.inputIncorrect),
                 ]}
-              >
-                <View
-                  style={[
-                    styles.optionButtonFace,
+                placeholder="Digite sua resposta aqui..."
+                placeholderTextColor={colors.text + "80"}
+                value={textAnswer}
+                onChangeText={setTextAnswer}
+                editable={!showFeedback}
+              />
+              {showFeedback &&
+                textAnswer.trim().toLowerCase() !==
+                  String(question.correctAnswer).trim().toLowerCase() && (
+                  <Text style={styles.correctAnswerText}>
+                    Resposta correta: {String(question.correctAnswer)}
+                  </Text>
+                )}
+            </View>
+          ) : (
+            question.options?.map((option, index) => {
+              const isSelected = selectedAnswer === index;
+              const isCorrectOption = index === question.correctAnswer;
+              const baseColor = showFeedback
+                ? isCorrectOption
+                  ? "#00c853" // Green
+                  : isSelected && !isCorrect
+                  ? "#ff4d4d" // Red
+                  : colors.card // Default/Disabled look
+                : isSelected
+                ? colors.primary // Blue/Theme
+                : colors.card; // Default
+
+              const shadowColor = showFeedback
+                ? isCorrectOption
+                  ? "#009624" // Dark Green
+                  : isSelected && !isCorrect
+                  ? "#d50000" // Dark Red
+                  : colors.border // Default Shadow
+                : isSelected
+                ? ColorHelper.darken(colors.primary, -0.2) // Dark Blue
+                : colors.border; // Default Shadow
+
+              // Text color logic
+              const textColor =
+                (showFeedback && (isCorrectOption || (isSelected && !isCorrect))) ||
+                isSelected
+                  ? baseColor === colors.card
+                    ? colors.text
+                    : "white"
+                  : colors.text;
+                  
+              const isTrueFalse = question.type === QuestionType.TRUE_FALSE;
+
+              return (
+                <Pressable
+                  key={index}
+                  disabled={showFeedback}
+                  onPress={() => handleAnswerSelect(index)}
+                  style={({ pressed }) => [
+                    isTrueFalse ? styles.trueFalseButtonContainer : styles.optionButtonContainer,
                     {
-                      backgroundColor: baseColor,
-                      borderColor: (showFeedback || isSelected) ? shadowColor : colors.border,
-                       // If unselected Card color, border should be there?
-                       // If Card color, use Border color.
-                      borderWidth: (baseColor === colors.card) ? 2 : 0, // Border only if white/card
-                      transform: [{ translateY: -4 }], // Always up by default to show shadow
-                      marginBottom: -4 // Compensate
-                    }
+                      backgroundColor: shadowColor,
+                      transform: [{ translateY: pressed ? 4 : 0 }],
+                    },
                   ]}
                 >
-                  <Text style={[styles.optionText, { color: textColor }]}>{option}</Text>
-                  {showFeedback && isCorrectOption && <CheckCircle2 color="white" size={24} />}
-                  {showFeedback && isSelected && !isCorrect && <XCircle color="white" size={24} />}
-                </View>
-              </Pressable>
-            );
-          })}
+                  <View
+                    style={[
+                      isTrueFalse ? styles.trueFalseButtonFace : styles.optionButtonFace,
+                      {
+                        backgroundColor: baseColor,
+                        borderColor:
+                          showFeedback || isSelected ? shadowColor : colors.border,
+                        borderWidth: baseColor === colors.card ? 2 : 0, 
+                        transform: [{ translateY: -4 }],
+                        marginBottom: -4, 
+                      },
+                    ]}
+                  >
+                    <Text style={[isTrueFalse ? styles.trueFalseText : styles.optionText, { color: textColor }]}>
+                      {option}
+                    </Text>
+                    {showFeedback && isCorrectOption && (
+                      <CheckCircle2 color="white" size={24} />
+                    )}
+                    {showFeedback && isSelected && !isCorrect && (
+                      <XCircle color="white" size={24} />
+                    )}
+                  </View>
+                </Pressable>
+              );
+            })
+          )}
         </View>
       </ScrollView>
 
@@ -366,9 +433,24 @@ export default function PracticePage() {
         <View style={styles.footerContainer}>
           <AltButtonComponent
             onPress={handleCheckAnswer}
-            colors={selectedAnswer !== null ? colors.primary : colors.border}
-            disabled={selectedAnswer === null}
-            style={{ opacity: selectedAnswer !== null ? 1 : 0.5 }}
+            colors={
+              (question.type === QuestionType.FILL_IN_THE_BLANK && textAnswer) ||
+              selectedAnswer !== null
+                ? colors.primary
+                : colors.border
+            }
+            disabled={
+              question.type === QuestionType.FILL_IN_THE_BLANK
+                ? !textAnswer
+                : selectedAnswer === null
+            }
+            style={{
+              opacity:
+                (question.type === QuestionType.FILL_IN_THE_BLANK && textAnswer) ||
+                selectedAnswer !== null
+                  ? 1
+                  : 0.5,
+            }}
           >
             <Text style={{ color: "white", fontWeight: "bold", fontSize: 16 }}>
               Verificar
@@ -584,4 +666,55 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       borderTopWidth: 1,
       borderTopColor: colors.border,
     },
+    input: {
+      backgroundColor: colors.card,
+      borderWidth: 2,
+      borderColor: colors.border,
+      borderRadius: 16,
+      padding: 16,
+      fontSize: 18,
+      color: colors.text,
+      minHeight: 60,
+    },
+    inputCorrect: {
+      borderColor: "#00c853",
+      backgroundColor: "#e8f5e9",
+      color: "#000",
+    },
+    inputIncorrect: {
+      borderColor: "#ff4d4d",
+      backgroundColor: "#ffebee",
+      color: "#000",
+    },
+    correctAnswerText: {
+      marginTop: 10,
+      color: "#00c853",
+      fontSize: 16,
+      fontWeight: "bold",
+    },
+    trueFalseContainer: {
+        flexDirection: "row",
+        gap: 12,
+        marginTop: 20
+    },
+    trueFalseButtonContainer: {
+        flex: 1,
+        borderRadius: 16,
+        marginBottom: 12,
+        height: 120, // Taller for better tap target
+    },
+    trueFalseButtonFace: {
+      flex: 1,
+      borderRadius: 16,
+      padding: 16,
+      justifyContent: "center",
+      alignItems: "center",
+      width: "100%",
+    },
+    trueFalseText: {
+        color: colors.text,
+        fontSize: 20,
+        fontWeight: "bold",
+        textAlign: "center"
+    }
   });
