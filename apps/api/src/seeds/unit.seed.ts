@@ -1,17 +1,56 @@
 import { GoogleGenAI } from "@google/genai";
 import { v7 as uuidv7 } from "uuid";
 import { environment } from "../environment.ts";
+import { LanguageModuleModel } from "../modules/language-module/language-module.schema.ts";
 import {
   type ContentBlock,
   LessonModuleModel,
 } from "../modules/lesson-module/lesson-module.schema.ts";
 import { PracticeModuleModel } from "../modules/practice-module/practice-module.schema.ts";
 import { UnitModuleModel } from "../modules/unit-module/unit-module.schema.ts";
+import { languageSeed } from "./language.seed.ts";
 
 interface GeneratedModule {
-  unit: any;
-  lesson: any;
-  practice: any;
+  unit: {
+    title: string;
+    icon: string;
+    description: string;
+  };
+  lesson: {
+    title: string;
+    content: ContentBlock[];
+    tips: string[];
+    codeExamples: {
+      title: string;
+      code: string;
+      explanation: ContentBlock[];
+    }[];
+    externalResources: {
+      title: string;
+      description: string;
+      url: string;
+      icon: string;
+    }[];
+    practiceText: string;
+    practiceXP: number;
+    practiceExercises: number;
+  };
+  practice: {
+    title: string;
+    questions: {
+      type: "MULTIPLE_CHOICE" | "FILL_IN_THE_BLANK" | "TRUE_FALSE";
+      question: string;
+      code?: string | null;
+      options?: string[];
+      correctAnswer: number | string | boolean;
+      explanation: string;
+      order: number;
+    }[];
+    achievements: {
+      name: string;
+      icon: string;
+    }[];
+  };
 }
 
 const colorPalette = ["#1CB0F6", "#58CC02", "#FF9600", "#CE82FF", "#FF4B4B"];
@@ -30,20 +69,18 @@ Contexto do Curso:
 - Linguagem: ${language}
 - Nível de Dificuldade: ${difficulty}
 
-${
-  difficulty === "BEGINNER"
-    ? "O conteúdo deve ser muito acessível, focado em fundamentos e lógica básica."
-    : difficulty === "INTERMEDIATE"
-      ? "O conteúdo deve assumir conhecimento básico e focar em estruturas mais complexas e boas práticas."
-      : "O conteúdo deve ser avançado, cobrindo tópicos profundos, otimização e arquitetura."
-}
+${difficulty === "BEGINNER"
+      ? "O conteúdo deve ser muito acessível, focado em fundamentos e lógica básica."
+      : difficulty === "INTERMEDIATE"
+        ? "O conteúdo deve assumir conhecimento básico e focar em estruturas mais complexas e boas práticas."
+        : "O conteúdo deve ser avançado, cobrindo tópicos profundos, otimização e arquitetura."
+    }
 
 Este é o módulo número ${index + 1} desta trilha.
-${
-  previousUnitTitle
-    ? `O módulo anterior foi sobre "${previousUnitTitle}".`
-    : "Este é o primeiro módulo desta trilha. Comece com os conceitos introdutórios apropriados para este nível e linguagem."
-}
+${previousUnitTitle
+      ? `O módulo anterior foi sobre "${previousUnitTitle}".`
+      : "Este é o primeiro módulo desta trilha. Comece com os conceitos introdutórios apropriados para este nível e linguagem."
+    }
 
 Por favor, gere o próximo módulo lógico nesta sequência. O conteúdo deve ser real, didático e preciso para a linguagem ${language}.
 
@@ -109,10 +146,11 @@ ${curriculumContext}
     "title": "<string, título do exercício prático>",
     "questions": [
       {
+        "type": "<string, um dos seguintes: 'MULTIPLE_CHOICE', 'FILL_IN_THE_BLANK', 'TRUE_FALSE'>",
         "question": "<string, pergunta clara que testa o conhecimento>",
         "code": "<string|null, trecho de código opcional em ${language}>",
         "options": ["<string>", "<string>", "<string>", "<string>"],
-        "correctAnswer": <number, índice da resposta correta (0-3)>,
+        "correctAnswer": <number|string, índice (0-3) para MULTIPLE_CHOICE, boolean para TRUE_FALSE ou string exata para FILL_IN_THE_BLANK>,
         "explanation": "<string, explicação detalhada do porquê a resposta está correta>",
         "order": 1
       }
@@ -144,26 +182,21 @@ Retorne apenas o JSON.
   return JSON.parse(jsonText) as GeneratedModule;
 }
 
-export async function seedModules(modulesPerTrack = 5) {
+export async function seedModules(modulesPerTrack = 3) {
   console.log("Desativando unidades existentes...");
   await UnitModuleModel.updateMany({}, { isActive: false });
   // await LessonModuleModel.deleteMany(); // Keeping lessons for now
   // await PracticeModuleModel.deleteMany(); // Keeping practices for now
   console.log("Unidades existentes desativadas.");
 
+  console.log("Ensuring languages exist...");
+  await languageSeed();
+  console.log("Languages ensured.");
+
   const tracks = [
-    { difficulty: "BEGINNER", language: "Portugol" },
     { difficulty: "BEGINNER", language: "JavaScript" },
-    { difficulty: "BEGINNER", language: "Python" },
-    { difficulty: "BEGINNER", language: "HTML/CSS" },
     { difficulty: "INTERMEDIATE", language: "JavaScript" },
-    { difficulty: "INTERMEDIATE", language: "Python" },
-    { difficulty: "INTERMEDIATE", language: "Java" },
-    { difficulty: "INTERMEDIATE", language: "HTML/CSS" },
     { difficulty: "ADVANCED", language: "JavaScript" },
-    { difficulty: "ADVANCED", language: "Java" },
-    { difficulty: "ADVANCED", language: "C#" },
-    { difficulty: "ADVANCED", language: "HTML/CSS" },
   ];
 
   for (const track of tracks) {
@@ -174,11 +207,18 @@ export async function seedModules(modulesPerTrack = 5) {
       `\n--- Iniciando trilha: ${track.language} (${track.difficulty}) ---`
     );
 
+    const languageDoc = await LanguageModuleModel.findOne({
+      name: track.language,
+    });
+    if (!languageDoc) {
+      console.error(`Language ${track.language} not found! Skipping track.`);
+      continue;
+    }
+
     for (let i = 0; i < modulesPerTrack; i++) {
       try {
         console.log(
-          `Gerando módulo ${i + 1}/${modulesPerTrack} para ${track.language} ${
-            track.difficulty
+          `Gerando módulo ${i + 1}/${modulesPerTrack} para ${track.language} ${track.difficulty
           }...`
         );
         const generated = await generateModule(
@@ -201,6 +241,7 @@ export async function seedModules(modulesPerTrack = 5) {
           order: i + 1,
           difficultyLevel: track.difficulty,
           language: track.language,
+          languageId: languageDoc._id,
           isActive: true,
         };
 
@@ -218,7 +259,7 @@ export async function seedModules(modulesPerTrack = 5) {
           title: generated.lesson?.title?.trim() || `Lesson ${i + 1}`,
           content:
             Array.isArray(generated.lesson?.content) &&
-            generated.lesson.content.length > 0
+              generated.lesson.content.length > 0
               ? generated.lesson.content
               : defaultContent,
           tips: Array.isArray(generated.lesson?.tips)
@@ -226,7 +267,7 @@ export async function seedModules(modulesPerTrack = 5) {
             : [],
           codeExamples:
             Array.isArray(generated.lesson?.codeExamples) &&
-            generated.lesson.codeExamples.length
+              generated.lesson.codeExamples.length
               ? generated.lesson.codeExamples
               : [],
           externalResources: Array.isArray(generated.lesson?.externalResources)
@@ -246,19 +287,36 @@ export async function seedModules(modulesPerTrack = 5) {
           questions: (Array.isArray(generated.practice?.questions)
             ? generated.practice.questions
             : []
-          ).map((q: any, idx: number) => ({
-            question: q.question?.trim() || `Pergunta ${idx + 1}`,
-            code: q.code ?? null,
-            options:
-              Array.isArray(q.options) && q.options.length >= 2
-                ? q.options
-                : ["Opção A", "Opção B"],
-            correctAnswer:
-              typeof q.correctAnswer === "number" ? q.correctAnswer : 0,
-            explanation:
-              q.explanation?.trim() || "Explicação detalhada da resposta.",
-            order: typeof q.order === "number" ? q.order : idx + 1,
-          })),
+          ).map((q: any, idx: number) => {
+            let correctAnswer = q.correctAnswer;
+            let options = q.options;
+
+            // Normalize True/False
+            if (q.type === "TRUE_FALSE") {
+              options = ["Verdadeiro", "Falso"];
+              // If AI returns boolean true/false or 0/1, map to index
+              if (typeof correctAnswer === "boolean") {
+                correctAnswer = correctAnswer ? 0 : 1;
+              } else if (typeof correctAnswer === "string") {
+                correctAnswer =
+                  correctAnswer.toLowerCase() === "true" ||
+                    correctAnswer.toLowerCase() === "verdadeiro"
+                    ? 0
+                    : 1;
+              }
+            }
+
+            return {
+              type: q.type || "MULTIPLE_CHOICE",
+              question: q.question?.trim() || `Pergunta ${idx + 1}`,
+              code: q.code ?? null,
+              options: Array.isArray(options) ? options : [],
+              correctAnswer: correctAnswer,
+              explanation:
+                q.explanation?.trim() || "Explicação detalhada da resposta.",
+              order: typeof q.order === "number" ? q.order : idx + 1,
+            };
+          }),
           achievements: (Array.isArray(generated.practice?.achievements)
             ? generated.practice.achievements
             : []

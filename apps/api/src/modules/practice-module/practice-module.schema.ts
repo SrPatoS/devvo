@@ -1,11 +1,18 @@
 import { Schema, type SchemaDefinition } from "mongoose";
 import { applicationModel } from "../../application/model/application.model.ts";
 
+export enum QuestionType {
+  MULTIPLE_CHOICE = "MULTIPLE_CHOICE",
+  FILL_IN_THE_BLANK = "FILL_IN_THE_BLANK",
+  TRUE_FALSE = "TRUE_FALSE",
+}
+
 export interface Question {
+  type: QuestionType;
   question: string;
   code?: string;
-  options: string[];
-  correctAnswer: number;
+  options?: string[];
+  correctAnswer: number | string;
   explanation: string;
   order: number;
 }
@@ -22,10 +29,15 @@ export interface PracticeModule {
 
 const QuestionSchema = new Schema<Question>(
   {
+    type: {
+      type: String,
+      enum: Object.values(QuestionType),
+      default: QuestionType.MULTIPLE_CHOICE,
+    },
     question: { type: String, required: true },
     code: { type: String },
-    options: { type: [String], required: true },
-    correctAnswer: { type: Number, required: true },
+    options: { type: [String], required: false },
+    correctAnswer: { type: Schema.Types.Mixed, required: true },
     explanation: { type: String, required: true },
     order: { type: Number, required: true },
   },
