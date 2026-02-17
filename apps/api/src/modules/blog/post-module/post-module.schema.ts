@@ -18,7 +18,20 @@ const PostModuleSchema: SchemaDefinition = {
   },
   readingTime: { type: Number }, // in minutes
   publishedAt: { type: Date },
-  views: { type: Number, default: 0 }
+  views: { type: Number, default: 0 },
+  quiz: [{
+    question: { type: String, required: true },
+    options: [{ type: String, required: true }],
+    correctAnswer: { type: Number, required: true }, // Index of correct option
+    explanation: { type: String } // Optional explanation after answer
+  }]
+};
+
+export type QuizQuestion = {
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  explanation?: string;
 };
 
 export type PostModule = {
@@ -34,6 +47,7 @@ export type PostModule = {
   readingTime?: number;
   publishedAt?: Date;
   views: number;
+  quiz?: QuizQuestion[];
   createdAt?: Date;
   updatedAt?: Date;
 };
