@@ -41,5 +41,3 @@ postAdminModuleRoute.put(
   validationMiddleware(BlogPostUpdateValidationSchema),
   controller.update.bind(controller)
 );
-
-postAdminModuleRoute.delete("/post/:id", controller.delete.bind(controller));
