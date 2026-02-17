@@ -22,7 +22,8 @@ export class BlogPostListUseCase {
     const limit = params.limit || 10;
     const skip = (page - 1) * limit;
 
-    const cacheKey = `list:${page}:${limit}:${params.category || "all"}:${params.tag || "all"}:${params.search || "none"}`;
+    const normalizedSearch = params.search?.trim().toLowerCase() || "none";
+    const cacheKey = `list:${page}:${limit}:${params.category || "all"}:${params.tag || "all"}:${normalizedSearch}`;
 
     // Tentar buscar do cache
     const cachedData = await this.cache.get<any>(cacheKey);
@@ -41,7 +42,14 @@ export class BlogPostListUseCase {
     }
 
     if (params.search) {
-      filter.search = { $regex: params.search, $options: "i" };
+      const searchRegex = { $regex: params.search.trim(), $options: "i" };
+      filter.$or = [
+        { title: searchRegex },
+        { summary: searchRegex },
+        { content: searchRegex },
+        { search: searchRegex },
+        { category: searchRegex },
+      ];
     }
 
     const [data, total] = await Promise.all([
