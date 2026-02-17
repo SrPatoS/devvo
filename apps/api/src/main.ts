@@ -56,18 +56,16 @@ const main = async () => {
     })
   );
 
-  errorMiddleware(server);
-
-  server.route("/module/blog", blogRoute);
-
-  server.use(apiKeyMiddleware);
-  server.use(metricsMiddleware);
-
   await Promise.all(
     providers.map((provider) => {
       return provider.awake();
     })
   );
+
+  errorMiddleware(server);
+  server.route("/module/blog", blogRoute);
+  server.use(apiKeyMiddleware);
+  server.use(metricsMiddleware);
 
   configureScheduled();
 

@@ -9,35 +9,37 @@ import {
 } from "./post-admin-module.validation.ts";
 
 export const postAdminModuleRoute = new Hono();
-const controller = new PostAdminModuleController();
+
+// Lazy initialization - só cria quando a rota for chamada
+const getController = () => new PostAdminModuleController();
 
 postAdminModuleRoute.post(
   "/ai/generate",
   adminAuthMiddleware,
-  controller.generateAI.bind(controller)
+  (c) => getController().generateAI(c)
 );
 
 postAdminModuleRoute.get(
   "/post",
   adminAuthMiddleware,
-  controller.list.bind(controller)
+  (c) => getController().list(c)
 );
 postAdminModuleRoute.get(
   "/post/:id",
   adminAuthMiddleware,
-  controller.getById.bind(controller)
+  (c) => getController().getById(c)
 );
 
 postAdminModuleRoute.post(
   "/post",
   adminAuthMiddleware,
   validationMiddleware(BlogPostCreateValidationSchema),
-  controller.create.bind(controller)
+  (c) => getController().create(c)
 );
 
 postAdminModuleRoute.put(
   "/post/:id",
   adminAuthMiddleware,
   validationMiddleware(BlogPostUpdateValidationSchema),
-  controller.update.bind(controller)
+  (c) => getController().update(c)
 );

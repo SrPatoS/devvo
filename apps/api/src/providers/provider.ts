@@ -8,7 +8,7 @@ export interface IProvider {
 }
 
 export const providers: IProvider[] = [
-  new MongodbProvider(),
   new DragonflyDbProvider(),
+  new MongodbProvider(),
   new RabbitmqProvider(),
 ];
