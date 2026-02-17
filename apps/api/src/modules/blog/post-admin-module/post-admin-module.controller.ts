@@ -1,10 +1,12 @@
 import type { Context } from "hono";
 import { PostModuleModel } from "../post-module/post-module.schema.ts";
 import { BlogPostCreateUseCase } from "./use-cases/blog-post-create.usecase.ts";
+import { BlogPostUpdateUseCase } from "./use-cases/blog-post-update.usecase.ts";
 import { BlogPostGenerateAIUseCase } from "./use-cases/blog-post-generate-ai.usecase.ts";
 
 export class PostAdminModuleController {
   private createUseCase = new BlogPostCreateUseCase();
+  private updateUseCase = new BlogPostUpdateUseCase();
   private generateAIUseCase = new BlogPostGenerateAIUseCase();
 
   async create(context: Context) {
@@ -47,16 +49,12 @@ export class PostAdminModuleController {
   async update(context: Context) {
     const id = context.req.param("id");
     const body = await context.req.json();
-    const post = await PostModuleModel.findByIdAndUpdate(id, body, {
-      new: true,
-    });
-    if (!post) {
-      return context.json(
-        { success: false, message: "Post não encontrado" },
-        404
-      );
+    try {
+      const post = await this.updateUseCase.execute(id, body);
+      return context.json({ success: true, data: post });
+    } catch (error: any) {
+      return context.json({ success: false, message: error.message }, 400);
     }
-    return context.json({ success: true, data: post });
   }
 
   async delete(context: Context) {

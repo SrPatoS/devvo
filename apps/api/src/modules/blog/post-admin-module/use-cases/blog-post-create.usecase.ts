@@ -16,7 +16,13 @@ export class BlogPostCreateUseCase {
     const post = new PostModuleModel({
       ...data,
       slug,
-      search: `${data.title} ${data.summary} ${data.category} ${data.tags?.join(" ")}`,
+      search: [
+        data.title,
+        data.summary,
+        data.category,
+        slug,
+        ...(data.tags || [])
+      ].filter(Boolean).map(s => String(s).trim()).join(" ").toLowerCase(),
       publishedAt: data.status === "published" ? new Date() : undefined,
     });
 

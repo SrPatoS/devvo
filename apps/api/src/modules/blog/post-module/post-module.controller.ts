@@ -45,8 +45,10 @@ export class PostModuleController {
   async getBySlug(context: Context) {
     const slug = context.req.param("slug");
 
-    const post = await PostModuleModel.findOne({ slug, status: "published" })
-      .lean();
+    const post = await PostModuleModel.findOne({
+      slug,
+      status: "published",
+    }).lean();
 
     if (!post) {
       return context.json({ message: "Post not found" }, 404);
