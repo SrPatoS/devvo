@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { BlogPostGetBySlugUseCase } from "./use-cases/blog-post-get-by-slug.usecase.ts";
 import { BlogPostListUseCase } from "./use-cases/blog-post-list.usecase.ts";
+import { BlogStatsUseCase } from "./use-cases/blog-stats.usecase.ts";
 
 export class PostModuleController {
   async list(context: Context) {
@@ -29,5 +30,11 @@ export class PostModuleController {
     }
 
     return context.json(post);
+  }
+
+  async stats(context: Context) {
+    const useCase = new BlogStatsUseCase();
+    const stats = await useCase.execute();
+    return context.json(stats);
   }
 }
