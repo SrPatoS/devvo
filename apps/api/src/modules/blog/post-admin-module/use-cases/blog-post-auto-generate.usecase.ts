@@ -59,7 +59,12 @@ export class BlogPostAutoGenerateUseCase {
 
     try {
       const result = await model;
-      return JSON.parse(result.text);
+      let text = result.text;
+
+      // Sanitize response: remove markdown code blocks and trim
+      text = text.replace(/```json/g, "").replace(/```/g, "").trim();
+
+      return JSON.parse(text);
     } catch (e) {
       console.error("Erro ao sugerir tópicos:", e);
       return [

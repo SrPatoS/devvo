@@ -70,7 +70,11 @@ export class BlogPostAutoGenerateQueue implements IQueue {
 
     const result = await model;
     try {
-      const evaluation = JSON.parse(result.text);
+      let text = result.text;
+      // Sanitize response: remove markdown code blocks and trim
+      text = text.replace(/```json/g, "").replace(/```/g, "").trim();
+
+      const evaluation = JSON.parse(text);
       return evaluation.isGood === true;
     } catch (e) {
       return true;

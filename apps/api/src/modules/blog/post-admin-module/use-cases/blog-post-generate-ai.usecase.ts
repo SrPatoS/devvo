@@ -59,11 +59,14 @@ export class BlogPostGenerateAIUseCase {
     });
 
     const result = await model;
-    const responseText = result.text;
+    let responseText = result.text;
 
     if (!responseText) {
       throw new Error("Nenhum texto retornado pelo Gemini");
     }
+
+    // Sanitize response: remove markdown code blocks and trim
+    responseText = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
 
     try {
       return JSON.parse(responseText);
