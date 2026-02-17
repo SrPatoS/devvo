@@ -10,6 +10,8 @@ import { register } from "./application/monitoring/metrics.ts";
 import { configureScheduled } from "./application/node-cron/node-cron.ts";
 import { environment } from "./environment.ts";
 import { logger } from "./logger.ts";
+import { adminRouter } from "./modules/admin/admin.route.ts";
+import { blogRoute } from "./modules/blog/blog.route.ts";
 import { providers } from "./providers/provider.ts";
 import { route } from "./route.ts";
 
@@ -55,6 +57,9 @@ const main = async () => {
   );
 
   errorMiddleware(server);
+
+  server.route("/module/blog", blogRoute);
+
   server.use(apiKeyMiddleware);
   server.use(metricsMiddleware);
 
@@ -73,9 +78,9 @@ const main = async () => {
     return c.text(await register.metrics());
   });
 
-  /*if (environment.enabledAdminRoutes) {
+  if (environment.enabledAdminRoutes) {
     server.route("/api/admin", adminRouter);
-  }*/
+  }
 
   server.route("/", route);
 

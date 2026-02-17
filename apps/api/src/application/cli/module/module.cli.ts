@@ -1,13 +1,17 @@
 import fs from "fs";
 import path from "path";
 
-const moduleName = process.argv[2];
+const inputArg = process.argv[2];
 
-if (!moduleName) {
+if (!inputArg) {
   console.error("❌ Você precisa passar o nome do módulo!");
-  console.error("   Exemplo: bun run create-module auth");
+  console.error("   Exemplo: bun run create-module auth ou bun run create-module blog/post");
   process.exit(1);
 }
+
+const parts = inputArg.split("/");
+const moduleName = parts.pop() as string;
+const parentDir = parts.join("/");
 
 // Nomes transformados
 const modulePascal = toPascalCase(moduleName); // UnitReport
@@ -15,11 +19,11 @@ const moduleCamel = toCamelCase(moduleName); // unitReport
 const moduleKebab = `${moduleName}-module`; // unit-report-module
 
 // Caminho base do projeto
-const baseDir = path.join(process.cwd(), "src", "modules", moduleKebab);
+const baseDir = path.join(process.cwd(), "src", "modules", parentDir, moduleKebab);
 const useCasesDir = path.join(baseDir, "use-cases");
 
 if (fs.existsSync(baseDir)) {
-  console.error(`❌ O módulo "${moduleKebab}" já existe.`);
+  console.error(`❌ O módulo "${moduleKebab}" já existe em "${parentDir}".`);
   process.exit(1);
 }
 

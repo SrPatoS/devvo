@@ -40,6 +40,8 @@
     "test:integration": "bun --env-file=.env.test test"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.991.0",
+    "@aws-sdk/s3-request-presigner": "^3.991.0",
     "@google/genai": "^1.30.0",
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/jsonwebtoken": "^9.0.10",

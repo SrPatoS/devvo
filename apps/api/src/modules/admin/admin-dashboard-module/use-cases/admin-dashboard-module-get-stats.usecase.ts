@@ -1,10 +1,10 @@
 import { DateTime } from "luxon";
 import type { ApiResponse } from "../../../../application/api/application.api.ts";
-import { LessonModuleModel } from "../../../../modules/app/lesson-module/lesson-module.schema.ts";
-import { PracticeResultModuleModel } from "../../../../modules/app/practice-result-module/practice-result-module.schema.ts";
-import { UnitModuleModel } from "../../../../modules/app/unit-module/unit-module.schema.ts";
-import { UserModuleModel } from "../../../../modules/app/user-module/user-module.schema.ts";
 import { CacheTTL } from "../../../../providers/dragonflydb/dragonflydb.base.ts";
+import { LessonModuleModel } from "../../../lesson-module/lesson-module.schema.ts";
+import { PracticeResultModuleModel } from "../../../practice-result-module/practice-result-module.schema.ts";
+import { UnitModuleModel } from "../../../unit-module/unit-module.schema.ts";
+import { UserModuleModel } from "../../../user-module/user-module.schema.ts";
 import { AdminDashboardModuleCache } from "../admin-dashboard-module.cache.ts";
 
 export type DashboardStats = {
@@ -69,26 +69,26 @@ export class AdminDashboardModuleGetStatsUseCase {
       {
         $match: {
           createdAt: { $gte: thirtyDaysAgo },
-          isActive: true
-        }
+          isActive: true,
+        },
       },
       {
         $group: {
           _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-          count: { $sum: 1 }
-        }
+          count: { $sum: 1 },
+        },
       },
-      { $sort: { _id: 1 } }
+      { $sort: { _id: 1 } },
     ]);
 
     // Preencher dias vazios para o gráfico não ficar quebrado
     const dailyUsers: { day: string; count: number }[] = [];
     for (let i = 29; i >= 0; i--) {
       const d = now.minus({ days: i }).toFormat("yyyy-MM-dd");
-      const found = dailyUsersRaw.find(item => item._id === d);
+      const found = dailyUsersRaw.find((item) => item._id === d);
       dailyUsers.push({
         day: d,
-        count: found ? found.count : 0
+        count: found ? found.count : 0,
       });
     }
 
@@ -111,11 +111,10 @@ export class AdminDashboardModuleGetStatsUseCase {
       activitiesToday,
       usersGrowth,
       recordsBroken: 0,
-      dailyUsers
+      dailyUsers,
     };
 
     await this.cache.set("stats", stats, CacheTTL.SHORT);
-
 
     return {
       success: true,
