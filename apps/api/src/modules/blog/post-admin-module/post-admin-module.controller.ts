@@ -1,15 +1,27 @@
 import type { Context } from "hono";
 import { PostModuleModel } from "../post-module/post-module.schema.ts";
 import { BlogPostCreateUseCase } from "./use-cases/blog-post-create.usecase.ts";
+import { BlogPostGenerateAIUseCase } from "./use-cases/blog-post-generate-ai.usecase.ts";
 
 export class PostAdminModuleController {
   private createUseCase = new BlogPostCreateUseCase();
+  private generateAIUseCase = new BlogPostGenerateAIUseCase();
 
   async create(context: Context) {
     const body = await context.req.json();
     try {
       const post = await this.createUseCase.execute(body);
       return context.json({ success: true, data: post }, 201);
+    } catch (error: any) {
+      return context.json({ success: false, message: error.message }, 400);
+    }
+  }
+
+  async generateAI(context: Context) {
+    try {
+      const { topic } = await context.req.json();
+      const generatedData = await this.generateAIUseCase.execute(topic);
+      return context.json({ success: true, data: generatedData });
     } catch (error: any) {
       return context.json({ success: false, message: error.message }, 400);
     }

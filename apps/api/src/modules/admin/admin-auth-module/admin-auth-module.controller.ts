@@ -3,6 +3,7 @@ import { setCookie, deleteCookie } from "hono/cookie";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { AdminAuthModuleLoginUseCase } from "./use-cases/admin-auth-module-login.usecase.ts";
 import { AdminAuthModuleRequestCodeUseCase } from "./use-cases/admin-auth-module-request-code.usecase.ts";
+import { environment } from "../../../environment.ts";
 
 export class AdminAuthModuleController {
   async login(context: Context) {
@@ -13,8 +14,8 @@ export class AdminAuthModuleController {
     if (result.success && result.data?.token) {
       setCookie(context, "admin_token", result.data.token, {
         httpOnly: true,
-        secure: true,
-        sameSite: "Strict",
+        secure: environment.isProduction, // Só true em produção (HTTPS)
+        sameSite: "Lax", // 'Lax' é suficiente e mais seguro para local dev que 'None'
         path: "/",
         maxAge: 60 * 60 * 2,
       });
@@ -54,8 +55,8 @@ export class AdminAuthModuleController {
   async logout(context: Context) {
     deleteCookie(context, "admin_token", {
       path: "/",
-      secure: true,
-      sameSite: "Strict",
+      secure: environment.isProduction,
+      sameSite: "Lax",
     });
     return context.json({ success: true });
   }
