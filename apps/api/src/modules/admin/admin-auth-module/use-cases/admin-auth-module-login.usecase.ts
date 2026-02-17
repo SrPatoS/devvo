@@ -1,10 +1,10 @@
-import type { ApiResponse } from "../../../application/api/application.api.ts";
+import type { ApiResponse } from "../../../../application/api/application.api.ts";
 import type { AdminAuthPayload } from "../admin-auth-module.validation.ts";
-import { type UserModule, UserModuleModel } from "../../../modules/user-module/user-module.schema.ts";
-import { BadRequestError, NotFoundError } from "../../../application/error/application.error.ts";
-import { HashHelper } from "../../../application/helper/hash.helper.ts";
+import { type UserModule, UserModuleModel } from "../../../../modules/app/user-module/user-module.schema.ts";
+import { BadRequestError, NotFoundError } from "../../../../application/error/application.error.ts";
+import { HashHelper } from "../../../../application/helper/hash.helper.ts";
 import jwt from "jsonwebtoken";
-import { environment } from "../../../environment.ts";
+import { environment } from "../../../../environment.ts";
 import { AdminAuthModuleModel } from "../admin-auth-module.schema.ts";
 import { AdminAuthModuleCache } from "../admin-auth-module.cache.ts";
 

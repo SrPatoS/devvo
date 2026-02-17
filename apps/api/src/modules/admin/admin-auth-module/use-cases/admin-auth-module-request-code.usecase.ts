@@ -1,11 +1,11 @@
-import type { ApiResponse } from "../../../application/api/application.api.ts";
+import type { ApiResponse } from "../../../../application/api/application.api.ts";
 import {
   BadRequestError,
   NotFoundError,
-} from "../../../application/error/application.error.ts";
-import { UserModuleModel } from "../../../modules/user-module/user-module.schema.ts";
-import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
-import { NodemailerProvider } from "../../../providers/nodemailer/nodemailer.provider.ts";
+} from "../../../../application/error/application.error.ts";
+import { UserModuleModel } from "../../../../modules/app/user-module/user-module.schema.ts";
+import { CacheTTL } from "../../../../providers/dragonflydb/dragonflydb.base.ts";
+import { NodemailerProvider } from "../../../../providers/nodemailer/nodemailer.provider.ts";
 import { AdminAuthModuleCache } from "../admin-auth-module.cache.ts";
 import { AdminAuthModuleModel } from "../admin-auth-module.schema.ts";
 import type { AdminAuthRequestCodePayload } from "../admin-auth-module.validation.ts";

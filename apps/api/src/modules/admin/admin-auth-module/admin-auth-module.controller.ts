@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { setCookie, deleteCookie } from "hono/cookie";
 import { AdminAuthModuleLoginUseCase } from "./use-cases/admin-auth-module-login.usecase.ts";
 import { AdminAuthModuleRequestCodeUseCase } from "./use-cases/admin-auth-module-request-code.usecase.ts";
-import { UserModuleModel } from "../../modules/user-module/user-module.schema.ts";
+import { UserModuleModel } from "../../../modules/app/user-module/user-module.schema.ts";
 
 
 export class AdminAuthModuleController {

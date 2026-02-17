@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import { validationMiddleware } from "../../application/middlewares/validation.middleware.ts";
-import { adminAuthMiddleware } from "../../application/middlewares/admin-auth.middleware.ts";
+import { validationMiddleware } from "../../../application/middlewares/validation.middleware.ts";
+import { adminAuthMiddleware } from "../../../application/middlewares/admin-auth.middleware.ts";
 import { AdminAuthModuleController } from "./admin-auth-module.controller.ts";
 import {
   AdminAuthLoginValidationSchema,

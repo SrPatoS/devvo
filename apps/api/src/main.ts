@@ -3,16 +3,15 @@ import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import z from "zod";
 import { pt } from "zod/v4/locales";
-import { adminRouter } from "./admin-modules/admin.route.ts";
 import { apiKeyMiddleware } from "./application/middlewares/api-key.middleware.ts";
 import { errorMiddleware } from "./application/middlewares/error.middleware.ts";
+import { metricsMiddleware } from "./application/middlewares/metrics.middleware.ts";
+import { register } from "./application/monitoring/metrics.ts";
 import { configureScheduled } from "./application/node-cron/node-cron.ts";
 import { environment } from "./environment.ts";
 import { logger } from "./logger.ts";
 import { providers } from "./providers/provider.ts";
 import { route } from "./route.ts";
-import { metricsMiddleware } from "./application/middlewares/metrics.middleware.ts";
-import { register } from "./application/monitoring/metrics.ts";
 
 const main = async () => {
   z.config(pt());
@@ -74,9 +73,9 @@ const main = async () => {
     return c.text(await register.metrics());
   });
 
-  if (environment.enabledAdminRoutes) {
+  /*if (environment.enabledAdminRoutes) {
     server.route("/api/admin", adminRouter);
-  }
+  }*/
 
   server.route("/", route);
 

@@ -1,5 +1,5 @@
 import type { SchemaDefinition } from "mongoose";
-import { applicationModel } from "../../application/model/application.model.ts";
+import { applicationModel } from "../../../application/model/application.model.ts";
 
 const adminDashboardModuleSchema: SchemaDefinition = {
   name: { type: String, required: true }
