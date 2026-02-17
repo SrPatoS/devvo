@@ -5,6 +5,7 @@ import { UserCreateAchievementsQueue } from "./queues/user-create-achievements.q
 import { UserLeagueSetQueue } from "./queues/user-league-set.queue.ts";
 import { UserRecalculateProgressionQueue } from "./queues/user-recalculate-progression.queue.ts";
 import { UserUpdatePushTokenQueue } from "./queues/user-update-push-token.queue.ts";
+import { BlogPostIncrementViewsQueue } from "./queues/blog-post-increment-views.queue.ts";
 
 export enum QueueName {
   USER_RECALCULATE_PROGRESSION = "user-recalculate-progression",
@@ -13,6 +14,7 @@ export enum QueueName {
   USER_ACCOUNT_DELETION_REQUEST = "user-account-deletion-request",
   ERROR_REPORT = "error-report",
   USER_UPDATE_PUSH_TOKEN = "user-update-push-token",
+  BLOG_POST_INCREMENT_VIEWS = "blog-post-increment-views",
 }
 
 export const queueList: IQueue[] = [
@@ -22,4 +24,5 @@ export const queueList: IQueue[] = [
   new UserAccountDeletionRequestQueue(),
   new ErrorReportQueue(),
   new UserUpdatePushTokenQueue(),
+  new BlogPostIncrementViewsQueue(),
 ];

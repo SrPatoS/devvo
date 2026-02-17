@@ -1,5 +1,7 @@
 import type { Context } from "hono";
 import { PostModuleModel } from "./post-module.schema.ts";
+import { RabbitmqProvider } from "../../../providers/rabbitmq/rabbitmq.provider.ts";
+import { QueueName } from "../../../queue.ts";
 
 export class PostModuleController {
   async list(context: Context) {
@@ -54,8 +56,10 @@ export class PostModuleController {
       return context.json({ message: "Post not found" }, 404);
     }
 
-    // Increment views asynchronously
-    PostModuleModel.updateOne({ _id: post._id }, { $inc: { views: 1 } }).exec();
+    // Enfileira o incremento de visualizações
+    RabbitmqProvider.addQueue(QueueName.BLOG_POST_INCREMENT_VIEWS, {
+      postId: post._id,
+    });
 
     return context.json(post);
   }
