@@ -28,6 +28,7 @@ export const environment = {
   isTest: process.env.NODE_ENV === "test",
   nodeEnv: process.env.NODE_ENV ?? "dev",
   runCronJobs: process.env.RUN_CRON_JOBS === "true",
+  runQueueConsumers: process.env.RUN_QUEUE_CONSUMERS === "true",
   enabledAdminRoutes: process.env.ENABLE_ADMIN_ROUTES === "true",
   apiAdminFrontEnd: process.env.API_ADMIN_FRONTEND ?? "",
   prometheusApiKey: process.env.PROMETHEUS_API_KEY ?? "",

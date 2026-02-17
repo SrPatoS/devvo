@@ -26,38 +26,44 @@ export class RabbitmqProvider implements IProvider {
     for (const queue of queueList) {
       await this.channel.assertQueue(queue.name, { durable: true });
 
-      this.channel.prefetch(queue.batchSize);
+      if (environment.runQueueConsumers) {
+        this.channel.prefetch(queue.batchSize);
 
-      this.channel.consume(queue.name, async (msg) => {
-        if (!msg) return;
+        this.channel.consume(queue.name, async (msg) => {
+          if (!msg) return;
 
-        const payload = JSON.parse(msg.content.toString());
-        const date = new Date();
-        date.setHours(12, 0, 0, 0);
+          const payload = JSON.parse(msg.content.toString());
+          const date = new Date();
+          date.setHours(12, 0, 0, 0);
 
-        try {
-          await queue.consumer(date, payload);
-          this.channel!.ack(msg);
-        } catch (err) {
-          logger.error(`[${queue.name}] Erro on queue consumer: ${err}`);
-          if (queue.retryOnFail) {
-            this.channel!.nack(msg, false, true);
-          } else {
+          try {
+            await queue.consumer(date, payload);
             this.channel!.ack(msg);
+          } catch (err) {
+            logger.error(`[${queue.name}] Erro on queue consumer: ${err}`);
+            if (queue.retryOnFail) {
+              this.channel!.nack(msg, false, true);
+            } else {
+              this.channel!.ack(msg);
+            }
           }
-        }
 
-        if (queue.delayToNextProcessMs > 0) {
-          await new Promise((resolve) =>
-            setTimeout(resolve, queue.delayToNextProcessMs)
-          );
-        }
-      });
+          if (queue.delayToNextProcessMs > 0) {
+            await new Promise((resolve) =>
+              setTimeout(resolve, queue.delayToNextProcessMs)
+            );
+          }
+        });
+      }
     }
 
     RabbitmqProvider.instance = this;
 
-    logger.info("RabbitMQ connected");
+    if (environment.runQueueConsumers) {
+      logger.info("RabbitMQ connected with consumers ENABLED");
+    } else {
+      logger.info("RabbitMQ connected with consumers DISABLED (Producer only mode)");
+    }
   }
 
   getChannel() {
