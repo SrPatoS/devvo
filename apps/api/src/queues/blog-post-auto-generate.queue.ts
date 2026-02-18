@@ -1,9 +1,9 @@
-import { QueueName } from "../queue.ts";
-import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
-import { BlogPostGenerateAIUseCase } from "../modules/blog/post-admin-module/use-cases/blog-post-generate-ai.usecase.ts";
-import { BlogPostCreateUseCase } from "../modules/blog/post-admin-module/use-cases/blog-post-create.usecase.ts";
 import { GoogleGenAI } from "@google/genai";
 import { environment } from "../environment.ts";
+import { BlogPostCreateUseCase } from "../modules/blog/post-admin-module/use-cases/blog-post-create.usecase.ts";
+import { BlogPostGenerateAIUseCase } from "../modules/blog/post-admin-module/use-cases/blog-post-generate-ai.usecase.ts";
+import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
+import { QueueName } from "../queue.ts";
 
 export class BlogPostAutoGenerateQueue implements IQueue {
   name = QueueName.BLOG_POST_AUTO_GENERATE;
@@ -41,7 +41,10 @@ export class BlogPostAutoGenerateQueue implements IQueue {
       await this.createPostUseCase.execute({
         ...aiResponse,
         status: "published",
-        readingTime: Math.max(3, Math.ceil(aiResponse.content.split(" ").length / 200)),
+        readingTime: Math.max(
+          3,
+          Math.ceil(aiResponse.content.split(" ").length / 200)
+        ),
       });
 
       console.log(`[Queue] Post criado com sucesso: ${aiResponse.title}`);
@@ -63,7 +66,7 @@ export class BlogPostAutoGenerateQueue implements IQueue {
     `;
 
     const model = (this.genAI as any).models.generateContent({
-      model: "gemini-2.0-flash",
+      model: "gemini-2.5-flash",
       contents: prompt,
       config: { responseMimeType: "application/json" },
     });
@@ -72,7 +75,10 @@ export class BlogPostAutoGenerateQueue implements IQueue {
     try {
       let text = result.text;
       // Sanitize response: remove markdown code blocks and trim
-      text = text.replace(/```json/g, "").replace(/```/g, "").trim();
+      text = text
+        .replace(/```json/g, "")
+        .replace(/```/g, "")
+        .trim();
 
       const evaluation = JSON.parse(text);
       return evaluation.isGood === true;
