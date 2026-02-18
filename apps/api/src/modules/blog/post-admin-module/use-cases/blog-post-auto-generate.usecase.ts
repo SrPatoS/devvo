@@ -1,8 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import { environment } from "../../../../environment.ts";
-import { PostModuleModel } from "../../post-module/post-module.schema.ts";
 import { RabbitmqProvider } from "../../../../providers/rabbitmq/rabbitmq.provider.ts";
 import { QueueName } from "../../../../queue.ts";
+import { PostModuleModel } from "../../post-module/post-module.schema.ts";
 
 export class BlogPostAutoGenerateUseCase {
   private genAI: GoogleGenAI;
@@ -23,7 +23,9 @@ export class BlogPostAutoGenerateUseCase {
 
     // 2. Pedir para a IA sugerir 3 tópicos novos e interessantes
     const topics = await this.suggestTopics(existingTitles);
-    console.log(`📝 Tópicos sugeridos e enviados para a fila: ${topics.join(", ")} `);
+    console.log(
+      `📝 Tópicos sugeridos e enviados para a fila: ${topics.join(", ")} `
+    );
 
     // 3. Enviar cada tópico para a fila de processamento pesado
     for (const topic of topics) {
@@ -32,7 +34,7 @@ export class BlogPostAutoGenerateUseCase {
 
     return {
       message: `${topics.length} tópicos enviados para processamento na fila`,
-      topics
+      topics,
     };
   }
 
@@ -61,16 +63,13 @@ export class BlogPostAutoGenerateUseCase {
       const result = await model;
       let text = result.text;
 
-      // Sanitize response: remove markdown code blocks and trim
-      text = text.replace(/```json/g, "").replace(/```/g, "").trim();
-
       return JSON.parse(text);
     } catch (e) {
       console.error("Erro ao sugerir tópicos:", e);
       return [
         "Tendências de Web Development para 2025",
         "Otimizando Performance com Edge Functions",
-        "Segurança Avançada em APIs Node.js"
+        "Segurança Avançada em APIs Node.js",
       ];
     }
   }
