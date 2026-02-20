@@ -46,7 +46,7 @@ export class BlogPostAutoGenerateUseCase {
       Títulos recentes:
       ${existingTitles.join("\n")}
 
-      Sugira 3 novos títulos / tópicos específicos e práticos que seriam engajadores hoje. 
+      Sugira 5 novos títulos / tópicos específicos e práticos que seriam engajadores hoje. 
       Evite repetições de temas já abordados.
 
       Retorne APENAS um array JSON de strings.
