@@ -14,65 +14,81 @@ export class BlogPostGenerateAIUseCase {
     }
 
     const prompt = `
-      Você é um redator especialista em tecnologia e desenvolvimento web. 
-      Crie um artigo de blog completo e engajador sobre o tópico: "${topic}".
+      Você é um Engenheiro de Software Sênior e Especialista em Arquitetura de Sistemas com anos de experiência em desenvolvimento fullstack.
+      Sua tarefa é criar um artigo técnico de alta profundidade para um blog de tecnologia sobre o tópico: "${topic}".
 
-      O artigo deve conter:
-      1. Um título chamativo.
-      2. Um resumo breve (máximo 200 caracteres).
-      3. O conteúdo em formato Markdown, bem estruturado com títulos (H2, H3), listas e blocos de código se apropriado.
-      4. Uma categoria sugerida.
-      5. Uma lista de tags relevantes (máximo 5 tags).
-      6. Um quiz educativo com 3-5 perguntas de múltipla escolha sobre o conteúdo do artigo.
+      O público-alvo são desenvolvedores que buscam soluções práticas, código de qualidade e explicações arquiteturais.
 
-      Para o quiz:
-      - Cada pergunta deve ter 4 opções (A, B, C, D)
-      - Indique o índice da resposta correta (0-3)
-      - Adicione uma explicação breve (1-2 frases) do porquê a resposta está correta
+      Requisitos do Artigo:
+      1. Título: Técnico, direto e chamativo para desenvolvedores (ex: "Dominando X com Y", "Como escalar Z usando W").
+      2. Resumo: Um parágrafo conciso (máximo 200 caracteres) que resume o valor técnico do artigo.
+      3. Conteúdo em Markdown: 
+         - NÃO repita o título no corpo do conteúdo.
+         - Use uma hierarquia clara de títulos (H2, H3).
+         - Introdução rápida ao problema -> Solução técnica/Arquitetural -> Exemplos de Código detalhados -> Conclusão/Melhores Práticas.
+         - O conteúdo DEVE ser rico em blocos de código (mínimo 3 blocos significativos).
+         - Use blocos de código formatados com a linguagem específica (ex: \`\`\`typescript, \`\`\`rust, \`\`\`go).
+         - Os exemplos de código devem ser modernos, seguir clean code e incluir comentários explicativos.
+      4. Categoria: Uma categoria técnica principal (ex: Backend, Frontend, DevOps, Mobile, Security).
+      5. Tags: 3 a 5 tags técnicas específicas (ex: "Node.js", "Kubernetes", "React Hooks").
+      6. Quiz: 3 a 5 perguntas de nível intermediário/avançado sobre os conceitos técnicos abordados no artigo.
 
-      Retorne o resultado estritamente em formato JSON com a seguinte estrutura:
+      Estrutura do Quiz:
+      - Cada pergunta deve ter 4 opções (A, B, C, D).
+      - Indique o índice da resposta correta (0-3).
+      - Explicação técnica detalhada do porquê a resposta está correta.
+
+      Retorne o resultado estritamente no seguinte formato JSON:
       {
-        "title": "...",
-        "summary": "...",
-        "content": "...",
-        "category": "...",
-        "tags": ["tag1", "tag2", ...],
+        "title": "string",
+        "summary": "string",
+        "content": "string (markdown)",
+        "category": "string",
+        "tags": ["string"],
         "quiz": [
           {
-            "question": "Pergunta sobre o conteúdo?",
-            "options": ["Opção A", "Opção B", "Opção C", "Opção D"],
-            "correctAnswer": 0,
-            "explanation": "Explicação da resposta correta"
+            "question": "string",
+            "options": ["string", "string", "string", "string"],
+            "correctAnswer": number,
+            "explanation": "string"
           }
         ]
       }
 
-      Importante: Retorne APENAS o JSON, sem nenhum outro texto antes ou depois.
+      Importante:
+      - Foco em CÓDIGO e ARQUITETURA.
+      - Evite introduções longas ou genéricas. Vá direto ao ponto técnico.
+      - Certifique-se de que o Markdown não contenha caracteres que quebrem o JSON.
+      - Retorne APENAS o JSON bruto, sem blocos de código markdown em volta dele.
     `;
 
-    const model = (this.genAI as any).models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-      },
-    });
-
-    const result = await model;
-    let responseText = result.text;
-
-    if (!responseText) {
-      throw new Error("Nenhum texto retornado pelo Gemini");
-    }
-
-    // Sanitize response: remove markdown code blocks and trim
-    responseText = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
-
     try {
-      return JSON.parse(responseText);
+      const result = await (this.genAI as any).models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          responseMimeType: "application/json",
+        },
+      });
+
+      let responseText = result.text;
+
+      if (!responseText) {
+        throw new Error("Nenhum texto retornado pelo Gemini");
+      }
+
+      // Sanitize response: remove markdown code blocks and trim
+      responseText = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
+
+      try {
+        return JSON.parse(responseText);
+      } catch (error) {
+        console.error("Erro ao fazer parse do JSON do Gemini:", responseText);
+        throw new Error("Erro ao gerar conteúdo válido da IA");
+      }
     } catch (error) {
-      console.error("Erro ao fazer parse do JSON do Gemini:", responseText);
-      throw new Error("Erro ao gerar conteúdo válido da IA");
+      console.error("Erro na geração do post pela IA:", error);
+      throw error;
     }
   }
 }

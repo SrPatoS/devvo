@@ -56,23 +56,30 @@ export class BlogPostAutoGenerateQueue implements IQueue {
 
   private async validatePostQuality(postData: any): Promise<boolean> {
     const prompt = `
-      Analise o seguinte post de blog gerado por IA e decida se ele é de ALTA QUALIDADE para um blog profissional.
+      Analise se o seguinte post de blog é de ALTA QUALIDADE técnica para um blog de Engenharia de Software.
+      
+      Critérios:
+      1. O título é técnico e relevante?
+      2. O conteúdo possui códigos úteis e bem explicados?
+      3. O Markdown está bem formatado (H2, H3, blocos de código)?
+      4. O texto evita redundâncias (como repetir o título no corpo)?
+      5. O quiz é desafiador e educativo?
+
       Post:
       Título: ${postData.title}
       Resumo: ${postData.summary}
-      Conteúdo (primeiros 300 chars): ${postData.content.substring(0, 300)}...
+      Conteúdo (primeiros 500 chars): ${postData.content.substring(0, 500)}...
 
-      Retorne APENAS um JSON: {"isGood": true/false}
+      Retorne APENAS um JSON: {"isGood": true, "reason": "motivo"} ou {"isGood": false, "reason": "motivo"}
     `;
 
-    const model = (this.genAI as any).models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: { responseMimeType: "application/json" },
-    });
-
-    const result = await model;
     try {
+      const result = await (this.genAI as any).models.generateContent({
+        model: "gemini-2.0-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: { responseMimeType: "application/json" },
+      });
+
       let text = result.text;
       // Sanitize response: remove markdown code blocks and trim
       text = text
@@ -81,9 +88,13 @@ export class BlogPostAutoGenerateQueue implements IQueue {
         .trim();
 
       const evaluation = JSON.parse(text);
+      if (!evaluation.isGood) {
+        console.warn(`[Queue] Post rejeitado: ${evaluation.reason}`);
+      }
       return evaluation.isGood === true;
     } catch (e) {
-      return true;
+      console.error("[Queue] Erro na validação de qualidade:", e);
+      return true; // Se a IA falhar, aceitamos para não travar a fila
     }
   }
 }
