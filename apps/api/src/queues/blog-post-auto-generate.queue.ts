@@ -75,7 +75,7 @@ export class BlogPostAutoGenerateQueue implements IQueue {
 
     try {
       const result = await (this.genAI as any).models.generateContent({
-        model: "gemini-2.0-flash",
+        model: "gemini-2.5-flash",
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         config: { responseMimeType: "application/json" },
       });

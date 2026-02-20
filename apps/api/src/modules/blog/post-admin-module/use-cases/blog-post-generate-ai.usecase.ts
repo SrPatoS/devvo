@@ -77,14 +77,23 @@ export class BlogPostGenerateAIUseCase {
         throw new Error("Nenhum texto retornado pelo Gemini");
       }
 
-      // Sanitize response: remove markdown code blocks and trim
-      responseText = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
+      // Sanitize response: Extract JSON more robustly
+      responseText = responseText.trim();
+
+      // Tenta encontrar o primeiro { e o último }
+      const firstBrace = responseText.indexOf('{');
+      const lastBrace = responseText.lastIndexOf('}');
+
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        responseText = responseText.substring(firstBrace, lastBrace + 1);
+      }
 
       try {
         return JSON.parse(responseText);
       } catch (error) {
         console.error("Erro ao fazer parse do JSON do Gemini:", responseText);
-        throw new Error("Erro ao gerar conteúdo válido da IA");
+        // Tenta uma limpeza mais agressiva se falhar (remover quebras de linha dentro de strings se necessário, mas JSON.parse deveria lidar com \n se escapado)
+        throw new Error("Erro ao gerar conteúdo válido da IA (JSON inválido)");
       }
     } catch (error) {
       console.error("Erro na geração do post pela IA:", error);
