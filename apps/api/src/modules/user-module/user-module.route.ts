@@ -76,3 +76,9 @@ userModuleRoute.get(
   authMiddleware,
   controller.readImpulse.bind(controller)
 );
+
+userModuleRoute.patch(
+  "/deduct-heart",
+  authMiddleware,
+  controller.deductHeart.bind(controller)
+);

@@ -12,6 +12,7 @@ import { UserUnitHistoryUseCase } from "./use-cases/user-unit-history.usecase.ts
 import { UserUpdateOnboardingPreferencesUseCase } from "./use-cases/user-update-onboarding-preferences.usecase.ts";
 import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
 import { UserUpdatePushTokenUseCase } from "./use-cases/user-update-push-token.usecase.ts";
+import { UserDeductHeartUseCase } from "./use-cases/user-deduct-heart.usecase.ts";
 
 export class UserModuleController {
   async updatePushToken(context: Context) {
@@ -117,6 +118,13 @@ export class UserModuleController {
   async readImpulse(context: Context) {
     const userId = context.get("userId") as string;
     const useCase = new UserImpulseUseCase();
+    const result = await useCase.handle(userId);
+    return context.json(result);
+  }
+
+  async deductHeart(context: Context) {
+    const userId = context.get("userId") as string;
+    const useCase = new UserDeductHeartUseCase();
     const result = await useCase.handle(userId);
     return context.json(result);
   }

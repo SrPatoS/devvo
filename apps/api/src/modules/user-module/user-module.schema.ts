@@ -40,6 +40,10 @@ export const UserModuleSchema: SchemaDefinition = {
   pushToken: { type: String, default: null },
   dailyGoal: { type: Number, default: 100, min: 10, max: 1000 },
   points: { type: Number, default: 0 },
+  hearts: { type: Number, default: 5 },
+  maxHearts: { type: Number, default: 5 },
+  lastHeartRegen: { type: Date, default: Date.now },
+  currentTheme: { type: String, default: "default" },
 };
 
 export type UserModule = {
@@ -65,6 +69,10 @@ export type UserModule = {
   pushToken: string | null;
   dailyGoal: number;
   points: number;
+  hearts: number;
+  maxHearts: number;
+  lastHeartRegen: Date;
+  currentTheme: string;
 } & BaseProperties;
 
 export const UserModuleModel = applicationModel<UserModule>(

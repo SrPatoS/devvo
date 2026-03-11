@@ -1,5 +1,7 @@
 import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
+import { UserInventoryModuleModel } from "../../store-module/user-inventory-module.schema.ts";
+import { StoreModuleModel } from "../../store-module/store-module.schema.ts";
 import type { UserImpulseResponse } from "../user-module.validation.ts";
 
 export class UserImpulseUseCase {
@@ -189,6 +191,26 @@ export class UserImpulseUseCase {
               },
             },
           },
+          daysSinceLast: {
+            $dateDiff: {
+              startDate: {
+                $dateTrunc: {
+                  unit: "day",
+                  date: "$lastConcludedAt",
+                  timezone: "-03:00",
+                },
+              },
+              endDate: {
+                $dateTrunc: {
+                  unit: "day",
+                  date: "$$NOW",
+                  timezone: "-03:00",
+                },
+              },
+              unit: "day",
+            },
+          },
+          streakData: 1,
         },
       },
     ]).exec();
@@ -198,6 +220,40 @@ export class UserImpulseUseCase {
       result.data!.isStreakActiveToday = userData[0].isStreakActiveToday;
       result.data!.currentStreak = userData[0].currentStreak;
       result.data!.streakHistory = userData[0].streakHistory;
+
+      // --- STREAK FREEZE LOGIC ---
+      const daysSinceLast = userData[0].daysSinceLast || 0;
+      
+      // If gap is exactly 2 days (missed 1 day) and streak would be 0
+      if (daysSinceLast > 1 && result.data!.currentStreak === 0) {
+        // Look for an active Streak Freeze in inventory
+        const freezeItem = await StoreModuleModel.findOne({ 
+          isActive: true, 
+          "metadata.effect": "STREAK_FREEZE" 
+        });
+
+        if (freezeItem) {
+          const activeFreeze = await UserInventoryModuleModel.findOne({
+            userId,
+            itemId: freezeItem._id,
+            isActive: true
+          }).sort({ purchasedAt: 1 });
+
+          if (activeFreeze) {
+            // "Save" the streak!
+            // We use the count from the aggregation before it was reset to 0
+            result.data!.currentStreak = userData[0].streakData.count;
+            
+            // Consume the freeze
+            await UserInventoryModuleModel.updateOne(
+              { _id: activeFreeze._id },
+              { $set: { isActive: false } }
+            );
+
+            result.message = "Seu ímpeto foi protegido pelo Protetor de Ímpeto! ✨";
+          }
+        }
+      }
     }
 
     return result;

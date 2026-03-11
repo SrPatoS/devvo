@@ -16,6 +16,8 @@ import { unitModuleRoute } from "./modules/unit-module/unit-module.route.ts";
 import { userAchievementsModuleRoute } from "./modules/user-achievements-module/user-achievements-module.route.ts";
 import { userLevelModuleRoute } from "./modules/user-level-module/user-level-module.route.ts";
 import { userModuleRoute } from "./modules/user-module/user-module.route.ts";
+import { transactionModuleRoute } from "./modules/transaction-module/transaction-module.route.ts";
+import { storeModuleRoute } from "./modules/store-module/store-module.route.ts";
 
 export const route = new Hono();
 
@@ -37,3 +39,5 @@ route.route("/league", leagueBucketModuleRoute);
 route.route("/user-achievements", userAchievementsModuleRoute);
 route.route("/friendship", friendshipModuleRoute);
 route.route("/sandbox", sandboxModuleRoute);
+route.route("/transaction", transactionModuleRoute);
+route.route("/store", storeModuleRoute);
