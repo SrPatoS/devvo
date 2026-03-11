@@ -1,4 +1,13 @@
-import analytics from "@react-native-firebase/analytics";
+import {
+  getAnalytics,
+  logEvent,
+  logScreenView,
+  setUserId,
+  setUserProperties,
+  resetAnalyticsData,
+} from "@react-native-firebase/analytics";
+
+const analytics = getAnalytics();
 
 /**
  * Analytics service to track user interactions and screen views.
@@ -11,7 +20,7 @@ export const Analytics = {
    */
   async logEvent(name: string, params?: Record<string, any>) {
     try {
-      await analytics().logEvent(name, params);
+      await logEvent(analytics, name, params);
       if (__DEV__) {
         console.log(`[Analytics] Event: ${name}`, params);
       }
@@ -27,7 +36,7 @@ export const Analytics = {
    */
   async logScreenView(screenName: string, screenClass?: string) {
     try {
-      await analytics().logScreenView({
+      await logScreenView(analytics, {
         screen_name: screenName,
         screen_class: screenClass || screenName,
       });
@@ -45,7 +54,7 @@ export const Analytics = {
    */
   async setUserProperties(properties: Record<string, string | null>) {
     try {
-      await analytics().setUserProperties(properties);
+      await setUserProperties(analytics, properties);
     } catch (error) {
       console.error("[Analytics] Error setting user properties:", error);
     }
@@ -57,7 +66,7 @@ export const Analytics = {
    */
   async setUserId(id: string | null) {
     try {
-      await analytics().setUserId(id);
+      await setUserId(analytics, id);
     } catch (error) {
       console.error("[Analytics] Error setting user ID:", error);
     }
@@ -68,7 +77,7 @@ export const Analytics = {
    */
   async resetAnalyticsData() {
     try {
-      await analytics().resetAnalyticsData();
+      await resetAnalyticsData(analytics);
     } catch (error) {
       console.error("[Analytics] Error resetting analytics data:", error);
     }
