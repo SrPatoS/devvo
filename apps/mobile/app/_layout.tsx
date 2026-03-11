@@ -148,13 +148,68 @@ function RootLayoutNav() {
     },
   };
 
-  const theme = colorScheme === "dark" ? CustomDarkTheme : CustomLightTheme;
+  const DraculaTheme = {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      primary: "#BD93F9",
+      background: "#282A36",
+      card: "#44475A",
+      text: "#F8F8F2",
+      border: "#6272A4",
+      notification: "#FF79C6",
+    },
+  };
+
+  const MonokaiTheme = {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      primary: "#A6E22E",
+      background: "#272822",
+      card: "#3E3D32",
+      text: "#F8F8F2",
+      border: "#75715E",
+      notification: "#F92672",
+    },
+  };
+
+  const currentThemeId = userProfile?.currentTheme || "default";
+  const metadata = userProfile?.themeMetadata;
+
+  let theme = colorScheme === "dark" ? CustomDarkTheme : CustomLightTheme;
+
+  // Dracula fallback IDs (old and new)
+  const draculaIds = ["67cedb9409893d56d95368a5", "dracula"];
+  // Monokai fallback IDs (old and new)
+  const monokaiIds = ["67cedb9409893d56d95368a6", "monokai"];
+
+  if (currentThemeId !== "default") {
+      if (metadata) {
+          theme = {
+              ...DarkTheme,
+              colors: {
+                  ...DarkTheme.colors,
+                  primary: metadata.primary || Colors.dark.tint,
+                  background: metadata.background || Colors.dark.background,
+                  card: metadata.card || Colors.dark.card,
+                  text: metadata.text || Colors.dark.text,
+                  border: metadata.border || Colors.dark.border,
+                  notification: metadata.primary || "#ffc700"
+              }
+          };
+      } else if (draculaIds.includes(currentThemeId)) {
+          theme = DraculaTheme;
+      } else if (monokaiIds.includes(currentThemeId)) {
+          theme = MonokaiTheme;
+      }
+  }
 
   return (
     <ErrorProvider>
       <ThemeProvider value={theme}>
         <StatusBar
-          barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
+          barStyle={theme.dark || currentThemeId !== 'default' ? "light-content" : "dark-content"}
           backgroundColor={theme.colors.background}
         />
         <Stack
@@ -174,6 +229,7 @@ function RootLayoutNav() {
               contentStyle: { backgroundColor: "transparent" },
             }}
           />
+          <Stack.Screen name="main/store" options={{ headerShown: false }} />
           <Stack.Screen name="main/sandbox" options={{ headerShown: false }} />
         </Stack>
       </ThemeProvider>

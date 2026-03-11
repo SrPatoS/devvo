@@ -19,6 +19,16 @@ export interface UserProfile {
   difficultyLevel: string;
   dailyGoal: number;
   points: number;
+  currentTheme: string;
+  themeMetadata?: {
+    primary?: string;
+    background?: string;
+    card?: string;
+    text?: string;
+    border?: string;
+  } | null;
+  hearts: number;
+  maxHearts: number;
   nextLevelXp?: number | null;
 }
 

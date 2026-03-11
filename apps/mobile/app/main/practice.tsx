@@ -23,6 +23,9 @@ import {
   // Add Pressable
   View,
 } from "react-native";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useUserProfile } from "@/hooks/use-user-profile";
+import api from "@/libs/axios";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ColorHelper } from "@/helpers/color.helper";
@@ -60,7 +63,8 @@ export default function PracticePage() {
   const [textAnswer, setTextAnswer] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
   const [score, setScore] = useState(0);
-  const [hearts, setHearts] = useState(3);
+  const { data: userProfile } = useUserProfile();
+  const [hearts, setHearts] = useState(userProfile?.hearts || 5);
   const [isCompleted, setIsCompleted] = useState(false);
   const [recordedAnswers, setRecordedAnswers] = useState<AnswerPayload[]>([]);
   const [saveAttempted, setSaveAttempted] = useState(false);
@@ -77,6 +81,16 @@ export default function PracticePage() {
   } = useSavePractice();
 
   const { reportError } = useErrorReporting();
+  const queryClient = useQueryClient();
+
+  const deductHeartMutation = useMutation({
+    mutationFn: async () => {
+      await api.patch("/user/deduct-heart");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+    }
+  });
 
   const navigateToLesson = () => router.back();
   const navigateToModules = () => {
@@ -202,8 +216,13 @@ export default function PracticePage() {
     if (isCorrect) {
       setScore((prev) => prev + pointsPerQuestion);
     } else {
-      setHearts((prev) => Math.max(0, prev - 1));
-      if (hearts <= 1) {
+      const newHearts = Math.max(0, hearts - 1);
+      setHearts(newHearts);
+      
+      // Persist heart loss to server
+      deductHeartMutation.mutate();
+
+      if (newHearts <= 0) {
         setIsCompleted(true);
       }
     }
