@@ -11,12 +11,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
 import { HeaderComponent } from "@/components/ui/header.component";
 import { IconComponent } from "@/components/icons/icon.component"; // Keep if Recent Achievements uses it
-import { ProgressComponent } from "@/components/ui/progress.component"; // Daily Challenge uses it
 import { Skeleton } from "@/components/ui/skeleton.component";
 
 import { useActivityStats } from "@/hooks/use-activity-stats";
@@ -24,6 +22,7 @@ import { useUserAchievements } from "@/hooks/use-user-achievements";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { useReferences } from "@/hooks/use-references";
 import { useUnit } from "@/hooks/use-unit";
+import { useImpulse } from "@/hooks/use-impulse";
 
 const DailyChallenge = () => {
   const { colors } = useTheme();
@@ -32,17 +31,10 @@ const DailyChallenge = () => {
 
   if (isLoading) {
     return (
-      <LinearGradient
-        colors={["#ff9500", "#ff5e3a"]}
-        style={styles.dailyChallengeContainer}
-      >
-        <View style={styles.dailyChallengeHeader}>
-          <Flame color="white" size={20} />
-          <Text style={styles.dailyChallengeTitle}>Desafio Diário</Text>
-        </View>
-        <Skeleton width={180} height={20} style={{ marginBottom: 8 }} />
-        <Skeleton width="100%" height={8} borderRadius={4} />
-      </LinearGradient>
+      <View style={styles.dailyChallengeCompact}>
+        <Skeleton width={120} height={16} />
+        <Skeleton width={80} height={12} />
+      </View>
     );
   }
 
@@ -51,26 +43,23 @@ const DailyChallenge = () => {
   const progress = Math.min(100, Math.round((completed / goal) * 100));
 
   return (
-    <LinearGradient
-      colors={["#ff9500", "#ff5e3a"]}
-      style={styles.dailyChallengeContainer}
-    >
-      <View style={styles.dailyChallengeHeader}>
-        <Flame color="white" size={20} />
-        <Text style={styles.dailyChallengeTitle}>Desafio Diário</Text>
-      </View>
-      <Text style={styles.dailyChallengeSubtitle}>
-        Resolva {goal} exercícios hoje!
-      </Text>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <ProgressComponent value={progress} />
+    <View style={styles.dailyChallengeCompact}>
+      <View style={styles.dailyChallengeInfo}>
+        <View style={styles.dailyChallengeHeader}>
+          <Flame color={colors.primary} size={18} fill={colors.primary} />
+          <Text style={styles.dailyChallengeTitle}>Desafio Diário</Text>
         </View>
-        <Text style={styles.dailyChallengeProgressText}>
+        <Text style={styles.dailyChallengeSubtitle}>
           {completed}/{goal} completos
         </Text>
       </View>
-    </LinearGradient>
+      <View style={styles.dailyChallengeProgressContainer}>
+        <View style={styles.progressBarBackground}>
+          <View style={[styles.progressBarFill, { width: `${progress}%` }]} />
+        </View>
+        <Text style={styles.progressPercent}>{progress}%</Text>
+      </View>
+    </View>
   );
 };
 
@@ -109,6 +98,65 @@ const RecentAchievements = () => {
               <IconComponent icon={ach.icon} size={20} />
             </View>
             <Text style={styles.achievementLabel}>{ach.name}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+const ImpulseCalendar = () => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const { data: impulse, isLoading } = useImpulse();
+
+  // Last 7 days initials
+  const weekDays = ["D", "S", "T", "Q", "Q", "S", "S"];
+  
+  // Calculate which days to show (last 7 days including today)
+  const today = new Date().getDay();
+  const displayDays = useMemo(() => {
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const dayIdx = (today - i + 7) % 7;
+      days.push({
+        label: weekDays[dayIdx],
+        // If history has 7 items, map them. Otherwise default to false.
+        // History should be [day-6, day-5, ..., today]
+        active: impulse?.streakHistory ? impulse.streakHistory[6 - i] : false,
+        isToday: i === 0
+      });
+    }
+    return days;
+  }, [impulse, today]);
+
+  if (isLoading) return <Skeleton width="100%" height={100} borderRadius={20} style={{ marginBottom: 20 }} />;
+
+  return (
+    <View style={styles.impulseContainer}>
+      <View style={styles.impulseHeader}>
+        <View style={styles.impulseTitleRow}>
+          <Flame color={impulse?.isStreakActiveToday ? "#FF9500" : colors.text} size={20} fill={impulse?.isStreakActiveToday ? "#FF9500" : "transparent"} />
+          <Text style={styles.impulseTitle}>Meu Ímpeto</Text>
+        </View>
+        <Text style={styles.impulseCount}>{impulse?.currentStreak || 0} dias</Text>
+      </View>
+      
+      <View style={styles.calendarRow}>
+        {displayDays.map((day, index) => (
+          <View key={index} style={styles.dayColumn}>
+            <View style={[
+              styles.dayCircle,
+              day.active && styles.dayCircleActive,
+              day.isToday && !day.active && styles.dayCircleToday
+            ]}>
+              {day.active ? (
+                <Flame size={16} color="white" fill="white" />
+              ) : (
+                <Text style={[styles.dayLabel, day.isToday && { color: colors.primary }]}>{day.label}</Text>
+              )}
+            </View>
+            {day.isToday && <View style={styles.todayDot} />}
           </View>
         ))}
       </View>
@@ -229,6 +277,7 @@ export default function Modules() {
         ListHeaderComponent={
           <>
             <HeaderComponent />
+            <ImpulseCalendar />
             <DailyChallenge />
             <PracticeButton onPress={onNavigateToPractice} />
             <Text style={styles.sectionTitle}>Suas Trilhas</Text>
@@ -380,32 +429,59 @@ const getStyles = (colors: Record<string, any>) =>
         alignItems: "center",
         marginRight: 16,
     },
-    // Daily Challenge
-    dailyChallengeContainer: {
-      borderRadius: 20,
-      padding: 16,
+    // Daily Challenge Compact
+    dailyChallengeCompact: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: 12,
       marginBottom: 20,
-      gap: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    dailyChallengeInfo: {
+      flex: 1,
     },
     dailyChallengeHeader: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      gap: 6,
+      marginBottom: 2,
     },
     dailyChallengeTitle: {
-      color: "white",
-      fontSize: 18,
+      color: colors.text,
+      fontSize: 16,
       fontFamily: "SpaceGroteskBold",
     },
     dailyChallengeSubtitle: {
-      color: "white",
-      opacity: 0.8,
+      color: colors.text,
+      opacity: 0.6,
+      fontSize: 13,
       fontFamily: "InterMedium",
     },
-    dailyChallengeProgressText: {
-      color: "white",
+    dailyChallengeProgressContainer: {
+      alignItems: "flex-end",
+      gap: 4,
+      width: 100,
+    },
+    progressBarBackground: {
+      height: 6,
+      backgroundColor: colors.border,
+      borderRadius: 3,
+      width: "100%",
+      overflow: "hidden",
+    },
+    progressBarFill: {
+      height: "100%",
+      backgroundColor: colors.primary,
+      borderRadius: 3,
+    },
+    progressPercent: {
       fontSize: 12,
-      fontFamily: "InterMedium",
+      fontFamily: "SpaceGroteskBold",
+      color: colors.primary,
     },
     // Recent Achievements
     achievementsContainer: {
@@ -465,5 +541,74 @@ const getStyles = (colors: Record<string, any>) =>
         fontSize: 14,
         fontFamily: "InterMedium",
         color: "rgba(255,255,255,0.8)",
+    },
+    // Impulse Calendar
+    impulseContainer: {
+      backgroundColor: colors.card,
+      borderRadius: 20,
+      padding: 16,
+      marginBottom: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    impulseHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 16,
+    },
+    impulseTitleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    impulseTitle: {
+      fontSize: 16,
+      fontFamily: "SpaceGroteskBold",
+      color: colors.text,
+    },
+    impulseCount: {
+      fontSize: 16,
+      fontFamily: "SpaceGroteskBold",
+      color: colors.primary,
+    },
+    calendarRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-end",
+    },
+    dayColumn: {
+      alignItems: "center",
+      gap: 4,
+    },
+    dayCircle: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.background,
+      justifyContent: "center",
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    dayCircleActive: {
+      backgroundColor: "#FF9500",
+      borderColor: "#FF9500",
+    },
+    dayCircleToday: {
+      borderColor: colors.primary,
+      borderWidth: 2,
+    },
+    dayLabel: {
+      fontSize: 12,
+      fontFamily: "SpaceGroteskBold",
+      color: colors.text,
+      opacity: 0.5,
+    },
+    todayDot: {
+      width: 4,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.primary,
     },
   });

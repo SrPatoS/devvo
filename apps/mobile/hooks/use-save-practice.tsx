@@ -44,6 +44,7 @@ export function useSavePractice() {
       "user-profile",
       "user-achievements",
       "leaderboard",
+      "user-impulse",
     ],
     onSuccess: (_, payload: PracticeResultPayload) => {
       Analytics.logEvent("lesson_complete", {

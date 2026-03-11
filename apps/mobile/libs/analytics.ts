@@ -1,7 +1,6 @@
 import {
   getAnalytics,
   logEvent,
-  logScreenView,
   setUserId,
   setUserProperties,
   resetAnalyticsData,
@@ -36,7 +35,7 @@ export const Analytics = {
    */
   async logScreenView(screenName: string, screenClass?: string) {
     try {
-      await logScreenView(analytics, {
+      await logEvent(analytics, "screen_view", {
         screen_name: screenName,
         screen_class: screenClass || screenName,
       });
