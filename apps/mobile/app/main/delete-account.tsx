@@ -13,7 +13,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import {
   AlertButton,
   CustomAlert,
@@ -193,7 +192,6 @@ export default function DeleteAccountScreen() {
         buttons={alertConfig.buttons}
         onClose={hideAlert}
       />
-      <ConnectionStatusBannerComponent />
     </SafeAreaView>
   );
 }

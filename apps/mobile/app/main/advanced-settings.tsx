@@ -1,13 +1,19 @@
 import { useTheme } from "@react-navigation/native";
-import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, Database } from "lucide-react-native";
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useQueryClient } from "@tanstack/react-query";
 
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 
 export default function AdvancedSettingsScreen() {
@@ -21,7 +27,8 @@ export default function AdvancedSettingsScreen() {
     queryClient.clear();
     showAlert({
       title: "Cache Limpo",
-      message: "O cache da aplicação foi limpo com sucesso. Os dados serão recarregados.",
+      message:
+        "O cache da aplicação foi limpo com sucesso. Os dados serão recarregados.",
     });
   };
 
@@ -29,12 +36,17 @@ export default function AdvancedSettingsScreen() {
     <SafeAreaView style={styles.container} edges={["bottom"]}>
       {/* Header */}
       <LinearGradient colors={["#00A8E8", "#0077B6"]} style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.backButton}
+        >
           <ChevronLeft color="white" size={24} />
           <Text style={styles.backText}>Voltar</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Configurações Avançadas</Text>
-        <Text style={styles.headerSubtitle}>Gerencie dados e preferências do app</Text>
+        <Text style={styles.headerSubtitle}>
+          Gerencie dados e preferências do app
+        </Text>
       </LinearGradient>
 
       <ScrollView
@@ -45,7 +57,8 @@ export default function AdvancedSettingsScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Armazenamento e Dados</Text>
           <Text style={styles.sectionDescription}>
-            Gerencie o armazenamento local e cache do aplicativo. Isso pode resolver problemas de sincronização.
+            Gerencie o armazenamento local e cache do aplicativo. Isso pode
+            resolver problemas de sincronização.
           </Text>
 
           <TouchableOpacity
@@ -58,14 +71,14 @@ export default function AdvancedSettingsScreen() {
             <View style={styles.settingContent}>
               <Text style={styles.settingText}>Limpar Cache Local</Text>
               <Text style={styles.settingSubtext}>
-                Remove dados temporários. Nenhuma informação da conta será perdida.
+                Remove dados temporários. Nenhuma informação da conta será
+                perdida.
               </Text>
             </View>
           </TouchableOpacity>
         </View>
       </ScrollView>
 
-      <ConnectionStatusBannerComponent />
       <AlertComponent />
     </SafeAreaView>
   );

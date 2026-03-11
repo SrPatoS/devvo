@@ -2,19 +2,17 @@ import { useTheme } from "@react-navigation/native";
 import { ChevronLeft, Lock } from "lucide-react-native";
 import React, { useState } from "react";
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 
 import { useChangePassword } from "@/hooks/use-change-password";
 import { useCustomAlert } from "@/hooks/use-custom-alert";

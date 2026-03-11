@@ -14,25 +14,31 @@ import {
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
-  Pressable, // Add Pressable
-  View,
   TextInput,
+  TouchableOpacity,
+  // Add Pressable
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { ColorHelper } from "@/helpers/color.helper";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
-import { ColorHelper } from "@/helpers/color.helper"; // Add ColorHelper
+
+import { useErrorReporting } from "@/hooks/use-error-reporting";
+// Add ColorHelper
 
 import { Lesson } from "@/hooks/use-lesson-by-unit";
-import { usePracticeByLesson, QuestionType } from "@/hooks/use-practice-by-lesson";
+import {
+  QuestionType,
+  usePracticeByLesson,
+} from "@/hooks/use-practice-by-lesson";
 import {
   AnswerPayload,
   PracticeResultPayload,
@@ -57,7 +63,9 @@ export default function PracticePage() {
   const [isCompleted, setIsCompleted] = useState(false);
   const [recordedAnswers, setRecordedAnswers] = useState<AnswerPayload[]>([]);
   const [saveAttempted, setSaveAttempted] = useState(false);
-  const [lastResult, setLastResult] = useState<{ isCorrect: boolean } | null>(null);
+  const [lastResult, setLastResult] = useState<{ isCorrect: boolean } | null>(
+    null,
+  );
 
   const { data: practiceData } = usePracticeByLesson(lessonData._id);
   const {
@@ -66,6 +74,8 @@ export default function PracticePage() {
     isSuccess,
     isError,
   } = useSavePractice();
+
+  const { reportError } = useErrorReporting();
 
   const navigateToLesson = () => router.back();
   const navigateToModules = () => router.replace("/main/dashboard");
@@ -90,8 +100,24 @@ export default function PracticePage() {
       date: now,
     };
 
-    await save(payload);
-  }, [score, recordedAnswers, lessonData, unitData, practiceData, save]);
+    try {
+      await save(payload);
+    } catch (error: any) {
+      reportError({
+        errorMessage: error?.message || "Erro desconhecido ao salvar prática",
+        errorStack: error?.stack,
+        route: "/main/practice",
+      });
+    }
+  }, [
+    score,
+    recordedAnswers,
+    lessonData,
+    unitData,
+    practiceData,
+    save,
+    reportError,
+  ]);
 
   useEffect(() => {
     if (isCompleted && !saveAttempted) {
@@ -111,7 +137,9 @@ export default function PracticePage() {
   const question = practiceData.questions[currentQuestionIndex];
   const progress =
     ((currentQuestionIndex + 1) / practiceData.questions.length) * 100;
-  const isCorrect = (showFeedback && lastResult?.isCorrect) || selectedAnswer === question.correctAnswer;
+  const isCorrect =
+    (showFeedback && lastResult?.isCorrect) ||
+    selectedAnswer === question.correctAnswer;
   const pointsPerQuestion = 100 / practiceData.questions.length;
 
   const handleAnswerSelect = (index: number) => {
@@ -122,34 +150,32 @@ export default function PracticePage() {
   const checkAnswer = () => {
     if (question.type === QuestionType.FILL_IN_THE_BLANK) {
       if (!textAnswer.trim()) return;
-      
+
       const isCorrect =
         textAnswer.trim().toLowerCase() ===
         String(question.correctAnswer).trim().toLowerCase();
-      
+
       return {
         isCorrect,
         answerText: textAnswer,
-        answerIndex: -1, 
+        answerIndex: -1,
       };
     } else {
-       // Default to Multiple Choice
-       if (selectedAnswer === null) return;
-       const isCorrect = selectedAnswer === question.correctAnswer;
-       return {
-         isCorrect,
-         answerText: question.options ? question.options[selectedAnswer] : "",
-         answerIndex: selectedAnswer,
-       }
+      // Default to Multiple Choice
+      if (selectedAnswer === null) return;
+      const isCorrect = selectedAnswer === question.correctAnswer;
+      return {
+        isCorrect,
+        answerText: question.options ? question.options[selectedAnswer] : "",
+        answerIndex: selectedAnswer,
+      };
     }
-  }
-
-
+  };
 
   const handleCheckAnswer = () => {
     const result = checkAnswer();
     if (!result) return;
-    
+
     setLastResult(result); // Store result
     setShowFeedback(true);
 
@@ -312,15 +338,17 @@ export default function PracticePage() {
       >
         <View style={styles.questionSection}>
           <View style={styles.mascotContainer}>
-             <View style={[styles.mascotAvatar, { backgroundColor: unitData.color }]}>
-                <Bot size={40} color="white" />
-             </View>
+            <View
+              style={[styles.mascotAvatar, { backgroundColor: unitData.color }]}
+            >
+              <Bot size={40} color="white" />
+            </View>
           </View>
           <View style={styles.bubbleContainer}>
-             <View style={styles.speechBubble}>
-               <Text style={styles.questionText}>{question.question}</Text>
-               <View style={styles.bubbleArrow} />
-             </View>
+            <View style={styles.speechBubble}>
+              <Text style={styles.questionText}>{question.question}</Text>
+              <View style={styles.bubbleArrow} />
+            </View>
           </View>
         </View>
 
@@ -330,7 +358,13 @@ export default function PracticePage() {
           </View>
         )}
 
-        <View style={question.type === QuestionType.TRUE_FALSE ? styles.trueFalseContainer : styles.optionsContainer}>
+        <View
+          style={
+            question.type === QuestionType.TRUE_FALSE
+              ? styles.trueFalseContainer
+              : styles.optionsContainer
+          }
+        >
           {question.type === QuestionType.FILL_IN_THE_BLANK ? (
             <View>
               <TextInput
@@ -364,31 +398,32 @@ export default function PracticePage() {
                 ? isCorrectOption
                   ? "#00c853" // Green
                   : isSelected && !isCorrect
-                  ? "#ff4d4d" // Red
-                  : colors.card // Default/Disabled look
+                    ? "#ff4d4d" // Red
+                    : colors.card // Default/Disabled look
                 : isSelected
-                ? colors.primary // Blue/Theme
-                : colors.card; // Default
+                  ? colors.primary // Blue/Theme
+                  : colors.card; // Default
 
               const shadowColor = showFeedback
                 ? isCorrectOption
                   ? "#009624" // Dark Green
                   : isSelected && !isCorrect
-                  ? "#d50000" // Dark Red
-                  : colors.border // Default Shadow
+                    ? "#d50000" // Dark Red
+                    : colors.border // Default Shadow
                 : isSelected
-                ? ColorHelper.darken(colors.primary, -0.2) // Dark Blue
-                : colors.border; // Default Shadow
+                  ? ColorHelper.darken(colors.primary, -0.2) // Dark Blue
+                  : colors.border; // Default Shadow
 
               // Text color logic
               const textColor =
-                (showFeedback && (isCorrectOption || (isSelected && !isCorrect))) ||
+                (showFeedback &&
+                  (isCorrectOption || (isSelected && !isCorrect))) ||
                 isSelected
                   ? baseColor === colors.card
                     ? colors.text
                     : "white"
                   : colors.text;
-                  
+
               const isTrueFalse = question.type === QuestionType.TRUE_FALSE;
 
               return (
@@ -397,7 +432,9 @@ export default function PracticePage() {
                   disabled={showFeedback}
                   onPress={() => handleAnswerSelect(index)}
                   style={({ pressed }) => [
-                    isTrueFalse ? styles.trueFalseButtonContainer : styles.optionButtonContainer,
+                    isTrueFalse
+                      ? styles.trueFalseButtonContainer
+                      : styles.optionButtonContainer,
                     {
                       backgroundColor: shadowColor,
                       transform: [{ translateY: pressed ? 4 : 0 }],
@@ -406,18 +443,27 @@ export default function PracticePage() {
                 >
                   <View
                     style={[
-                      isTrueFalse ? styles.trueFalseButtonFace : styles.optionButtonFace,
+                      isTrueFalse
+                        ? styles.trueFalseButtonFace
+                        : styles.optionButtonFace,
                       {
                         backgroundColor: baseColor,
                         borderColor:
-                          showFeedback || isSelected ? shadowColor : colors.border,
-                        borderWidth: baseColor === colors.card ? 2 : 0, 
+                          showFeedback || isSelected
+                            ? shadowColor
+                            : colors.border,
+                        borderWidth: baseColor === colors.card ? 2 : 0,
                         transform: [{ translateY: -4 }],
-                        marginBottom: -4, 
+                        marginBottom: -4,
                       },
                     ]}
                   >
-                    <Text style={[isTrueFalse ? styles.trueFalseText : styles.optionText, { color: textColor }]}>
+                    <Text
+                      style={[
+                        isTrueFalse ? styles.trueFalseText : styles.optionText,
+                        { color: textColor },
+                      ]}
+                    >
                       {option}
                     </Text>
                     {showFeedback && isCorrectOption && (
@@ -439,7 +485,8 @@ export default function PracticePage() {
           <AltButtonComponent
             onPress={handleCheckAnswer}
             colors={
-              (question.type === QuestionType.FILL_IN_THE_BLANK && textAnswer) ||
+              (question.type === QuestionType.FILL_IN_THE_BLANK &&
+                textAnswer) ||
               selectedAnswer !== null
                 ? colors.primary
                 : colors.border
@@ -451,7 +498,8 @@ export default function PracticePage() {
             }
             style={{
               opacity:
-                (question.type === QuestionType.FILL_IN_THE_BLANK && textAnswer) ||
+                (question.type === QuestionType.FILL_IN_THE_BLANK &&
+                  textAnswer) ||
                 selectedAnswer !== null
                   ? 1
                   : 0.5,
@@ -489,7 +537,6 @@ export default function PracticePage() {
           </AltButtonComponent>
         </View>
       )}
-      <ConnectionStatusBannerComponent />
     </SafeAreaView>
   );
 }
@@ -567,7 +614,11 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       marginVertical: 12,
       marginLeft: 72, // Align with bubble text
     },
-    codeText: { color: "#49CC02", fontFamily: "JetBrainsMonoRegular", fontSize: 14 },
+    codeText: {
+      color: "#49CC02",
+      fontFamily: "JetBrainsMonoRegular",
+      fontSize: 14,
+    },
     optionsContainer: { gap: 12, marginTop: 20 },
     optionButtonContainer: {
       borderRadius: 16,
@@ -698,15 +749,15 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       fontWeight: "bold",
     },
     trueFalseContainer: {
-        flexDirection: "row",
-        gap: 12,
-        marginTop: 20
+      flexDirection: "row",
+      gap: 12,
+      marginTop: 20,
     },
     trueFalseButtonContainer: {
-        flex: 1,
-        borderRadius: 16,
-        marginBottom: 12,
-        height: 120, // Taller for better tap target
+      flex: 1,
+      borderRadius: 16,
+      marginBottom: 12,
+      height: 120, // Taller for better tap target
     },
     trueFalseButtonFace: {
       flex: 1,
@@ -717,9 +768,9 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       width: "100%",
     },
     trueFalseText: {
-        color: colors.text,
-        fontSize: 20,
-        fontWeight: "bold",
-        textAlign: "center"
-    }
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: "bold",
+      textAlign: "center",
+    },
   });

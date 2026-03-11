@@ -13,7 +13,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
 
 import { usePrivacyTerms } from "@/hooks/use-privacy-terms";
@@ -105,7 +104,6 @@ export default function PrivacyScreen() {
           )}
         </View>
       </ScrollView>
-      <ConnectionStatusBannerComponent />
     </SafeAreaView>
   );
 }

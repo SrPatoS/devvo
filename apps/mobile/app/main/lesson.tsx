@@ -1,33 +1,24 @@
 import { useTheme } from "@react-navigation/native";
-import {
-    Bot,
-    ChevronLeft,
-    Code2,
-    Play
-} from "lucide-react-native";
+import { Bot, ChevronLeft, Code2, Play } from "lucide-react-native";
 import React from "react";
 import {
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
 import { useColorScheme } from "@/components/useColorScheme";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useLessonByUnit } from "@/hooks/use-lesson-by-unit";
 import { Unit } from "@/hooks/use-unit";
-
-
-
 
 export default function LessonPage() {
   const searchParams = useLocalSearchParams();
@@ -48,8 +39,6 @@ export default function LessonPage() {
       },
     });
   };
-
-
 
   if (!lesson) {
     return null;
@@ -84,13 +73,14 @@ export default function LessonPage() {
                   {lesson.title}
                 </Text>
               </View>
-
             </View>
           </View>
         </View>
 
         <View style={styles.mascotContainer}>
-          <View style={[styles.mascotCircle, { backgroundColor: unitData.color }]}>
+          <View
+            style={[styles.mascotCircle, { backgroundColor: unitData.color }]}
+          >
             <Bot size={100} color="white" />
           </View>
           <View style={styles.speechBubble}>
@@ -112,7 +102,6 @@ export default function LessonPage() {
           </Text>
         </AltButtonComponent>
       </ScrollView>
-      <ConnectionStatusBannerComponent />
       <AlertComponent />
     </SafeAreaView>
   );
@@ -136,7 +125,12 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       alignItems: "center",
       padding: 10,
     },
-    backText: { color: "white", marginLeft: 4, fontFamily: "SpaceGroteskBold", fontSize: 16 },
+    backText: {
+      color: "white",
+      marginLeft: 4,
+      fontFamily: "SpaceGroteskBold",
+      fontSize: 16,
+    },
     lessonHeader: {
       paddingHorizontal: 16,
     },
@@ -147,7 +141,12 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       backgroundColor: colors.card,
     },
 
-    lessonTitle: { color: "white", fontSize: 24, fontFamily: "SpaceGroteskBold", flex: 1 },
+    lessonTitle: {
+      color: "white",
+      fontSize: 24,
+      fontFamily: "SpaceGroteskBold",
+      flex: 1,
+    },
     mascotContainer: {
       alignItems: "center",
       marginTop: 40,

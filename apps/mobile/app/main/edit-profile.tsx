@@ -1,40 +1,43 @@
 import { useTheme } from "@react-navigation/native";
-import { Image } from "expo-image";
 import {
-    AlertTriangle,
-    BarChart,
-    ChevronLeft,
-    Mail,
-    Trash2,
-    User,
-    Check,
-    Code
+  AlertTriangle,
+  BarChart,
+  Check,
+  ChevronLeft,
+  Code,
+  Mail,
+  Trash2,
+  User,
 } from "lucide-react-native";
 import React, { useEffect } from "react";
-import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from "react-native";
 import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import { z } from "zod";
 
-import { ConnectionStatusBannerComponent } from "@/components/ui/connection-status-banner.component";
+import { IconComponent } from "@/components/icons/icon.component";
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
-import { useUpdateUserProfile, useUserProfile, useUpdatePushToken } from "@/hooks/use-user-profile";
 import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
 import { useReferences } from "@/hooks/use-references";
-import { IconComponent } from "@/components/icons/icon.component";
+import {
+  useUpdatePushToken,
+  useUpdateUserProfile,
+  useUserProfile,
+} from "@/hooks/use-user-profile";
 
 const profileSchema = z.object({
   name: z
@@ -42,14 +45,18 @@ const profileSchema = z.object({
     .min(3, "Nome deve ter pelo menos 3 caracteres"),
   username: z.string().optional(),
   bio: z.string().optional(),
-  dailyGoal: z.string().refine(
-    (val) => !isNaN(Number(val)) && Number(val) >= 10 && Number(val) <= 1000,
-    {
-      message: "A meta diária deve estar entre 10 e 1000 XP",
-    }
-  ),
+  dailyGoal: z
+    .string()
+    .refine(
+      (val) => !isNaN(Number(val)) && Number(val) >= 10 && Number(val) <= 1000,
+      {
+        message: "A meta diária deve estar entre 10 e 1000 XP",
+      },
+    ),
   interestedLanguages: z.array(z.string()),
-  difficultyLevel: z.string({ required_error: "Selecione um nível de dificuldade" }),
+  difficultyLevel: z.string({
+    required_error: "Selecione um nível de dificuldade",
+  }),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -105,7 +112,7 @@ export default function EditProfileScreen() {
     if (current.includes(langId)) {
       setValue(
         "interestedLanguages",
-        current.filter((id) => id !== langId)
+        current.filter((id) => id !== langId),
       );
     } else {
       setValue("interestedLanguages", [...current, langId]);
@@ -283,7 +290,9 @@ export default function EditProfileScreen() {
                   maxLength={4}
                 />
                 {errors.dailyGoal && (
-                  <Text style={styles.errorText}>{errors.dailyGoal.message}</Text>
+                  <Text style={styles.errorText}>
+                    {errors.dailyGoal.message}
+                  </Text>
                 )}
                 <Text style={styles.hint}>Entre 10 e 1000 XP por dia</Text>
               </View>
@@ -305,7 +314,7 @@ export default function EditProfileScreen() {
                 <TouchableOpacity
                   key={diff.id}
                   style={[
-                    styles.languageOption, 
+                    styles.languageOption,
                     { width: "100%", marginBottom: 8 },
                     isSelected && {
                       backgroundColor: diff.color + "20",
@@ -315,9 +324,16 @@ export default function EditProfileScreen() {
                   onPress={() => setValue("difficultyLevel", diff.id)}
                 >
                   <View
-                    style={[styles.colorDot, { backgroundColor: diff.color + "20" }]} 
+                    style={[
+                      styles.colorDot,
+                      { backgroundColor: diff.color + "20" },
+                    ]}
                   >
-                    <IconComponent icon={diff.icon} size={16} color={diff.color} />
+                    <IconComponent
+                      icon={diff.icon}
+                      size={16}
+                      color={diff.color}
+                    />
                   </View>
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text
@@ -328,16 +344,13 @@ export default function EditProfileScreen() {
                     >
                       {diff.title}
                     </Text>
-                    <Text style={{ fontSize: 12, color: colors.text, opacity: 0.7 }}>
-                        {diff.description}
+                    <Text
+                      style={{ fontSize: 12, color: colors.text, opacity: 0.7 }}
+                    >
+                      {diff.description}
                     </Text>
                   </View>
-                  {isSelected && (
-                    <Check
-                      size={16}
-                      color={diff.color}
-                    />
-                  )}
+                  {isSelected && <Check size={16} color={diff.color} />}
                 </TouchableOpacity>
               );
             })}
@@ -367,9 +380,16 @@ export default function EditProfileScreen() {
                   onPress={() => toggleLanguage(lang.id)}
                 >
                   <View
-                    style={[styles.colorDot, { backgroundColor: lang.color + "20" }]} 
+                    style={[
+                      styles.colorDot,
+                      { backgroundColor: lang.color + "20" },
+                    ]}
                   >
-                    <IconComponent icon={lang.icon || "Code"} size={16} color={lang.color} />
+                    <IconComponent
+                      icon={lang.icon || "Code"}
+                      size={16}
+                      color={lang.color}
+                    />
                   </View>
                   <Text
                     style={[
@@ -454,7 +474,6 @@ export default function EditProfileScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
-      <ConnectionStatusBannerComponent />
       <AlertComponent />
     </SafeAreaView>
   );
