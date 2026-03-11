@@ -24,8 +24,11 @@ import {
 import {
   JetBrainsMono_400Regular,
 } from "@expo-google-fonts/jetbrains-mono";
-import { Stack, useRouter } from "expo-router";
+import { Stack, useRouter, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+
+import { Analytics } from "@/libs/analytics";
+import { useUserProfile } from "@/hooks/use-user-profile";
 
 import { AnimatedSplashScreen } from "@/components/ui/animated-splash-screen.component";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -89,6 +92,27 @@ function RootLayoutNav() {
   const router = useRouter();
 
   usePushNotifications(isAuthenticated);
+
+  const pathname = usePathname();
+  const { data: userProfile } = useUserProfile();
+
+  useEffect(() => {
+    if (pathname) {
+      Analytics.logScreenView(pathname);
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    if (userProfile) {
+      Analytics.setUserId(userProfile.id);
+      Analytics.setUserProperties({
+        name: userProfile.name,
+        email: userProfile.email,
+        level: String(userProfile.level),
+        auth_type: userProfile.auth,
+      });
+    }
+  }, [userProfile]);
 
   useEffect(() => {
     if (!loading && isAuthenticated) {

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
+import { Analytics } from "@/libs/analytics";
 import api from "@/libs/axios";
 
 export interface UserProfile {
@@ -48,8 +48,6 @@ export function useUserProfile() {
 }
 
 export function useUpdatePushToken() {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async (pushToken: string) => {
       const { data } = await api.patch("/user/push-token", { pushToken });
@@ -74,6 +72,8 @@ export function useUpdateUserProfile() {
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
       queryClient.invalidateQueries({ queryKey: ["activity-stats"] });
       queryClient.invalidateQueries({ queryKey: ["league-leaderboard"] });
+
+      Analytics.logEvent("profile_update", data);
     },
   });
 }

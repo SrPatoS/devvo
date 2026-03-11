@@ -1,4 +1,5 @@
 import api from "@/libs/axios";
+import { Analytics } from "@/libs/analytics";
 import { ApiErrorResponse } from "@/types/api-response.type";
 
 import { useCustomMutation } from "@/hooks/use-custom-mutation";
@@ -44,5 +45,13 @@ export function useSavePractice() {
       "user-achievements",
       "leaderboard",
     ],
+    onSuccess: (_, payload: PracticeResultPayload) => {
+      Analytics.logEvent("lesson_complete", {
+        lesson_id: payload.lessonId,
+        unit_id: payload.unitId,
+        xp_earned: payload.xpEarned,
+        score: payload.score,
+      });
+    },
   });
 }

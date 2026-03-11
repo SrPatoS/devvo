@@ -16,6 +16,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { useColorScheme } from "@/components/useColorScheme";
 
+import { Analytics } from "@/libs/analytics";
+
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useLessonByUnit } from "@/hooks/use-lesson-by-unit";
 import { Unit } from "@/hooks/use-unit";
@@ -37,6 +39,11 @@ export default function LessonPage() {
         lessonData: JSON.stringify(lesson),
         unitData: JSON.stringify(unitData),
       },
+    });
+    Analytics.logEvent("lesson_start", {
+      lesson_id: lesson?._id,
+      lesson_title: lesson?.title,
+      unit_id: unitData.id,
     });
   };
 

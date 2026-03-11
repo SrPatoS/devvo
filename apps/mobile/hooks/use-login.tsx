@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
+import { Analytics } from "@/libs/analytics";
 import { ApiErrorResponse } from "@/types/api-response.type";
 import * as SecureStore from "expo-secure-store";
 
@@ -37,6 +38,11 @@ export function useLogin(authOption: UserAuthOption = UserAuthOption.DEFAULT) {
       await SecureStore.setItemAsync("refreshToken", data.refreshToken);
 
       return data;
+    },
+    onSuccess: (_, variables) => {
+      Analytics.logEvent("login", { 
+        method: "email" in variables ? "email" : "google" 
+      });
     },
   });
 }

@@ -23,7 +23,7 @@ import {
   // Add Pressable
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ColorHelper } from "@/helpers/color.helper";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -52,7 +52,8 @@ export default function PracticePage() {
   const lessonData = JSON.parse(searchParams.lessonData as string) as Lesson;
   const unitData = JSON.parse(searchParams.unitData as string) as Unit;
   const { colors } = useTheme();
-  const styles = getStyles(colors, unitData.color);
+  const insets = useSafeAreaInsets();
+  const styles = getStyles(colors, unitData.color, insets);
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -78,7 +79,15 @@ export default function PracticePage() {
   const { reportError } = useErrorReporting();
 
   const navigateToLesson = () => router.back();
-  const navigateToModules = () => router.replace("/main/dashboard");
+  const navigateToModules = () => {
+    router.replace({
+      pathname: "/main/unit-list",
+      params: { 
+        language: unitData.languageId || unitData.language, 
+        title: unitData.language // Assuming 'language' holds the display name
+      },
+    });
+  };
 
   const executeSave = useCallback(async () => {
     const finalScore = Math.round(score);
@@ -505,7 +514,13 @@ export default function PracticePage() {
                   : 0.5,
             }}
           >
-            <Text style={{ color: "white", fontWeight: "bold", fontSize: 16 }}>
+            <Text
+              style={{
+                color: "white",
+                fontFamily: "SpaceGroteskBold",
+                fontSize: 16,
+              }}
+            >
               Verificar
             </Text>
           </AltButtonComponent>
@@ -526,9 +541,9 @@ export default function PracticePage() {
           <AltButtonComponent
             onPress={handleNextQuestion}
             colors={isCorrect ? "#009624" : "#d50000"}
-            style={{ marginTop: 12 }}
+            style={{ marginTop: 16 }}
           >
-            <Text style={{ color: "white", fontWeight: "bold" }}>
+            <Text style={{ color: "white", fontFamily: "SpaceGroteskBold" }}>
               {currentQuestionIndex < practiceData.questions.length - 1
                 ? "Próxima Questão"
                 : "Ver Resultados"}
@@ -541,7 +556,11 @@ export default function PracticePage() {
   );
 }
 
-const getStyles = (colors: Record<string, any>, unitColor: string) =>
+const getStyles = (
+  colors: Record<string, any>,
+  unitColor: string,
+  insets: any,
+) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: unitColor },
     header: {
@@ -641,23 +660,29 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       left: 0,
       right: 0,
       padding: 20,
-      paddingBottom: 50,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      paddingBottom: Math.max(insets.bottom, 24) + 40, // Increased from 50
+      borderTopLeftRadius: 30, // More rounded for premium feel
+      borderTopRightRadius: 30,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 10,
+      elevation: 20,
     },
     correctFeedback: { backgroundColor: "#00c853" },
     incorrectFeedback: { backgroundColor: "#ff4d4d" },
     feedbackTitle: {
       color: "white",
-      fontSize: 20,
-      fontWeight: "bold",
+      fontSize: 22,
+      fontFamily: "SpaceGroteskBold",
       marginBottom: 8,
     },
     feedbackText: {
       color: "white",
-      fontSize: 15,
+      fontSize: 16,
+      fontFamily: "InterRegular",
       lineHeight: 22,
-      opacity: 0.9,
+      opacity: 0.95,
     },
     btnText: { color: colors.text, fontWeight: "600", fontSize: 16 },
     completionSafeArea: { flex: 1, backgroundColor: colors.background },
@@ -718,6 +743,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     statusText: { color: colors.primary, fontSize: 16, fontWeight: "600" },
     footerContainer: {
       padding: 20,
+      paddingBottom: Math.max(insets.bottom, 20) + 10,
       backgroundColor: colors.background,
       borderTopWidth: 1,
       borderTopColor: colors.border,

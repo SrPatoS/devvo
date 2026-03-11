@@ -7,6 +7,7 @@ type MutationFn<TData, TVariables> = (
 interface UseCustomMutationOptions<TData, TVariables> {
   mutationFn: MutationFn<TData, TVariables>;
   queryKeysToInvalidate?: string[];
+  onSuccess?: (data: TData, variables: TVariables) => void | Promise<void>;
 }
 
 export function useCustomMutation<
@@ -16,14 +17,18 @@ export function useCustomMutation<
 >({
   mutationFn,
   queryKeysToInvalidate = [],
+  onSuccess,
 }: UseCustomMutationOptions<TData, TVariables>) {
   const queryClient = useQueryClient();
 
   return useMutation<TData, TError, TVariables>({
     mutationFn,
-    onSuccess: async () => {
+    onSuccess: async (data, variables) => {
       for (const key of queryKeysToInvalidate) {
         await queryClient.invalidateQueries({ queryKey: [key] });
+      }
+      if (onSuccess) {
+        await onSuccess(data, variables);
       }
     },
   });

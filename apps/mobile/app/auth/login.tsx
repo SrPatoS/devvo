@@ -159,7 +159,7 @@ export default function LoginScreen() {
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: any) =>
   StyleSheet.create({
     errorText: {
       color: colors.notification,

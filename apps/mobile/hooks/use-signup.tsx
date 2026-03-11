@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
+import { Analytics } from "@/libs/analytics";
 import { ApiErrorResponse, ApiResponseType } from "@/types/api-response.type";
 import * as SecureStore from "expo-secure-store";
 
@@ -30,6 +31,9 @@ export function useSignup() {
       }
 
       return response.data;
+    },
+    onSuccess: () => {
+      Analytics.logEvent("sign_up", { method: "email" });
     },
   });
 }
