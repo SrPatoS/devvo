@@ -23,3 +23,10 @@ export const UpdateProfileValidationSchema = z.object({
 export const UpdatePushTokenValidationSchema = z.object({
   pushToken: z.string().min(1),
 });
+
+export type UserImpulseResponse = {
+  lastConcludedAt: Date | null;
+  isStreakActiveToday: boolean;
+  currentStreak: number;
+  streakHistory: boolean[];
+};

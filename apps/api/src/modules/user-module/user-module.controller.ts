@@ -5,6 +5,7 @@ import { QueueName } from "../../queue.ts";
 import { UserChangePasswordUseCase } from "./use-cases/user-change-password.usecase.ts";
 import { UserGetActivityStatsUseCase } from "./use-cases/user-get-activity-stats.usecase.ts";
 import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";
+import { UserImpulseUseCase } from "./use-cases/user-impulse.usecase.ts";
 import { UserModuleCreateUseCase } from "./use-cases/user-module-create.usecase.ts";
 import { UserRequestAccountDeletionUseCase } from "./use-cases/user-request-account-deletion.usecase.ts";
 import { UserUnitHistoryUseCase } from "./use-cases/user-unit-history.usecase.ts";
@@ -111,5 +112,12 @@ export class UserModuleController {
       success: true,
       message: "Push token update queued successfully",
     });
+  }
+
+  async readImpulse(context: Context) {
+    const userId = context.get("userId") as string;
+    const useCase = new UserImpulseUseCase();
+    const result = await useCase.handle(userId);
+    return context.json(result);
   }
 }

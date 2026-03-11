@@ -70,3 +70,9 @@ userModuleRoute.patch(
   validationMiddleware(UpdatePushTokenValidationSchema),
   controller.pushToken.bind(controller)
 );
+
+userModuleRoute.get(
+  "impulse",
+  authMiddleware,
+  controller.readImpulse.bind(controller)
+);
