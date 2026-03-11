@@ -1,11 +1,11 @@
-import React from "react";
-import { useTheme } from "@react-navigation/native";
-import { StyleSheet, Text, Pressable, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
-import { Check, Lock } from "lucide-react-native";
-import { ColorHelper } from "@/helpers/color.helper";
 import { IconComponent } from "@/components/icons/icon.component";
+import { ColorHelper } from "@/helpers/color.helper";
 import { Unit } from "@/hooks/use-unit";
+import { useTheme } from "@react-navigation/native";
+import { Check, Lock } from "lucide-react-native";
+import React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import Svg, { Path } from "react-native-svg";
 
 interface LessonNodeProps {
   unit: Unit;
@@ -16,6 +16,7 @@ interface LessonNodeProps {
 
 // Horizontal offset logic (serpentine)
 const getXOffset = (idx: number) => {
+  
   // pattern: middle -> right -> middle -> left -> repeat
   const pattern = [0, 65, 0, -65];
   return pattern[idx % pattern.length];
