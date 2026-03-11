@@ -5,8 +5,6 @@ import z from "zod";
 import { pt } from "zod/v4/locales";
 import { apiKeyMiddleware } from "./application/middlewares/api-key.middleware.ts";
 import { errorMiddleware } from "./application/middlewares/error.middleware.ts";
-import { metricsMiddleware } from "./application/middlewares/metrics.middleware.ts";
-import { register } from "./application/monitoring/metrics.ts";
 import { configureScheduled } from "./application/node-cron/node-cron.ts";
 import { environment } from "./environment.ts";
 import { logger } from "./logger.ts";
@@ -63,16 +61,10 @@ const main = async () => {
 
   errorMiddleware(server);
   server.use(apiKeyMiddleware);
-  server.use(metricsMiddleware);
 
   configureScheduled();
 
   server.get("/ping", (c) => c.json({ success: true }));
-
-  server.get("/metrics", async (c) => {
-    c.header("Content-Type", register.contentType);
-    return c.text(await register.metrics());
-  });
 
   if (environment.enabledAdminRoutes) {
     server.route("/api/admin", adminRouter);
