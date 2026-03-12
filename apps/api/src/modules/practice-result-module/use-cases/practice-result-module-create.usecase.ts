@@ -2,16 +2,16 @@ import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { QueryHelper } from "../../../application/helper/query.helper.ts";
 import { RabbitmqProvider } from "../../../providers/rabbitmq/rabbitmq.provider.ts";
 import { QueueName } from "../../../queue.ts";
+import { LeagueBucketAddXpUseCase } from "../../league-bucket-module/use-cases/league-bucket-add-xp.usecase.ts";
+import { LeagueBucketJoinUseCase } from "../../league-bucket-module/use-cases/league-bucket-join.usecase.ts";
+import { UnitModuleCache } from "../../unit-module/unit-module.cache.ts";
+import { UnitModuleModel } from "../../unit-module/unit-module.schema.ts";
+import { UserProgressionService } from "../../user-module/services/user-progression.service.ts";
+import { UserModuleCache } from "../../user-module/user-module.cache.ts";
 import {
   type PracticeResultModule,
   PracticeResultModuleModel,
 } from "../practice-result-module.schema.ts";
-import { LeagueBucketJoinUseCase } from "../../league-bucket-module/use-cases/league-bucket-join.usecase.ts";
-import { LeagueBucketAddXpUseCase } from "../../league-bucket-module/use-cases/league-bucket-add-xp.usecase.ts";
-import { UserProgressionService } from "../../user-module/services/user-progression.service.ts";
-import { UnitModuleCache } from "../../unit-module/unit-module.cache.ts";
-import { UserModuleCache } from "../../user-module/user-module.cache.ts";
-import { UnitModuleModel } from "../../unit-module/unit-module.schema.ts";
 
 export class PracticeResultModuleCreateUseCase {
   private readonly unitModuleCache: UnitModuleCache;
@@ -28,6 +28,7 @@ export class PracticeResultModuleCreateUseCase {
   ): Promise<ApiResponse> {
     const correctList = data.answers.filter((item) => item.isCorrect);
     const wrongList = data.answers.filter((item) => !item.isCorrect);
+    const progressionService = new UserProgressionService();
 
     const scoreToComplete = 70;
 
@@ -36,7 +37,7 @@ export class PracticeResultModuleCreateUseCase {
       practiceId: data.practiceId,
       unitId: data.unitId,
       lessonId: data.lessonId,
-    }).exec();
+    }).lean();
 
     const alreadyCompleted = exist && exist.isCompleted;
     const currentScore = exist ? exist.score : 0;
@@ -78,29 +79,21 @@ export class PracticeResultModuleCreateUseCase {
     if (isCompleted) {
       if (!alreadyCompleted) {
         await Promise.all([
-          await RabbitmqProvider.addQueue(
+          RabbitmqProvider.addQueue(
             QueueName.USER_RECALCULATE_PROGRESSION,
             userId
           ),
-          await RabbitmqProvider.addQueue(QueueName.USER_CREATE_ACHIEVEMENTS, {
+          RabbitmqProvider.addQueue(QueueName.USER_CREATE_ACHIEVEMENTS, {
             practiceId: data.practiceId,
             userId: userId,
             date: data.date,
           }),
+          new LeagueBucketJoinUseCase().handle(userId),
+          new LeagueBucketAddXpUseCase().handle(userId, data.xpEarned),
+          progressionService.checkAndUpgradeLevel(userId),
         ]);
 
-        // League Integration
         try {
-          await new LeagueBucketJoinUseCase().handle(userId);
-          await new LeagueBucketAddXpUseCase().handle(userId, data.xpEarned);
-        } catch (error) {
-          console.error("Error updating league:", error);
-        }
-
-        // Check for level progression
-        try {
-          const progressionService = new UserProgressionService();
-          await progressionService.checkAndUpgradeLevel(userId);
         } catch (error) {
           console.error("Error checking progression:", error);
         }
@@ -115,9 +108,13 @@ export class PracticeResultModuleCreateUseCase {
         ];
 
         // Fetch unit to get languageId for specific cache invalidation
-        const unit = await UnitModuleModel.findById(data.unitId).select("languageId").lean();
+        const unit = await UnitModuleModel.findById(data.unitId)
+          .select("languageId")
+          .lean();
         if (unit && unit.languageId) {
-          promises.push(this.unitModuleCache.delete(`${userId}:${unit.languageId}`));
+          promises.push(
+            this.unitModuleCache.delete(`${userId}:${unit.languageId}`)
+          );
         }
 
         await Promise.all(promises);
