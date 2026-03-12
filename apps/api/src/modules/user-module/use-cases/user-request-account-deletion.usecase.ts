@@ -1,7 +1,7 @@
 import { UserModuleModel } from "../user-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { RabbitmqProvider } from "../../../providers/rabbitmq/rabbitmq.provider.ts";
-import { QueueName } from "../../../queue.ts";
+import { QueueName } from "../../../queue-name.enum.ts";
 
 export class UserRequestAccountDeletionUseCase {
   async handle(userId: string) {

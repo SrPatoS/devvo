@@ -2,7 +2,7 @@ import { UserGenerateDataExportUseCase } from "../modules/user-module/use-cases/
 import { UserModuleModel } from "../modules/user-module/user-module.schema.ts";
 import { NodemailerProvider } from "../providers/nodemailer/nodemailer.provider.ts";
 import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
-import { QueueName } from "../queue.ts";
+import { QueueName } from "../queue-name.enum.ts";
 
 
 export class UserAccountDeletionRequestQueue implements IQueue {

@@ -1,25 +1,11 @@
 import { NotFoundError } from "../../../application/error/application.error.ts";
-import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
-import { UnitModuleCache } from "../unit-module.cache.ts";
 import { UnitModuleModel } from "../unit-module.schema.ts";
 
 export class UnitModuleReadUseCase {
-  private readonly unitModuleCache: UnitModuleCache;
-
-  constructor() {
-    this.unitModuleCache = new UnitModuleCache();
-  }
+  constructor() {}
 
   async handle(userId: string, languageId?: string) {
-    const cacheKey = languageId ? `${userId}:${languageId}` : userId;
-
-    // Try to get from cache first
-    const cachedData = await this.unitModuleCache.get(cacheKey);
-    if (cachedData) {
-      return cachedData;
-    }
-
     // Fetch user to get preferences
     const user = await UserModuleModel.findById(userId).lean();
     if (!user) {
@@ -109,8 +95,6 @@ export class UnitModuleReadUseCase {
         }
       }
     }
-
-    await this.unitModuleCache.set(cacheKey, units, CacheTTL.MEDIUM);
 
     return units;
   }

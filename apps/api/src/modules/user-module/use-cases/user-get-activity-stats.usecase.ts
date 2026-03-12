@@ -1,32 +1,13 @@
-import { QueryHelper } from "../../../application/helper/query.helper.ts";
-import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
-import { UserModuleCache } from "../user-module.cache.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 
 export class UserGetActivityStatsUseCase {
-  private readonly userModuleCache: UserModuleCache;
-
-  constructor() {
-    this.userModuleCache = new UserModuleCache();
-  }
+  constructor() {}
 
   async handle(userId: string) {
-    const cacheKey = `activity-stats:${userId}`;
-
-    // Try to get from cache first
-    const cachedData = await this.userModuleCache.get(cacheKey);
-    if (cachedData) {
-      return cachedData;
-    }
-
-    // Get user's daily XP goal
+    const now = new Date();
     const user = await UserModuleModel.findById(userId);
     const dailyGoal = user?.dailyGoal || 100;
-
-    const now = new Date();
-
-    const dateQuery = QueryHelper.currentTodayRangeQuery();
 
     const weekStart = new Date(now);
     const dayOfWeek = weekStart.getDay();
@@ -34,10 +15,24 @@ export class UserGetActivityStatsUseCase {
     weekStart.setDate(weekStart.getDate() + diff);
     weekStart.setHours(0, 0, 0, 0);
 
-    const todayResults = await PracticeResultModuleModel.find({
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekStart.getDate() + 6);
+    weekEnd.setHours(23, 59, 59, 999);
+
+    // Fetch all results for the current week in a single query
+    const weekResults = await PracticeResultModuleModel.find({
       userId,
-      date: dateQuery,
-    });
+      date: { $gte: weekStart, $lte: weekEnd },
+    }).lean();
+
+    const todayStart = new Date(now);
+    todayStart.setHours(0, 0, 0, 0);
+    const todayEnd = new Date(now);
+    todayEnd.setHours(23, 59, 59, 999);
+
+    const todayResults = weekResults.filter(
+      (r) => r.date >= todayStart && r.date <= todayEnd
+    );
 
     const dailyXp = todayResults.reduce(
       (sum, result) => sum + (result.xpEarned || 0),
@@ -47,7 +42,7 @@ export class UserGetActivityStatsUseCase {
     const completedPracticesToday = todayResults.filter(
       (result) => result.isCompleted
     ).length;
-    const dailyChallengeGoal = 3;  // Fixed goal for completed exercises
+    const dailyChallengeGoal = 3; // Fixed goal for completed exercises
 
     const weeklyActivity = [];
     const daysOfWeek = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -60,15 +55,9 @@ export class UserGetActivityStatsUseCase {
       const dayEnd = new Date(dayStart);
       dayEnd.setHours(23, 59, 59, 999);
 
-      const dayResults = await PracticeResultModuleModel.find({
-        userId,
-        date: { $gte: dayStart, $lte: dayEnd },
-      });
-
-      const dayXp = dayResults.reduce(
-        (sum, result) => sum + (result.xpEarned || 0),
-        0
-      );
+      const dayXp = weekResults
+        .filter((r) => r.date >= dayStart && r.date <= dayEnd)
+        .reduce((sum, result) => sum + (result.xpEarned || 0), 0);
 
       weeklyActivity.push({
         day: daysOfWeek[dayStart.getDay()],
@@ -85,8 +74,6 @@ export class UserGetActivityStatsUseCase {
       },
       weeklyActivity,
     };
-
-    await this.userModuleCache.set(cacheKey, result, CacheTTL.SHORT);
 
     return result;
   }

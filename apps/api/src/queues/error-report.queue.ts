@@ -1,6 +1,6 @@
 import { ErrorReportModuleModel } from "../modules/error-report-module/error-report-module.schema.ts";
 import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
-import { QueueName } from "../queue.ts";
+import { QueueName } from "../queue-name.enum.ts";
 
 export class ErrorReportQueue implements IQueue {
   name = QueueName.ERROR_REPORT;

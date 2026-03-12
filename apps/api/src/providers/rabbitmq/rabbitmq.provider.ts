@@ -2,7 +2,8 @@ import amqp from "amqplib";
 import type { Channel, ChannelModel } from "amqplib";
 import { environment } from "../../environment.ts";
 import { logger } from "../../logger.ts";
-import { queueList, QueueName } from "../../queue.ts";
+import { queueList } from "../../queue.ts";
+import { QueueName } from "../../queue-name.enum.ts";
 import type { IProvider } from "../provider.ts";
 
 export interface IQueue {

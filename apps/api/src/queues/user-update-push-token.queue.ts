@@ -1,6 +1,6 @@
 import { UserPushTokenUpdateUseCase } from "../modules/user-module/use-cases/user-push-token-update.usecase.ts";
 import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
-import { QueueName } from "../queue.ts";
+import { QueueName } from "../queue-name.enum.ts";
 
 export class UserUpdatePushTokenQueue implements IQueue {
   name = QueueName.USER_UPDATE_PUSH_TOKEN;

@@ -1,13 +1,8 @@
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
-import { UserModuleCache } from "../user-module.cache.ts";
 
 export class UserDeductHeartUseCase {
-  private readonly userModuleCache: UserModuleCache;
-
-  constructor() {
-    this.userModuleCache = new UserModuleCache();
-  }
+  constructor() {}
 
   async handle(userId: string) {
     const user = await UserModuleModel.findById(userId);
@@ -31,9 +26,6 @@ export class UserDeductHeartUseCase {
         } 
       }
     );
-
-    // Invalidate profile cache
-    await this.userModuleCache.delete(`profile:${userId}`);
 
     return { 
       success: true, 

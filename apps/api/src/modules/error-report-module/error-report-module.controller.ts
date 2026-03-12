@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import { RabbitmqProvider } from "../../providers/rabbitmq/rabbitmq.provider.ts";
-import { QueueName } from "../../queue.ts";
+import { QueueName } from "../../queue-name.enum.ts";
 
 export class ErrorReportModuleController {
   async report(context: Context) {

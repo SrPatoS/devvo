@@ -1,6 +1,6 @@
 import { UserAchievementsModuleCreateUseCase } from "../modules/user-achievements-module/use-cases/user-achievements-module-create.usecase.ts";
 import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
-import { QueueName } from "../queue.ts";
+import { QueueName } from "../queue-name.enum.ts";
 
 export class UserCreateAchievementsQueue implements IQueue {
   name = QueueName.USER_CREATE_ACHIEVEMENTS;

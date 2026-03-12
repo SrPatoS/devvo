@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { getIpFromContext } from "../../application/helper/ip.helper.ts";
 import { RabbitmqProvider } from "../../providers/rabbitmq/rabbitmq.provider.ts";
-import { QueueName } from "../../queue.ts";
+import { QueueName } from "../../queue-name.enum.ts";
 import { UserChangePasswordUseCase } from "./use-cases/user-change-password.usecase.ts";
 import { UserGetActivityStatsUseCase } from "./use-cases/user-get-activity-stats.usecase.ts";
 import { UserGetProfileUseCase } from "./use-cases/user-get-profile.usecase.ts";

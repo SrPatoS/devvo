@@ -1,6 +1,6 @@
 import { UserLeagueResetModuleSetUseCase } from "../modules/user-league-reset-module/use-cases/user-league-reset-module-set.usecase.ts";
 import type { IQueue } from "../providers/rabbitmq/rabbitmq.provider.ts";
-import { QueueName } from "../queue.ts";
+import { QueueName } from "../queue-name.enum.ts";
 
 export class UserLeagueSetQueue implements IQueue {
   name = QueueName.USER_SET_LEAGUE;

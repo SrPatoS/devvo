@@ -2,8 +2,6 @@ import { BadRequestError } from "../../../application/error/application.error.ts
 import { LeagueBucketModuleCache } from "../../league-bucket-module/league-bucket-module.cache.ts";
 import { LeagueBucketModuleModel } from "../../league-bucket-module/league-bucket-module.schema.ts";
 import { LeagueSeasonModuleModel } from "../../league-season-module/league-season-module.schema.ts";
-import { UnitModuleCache } from "../../unit-module/unit-module.cache.ts";
-import { UserModuleCache } from "../user-module.cache.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 
 export interface UpdateProfileData {
@@ -16,13 +14,9 @@ export interface UpdateProfileData {
 }
 
 export class UserUpdateProfileUseCase {
-  private readonly userModuleCache: UserModuleCache;
-  private readonly unitModuleCache: UnitModuleCache;
   private readonly leagueBucketModuleCache: LeagueBucketModuleCache;
 
   constructor() {
-    this.userModuleCache = new UserModuleCache();
-    this.unitModuleCache = new UnitModuleCache();
     this.leagueBucketModuleCache = new LeagueBucketModuleCache();
   }
 
@@ -97,37 +91,12 @@ export class UserUpdateProfileUseCase {
       }
     }
 
-    // Invalidate profile cache to ensure fresh data on next request
-    try {
-      await this.userModuleCache.delete(`profile:${userId}`);
-    } catch (error) {
-      console.error("Error invalidating profile cache:", error);
-    }
-
-    // If languages or difficulty were updated, invalidate unit cache too
-    if (data.interestedLanguages !== undefined || data.difficultyLevel !== undefined) {
-      try {
-        await this.unitModuleCache.delete(userId);
-      } catch (error) {
-        console.error("Error invalidating unit cache:", error);
-      }
-    }
-
     // If name changed, invalidate league cache (for leaderboard)
     if (nameChanged) {
       try {
         await this.leagueBucketModuleCache.delete(userId);
       } catch (error) {
         console.error("Error invalidating league cache:", error);
-      }
-    }
-
-    // If dailyGoal changed, invalidate activity stats cache
-    if (data.dailyGoal !== undefined) {
-      try {
-        await this.userModuleCache.delete(`activity-stats:${userId}`);
-      } catch (error) {
-        console.error("Error invalidating activity stats cache:", error);
       }
     }
 

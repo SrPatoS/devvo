@@ -1,5 +1,5 @@
 import { RabbitmqProvider } from "../../../providers/rabbitmq/rabbitmq.provider.ts";
-import { QueueName } from "../../../queue.ts";
+import { QueueName } from "../../../queue-name.enum.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
 
 export class UserLeagueResetModuleRunUseCase {
