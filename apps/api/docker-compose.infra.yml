@@ -50,6 +50,7 @@ services:
       - ./cache:/data
     networks:
       - server-network
+    restart: always
     deploy:
       resources:
         limits:
@@ -116,6 +117,7 @@ services:
       - backend
     networks:
       - server-network
+    restart: always
     deploy:
       resources:
         limits:
