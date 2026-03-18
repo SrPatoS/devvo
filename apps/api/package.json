@@ -38,7 +38,8 @@
     "benchmark": "locust -f locustfile.py",
     "deploy": "docker compose --env-file=.env.prod -f docker-compose.infra.yml up -d --build",
     "up:monitoring": "docker compose --env-file=.env.prod -f docker-compose.monitoring.yml up -d --force-recreate --build",
-    "test:integration": "bun --env-file=.env.test test"
+    "test:integration": "bun --env-file=.env.test test",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.991.0",
