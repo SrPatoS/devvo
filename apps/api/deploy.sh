@@ -3,9 +3,6 @@
 echo "--- Puxando mudanças ---"
 git pull origin main
 
-echo "--- Instalando dependências ---"
-bun install
-
 scho "--- Checando Tipagem ---"
 bun run typecheck
 
