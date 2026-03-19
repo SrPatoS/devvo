@@ -3,7 +3,7 @@
 echo "--- Puxando mudanças ---"
 git pull origin main
 
-scho "--- Checando Tipagem ---"
+echo "--- Checando Tipagem ---"
 bun run typecheck
 
 echo "--- Rodando deploy ---"
