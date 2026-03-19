@@ -1,5 +1,6 @@
 #!/bin/bash
 
+echo "--- Stash ---"
 git stash
 
 echo "--- Puxando mudanças ---"
