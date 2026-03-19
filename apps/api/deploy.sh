@@ -1,5 +1,7 @@
 #!/bin/bash
 
+git stash
+
 echo "--- Puxando mudanças ---"
 git pull origin main
 
