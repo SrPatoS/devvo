@@ -38,16 +38,6 @@ export class AdminAuthModuleLoginUseCase {
       });
     }
 
-    const cachedCode = await this.cache.get<string>(`login-code:${data.email}`);
-
-    if (!cachedCode || cachedCode !== data.code) {
-      throw new BadRequestError({
-        message: "Código de verificação inválido ou expirado.",
-      });
-    }
-
-    await this.cache.delete(`login-code:${data.email}`);
-
     const payload: Object = {
       id: user._id,
       isAdmin: true,
