@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   Play,
-  RotateCcw,
   XCircle,
 } from "lucide-react-native";
 import React, { useState } from "react";
@@ -95,6 +94,40 @@ export default function PracticeSessionScreen() {
     );
   };
 
+  const [selection, setSelection] = useState({ start: 0, end: 0 });
+
+  const SNIPPETS: Record<string, Array<{ label: string; value: string }>> = {
+    javascript: [
+      { label: "if", value: "if (true) {\n  \n}" },
+      { label: "else", value: "else {\n  \n}" },
+      { label: "else if", value: "else if (true) {\n  \n}" },
+      { label: "for", value: "for (let i = 0; i < 10; i++) {\n  \n}" },
+      { label: "while", value: "while (true) {\n  \n}" },
+      { label: "log", value: "console.log();" },
+      { label: "const", value: "const name = value;" },
+      { label: "let", value: "let name = value;" },
+      { label: "func", value: "function name() {\n  \n}" },
+      { label: "arrow", value: "const name = () => {\n  \n};" },
+      { label: "return", value: "return " },
+      { label: "true", value: "true" },
+      { label: "false", value: "false" },
+    ],
+  };
+
+  const handleInsertSnippet = (snippet: string) => {
+    const { start, end } = selection;
+    const newCode = code.slice(0, start) + snippet + code.slice(end);
+    setCode(newCode);
+
+    // Reposiciona cursor após inserção
+    const newPos = start + snippet.length;
+    setTimeout(() => {
+      setSelection({ start: newPos, end: newPos });
+    }, 10);
+  };
+
+  const activeSnippets = SNIPPETS[pistonLanguage] || SNIPPETS.javascript;
+
   return (
     <SafeAreaView
       style={styles.container}
@@ -120,8 +153,25 @@ export default function PracticeSessionScreen() {
             language={pistonLanguage}
             value={code}
             onChangeText={setCode}
+            selection={selection}
+            onSelectionChange={(e: any) => setSelection(e.nativeEvent.selection)}
             style={{ flex: 1 }}
           />
+        </View>
+
+        {/* Toolbar de Snippets / Blocos LEGO */}
+        <View style={styles.snippetToolbar}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.snippetScrollContent}>
+            {activeSnippets.map((snippet, idx) => (
+              <TouchableOpacity
+                key={idx}
+                style={styles.snippetButton}
+                onPress={() => handleInsertSnippet(snippet.value)}
+              >
+                <Text style={styles.snippetButtonText}>{snippet.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
 
         <View style={styles.outputContainer}>
@@ -258,5 +308,31 @@ const getStyles = (colors: any) =>
       color: "white",
       fontFamily: "SpaceGroteskBold",
       fontSize: 16,
+    },
+    snippetToolbar: {
+      backgroundColor: "#252526",
+      borderTopWidth: 1,
+      borderBottomWidth: 1,
+      borderTopColor: colors.border,
+      borderBottomColor: colors.border,
+      paddingVertical: 8,
+    },
+    snippetScrollContent: {
+      paddingHorizontal: 12,
+      gap: 8,
+      flexDirection: "row",
+    },
+    snippetButton: {
+      backgroundColor: "#3e3e3e",
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 4,
+      borderWidth: 1,
+      borderColor: "#555",
+    },
+    snippetButtonText: {
+      color: "#ffffff",
+      fontFamily: "JetBrainsMonoRegular",
+      fontSize: 13,
     },
   });
