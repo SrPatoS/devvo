@@ -2,7 +2,7 @@ import { useTheme } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
-import React, { useCallback, useState, useMemo } from "react";
+import React, { useCallback, useState, useMemo, useRef, useEffect } from "react";
 import {
   FlatList,
   RefreshControl,
@@ -25,6 +25,29 @@ export default function UnitListScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const insets = useSafeAreaInsets();
+  
+  const flatListRef = useRef<FlatList>(null);
+  const [hasScrolled, setHasScrolled] = useState(false);
+
+  useEffect(() => {
+    if (unitList && unitList.length > 0 && !hasScrolled) {
+      // Encontra a unidade atual (disponível ou em progresso)
+      const currentIndex = unitList.findIndex(
+        (u) => u.status === "available" || u.status === "in-progress"
+      );
+
+      if (currentIndex !== -1) {
+        setTimeout(() => {
+          flatListRef.current?.scrollToIndex({
+            index: currentIndex,
+            animated: true,
+            viewPosition: 0.5, // Centraliza o item na tela
+          });
+        }, 500); // Aguarda a listagem renderizar
+        setHasScrolled(true);
+      }
+    }
+  }, [unitList, hasScrolled]);
 
   const totalProgress = useMemo(() => {
     if (!unitList || unitList.length === 0) return 0;
@@ -85,11 +108,22 @@ export default function UnitListScreen() {
       </View>
       
       <FlatList
+        ref={flatListRef}
         data={unitList}
         renderItem={renderModule}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[styles.listContainer, { paddingTop: 10, paddingBottom: 100 }]}
         showsVerticalScrollIndicator={false}
+        onScrollToIndexFailed={(info) => {
+          // Fallback caso o index não esteja renderizado ainda
+          setTimeout(() => {
+            flatListRef.current?.scrollToIndex({
+              index: info.index,
+              animated: true,
+              viewPosition: 0.5,
+            });
+          }, 100);
+        }}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}

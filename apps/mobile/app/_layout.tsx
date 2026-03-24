@@ -86,6 +86,8 @@ export default function RootLayout() {
   );
 }
 
+import { syncOfflinePractices } from "@/hooks/use-save-practice";
+
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const { isAuthenticated, loading } = useSession();
@@ -101,6 +103,13 @@ function RootLayoutNav() {
       Analytics.logScreenView(pathname);
     }
   }, [pathname]);
+
+  // Sync offline practices when authenticated and app loads
+  useEffect(() => {
+    if (isAuthenticated) {
+      syncOfflinePractices(queryClient);
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (userProfile) {

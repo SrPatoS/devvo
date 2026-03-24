@@ -75,8 +75,6 @@ export default function PracticePage() {
   const { data: practiceData } = usePracticeByLesson(lessonData._id);
   const {
     mutateAsync: save,
-    isPending,
-    isSuccess,
     isError,
   } = useSavePractice();
 
@@ -286,38 +284,32 @@ export default function PracticePage() {
               </View>
             </View>
 
-            {isPending && (
-              <View style={styles.statusContainer}>
-                <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={styles.statusText}>Salvando seu progresso...</Text>
-              </View>
-            )}
-            {isSuccess && (
-              <>
-                <AltButtonComponent
-                  onPress={navigateToModules}
-                  colors={colors.primary}
-                  style={{ width: "100%" }}
-                >
-                  <Trophy size={20} color="white" />
-                  <Text style={{ color: "white", fontWeight: "600" }}>
-                    Continuar Aprendendo
-                  </Text>
-                </AltButtonComponent>
-                <TouchableOpacity
-                  onPress={navigateToLesson}
-                  style={styles.reviewButton}
-                >
-                  <Text style={styles.reviewButtonText}>Revisar Lição</Text>
-                </TouchableOpacity>
-              </>
-            )}
+
+            {/* Sempre exibe o botão de continuar assim que concluído, sem esperar resposta do back */}
+            <AltButtonComponent
+              onPress={navigateToModules}
+              colors={colors.primary}
+              style={{ width: "100%", marginTop: 12 }}
+            >
+              <Trophy size={20} color="white" />
+              <Text style={{ color: "white", fontWeight: "600" }}>
+                Continuar Aprendendo
+              </Text>
+            </AltButtonComponent>
+
+            <TouchableOpacity
+              onPress={navigateToLesson}
+              style={styles.reviewButton}
+            >
+              <Text style={styles.reviewButtonText}>Revisar Lição</Text>
+            </TouchableOpacity>
+
             {isError && (
               <View style={styles.statusContainer}>
                 <Text
                   style={[styles.statusText, { color: colors.notification }]}
                 >
-                  Erro ao salvar.
+                  Salvo localmente. Sincronização falhou.
                 </Text>
                 <AltButtonComponent
                   onPress={executeSave}
@@ -325,7 +317,7 @@ export default function PracticePage() {
                   style={{ marginTop: 12, minWidth: 200 }}
                 >
                   <Text style={[styles.btnText, { color: "white" }]}>
-                    Tentar Novamente
+                    Tentar Sincronizar
                   </Text>
                 </AltButtonComponent>
               </View>
