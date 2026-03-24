@@ -1,7 +1,7 @@
 import { Lock, Mail, Rocket } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTheme } from "@react-navigation/native";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -123,6 +123,14 @@ export default function LoginScreen() {
                       {errors.password.message}
                     </Text>
                   )}
+                  <TouchableOpacity 
+                    onPress={() => router.push("/auth/forgot-password")} 
+                    style={{ alignSelf: "flex-end", marginTop: 6 }}
+                  >
+                    <Text style={{ color: colors.primary, fontSize: 13, fontFamily: "InterMedium" }}>
+                      Esqueci minha senha
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               )}
             />
