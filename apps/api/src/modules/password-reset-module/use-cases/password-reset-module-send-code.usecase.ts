@@ -21,11 +21,17 @@ export class PasswordResetModuleSendCodeUseCase {
       isActive: true,
       email: data.email,
     })
-      .select({ _id: true, email: true })
+      .select({ _id: true, email: true, auth: true })
       .lean();
 
     if (!user) {
       throw new BadRequestError({ message: "Usuário não encontrado" });
+    }
+
+    if (user.auth === "google") {
+      throw new BadRequestError({
+        message: "Usuários autenticados pelo Google não podem redefinir senha.",
+      });
     }
 
     const code = crypto.randomInt(0, 999999).toString().padStart(6, "0");
