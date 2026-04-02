@@ -3,6 +3,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";
+import { Skeleton } from "@/components/ui/skeleton.component";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useGoogleAuth } from "@/hooks/use-google-auth";
@@ -39,8 +40,19 @@ export function GoogleButtonComponent(props: ButtonProps) {
       onPress={props.onPress ?? onGoogleSignIn}
       style={styles.googleButton}
     >
-      <GoogleIconComponent />
-      <Text style={styles.googleText}>Entrar com Google</Text>
+      {isPending ? (
+        <Skeleton 
+          width="70%" 
+          height={20} 
+          borderRadius={10} 
+          style={{ backgroundColor: "transparent", opacity: 0.5 }} 
+        />
+      ) : (
+        <>
+          <GoogleIconComponent />
+          <Text style={styles.googleText}>Entrar com Google</Text>
+        </>
+      )}
       <AlertComponent />
     </TouchableOpacity>
   );

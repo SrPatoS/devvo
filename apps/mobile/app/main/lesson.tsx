@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
+import { Skeleton } from "@/components/ui/skeleton.component";
 import { useColorScheme } from "@/components/useColorScheme";
 
 import { Analytics } from "@/libs/analytics";
@@ -48,7 +49,20 @@ export default function LessonPage() {
   };
 
   if (!lesson) {
-    return null;
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: 20 }}>
+        <Skeleton width="100%" height={200} borderRadius={20} />
+        <View style={{ marginTop: 40, alignItems: 'center' }}>
+          <Skeleton width={160} height={160} borderRadius={80} />
+          <View style={{ marginTop: 20, width: '100%', alignItems: 'center' }}>
+            <Skeleton width="85%" height={80} borderRadius={20} />
+          </View>
+        </View>
+        <View style={{ marginTop: 40, width: '100%', alignItems: 'center' }}>
+          <Skeleton width="95%" height={60} borderRadius={16} />
+        </View>
+      </SafeAreaView>
+    );
   }
 
   return (

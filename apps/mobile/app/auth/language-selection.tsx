@@ -4,10 +4,10 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   ScrollView,
   Alert,
 } from "react-native";
+import { Skeleton } from "@/components/ui/skeleton.component";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "@react-navigation/native";
 import { useReferences } from "@/hooks/use-references";
@@ -63,8 +63,22 @@ export default function LanguageSelection() {
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Skeleton width="80%" height={32} borderRadius={10} style={{ marginBottom: 12 }} />
+          <Skeleton width="60%" height={20} borderRadius={8} />
+        </View>
+        <View style={styles.gridContainer}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton 
+              key={i} 
+              width="48%" 
+              height={120} 
+              borderRadius={12} 
+              style={{ marginBottom: 16 }} 
+            />
+          ))}
+        </View>
       </View>
     );
   }
@@ -132,7 +146,7 @@ export default function LanguageSelection() {
           disabled={selected.length === 0 || isPending}
         >
           {isPending ? (
-            <ActivityIndicator color="#FFF" />
+            <Skeleton width="60%" height={20} borderRadius={10} style={{ backgroundColor: "transparent", opacity: 0.5 }} />
           ) : (
             <>
               <Text style={styles.buttonText}>Finalizar Cadastro</Text>

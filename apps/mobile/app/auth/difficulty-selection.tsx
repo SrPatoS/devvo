@@ -4,9 +4,9 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   ScrollView,
 } from "react-native";
+import { Skeleton } from "@/components/ui/skeleton.component";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "@react-navigation/native";
 import { useReferences } from "@/hooks/use-references";
@@ -46,8 +46,22 @@ export default function DifficultySelection() {
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Skeleton width="70%" height={32} borderRadius={10} style={{ marginBottom: 12 }} />
+          <Skeleton width="90%" height={20} borderRadius={8} />
+        </View>
+        <ScrollView contentContainerStyle={styles.content}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton 
+              key={i} 
+              width="100%" 
+              height={100} 
+              borderRadius={12} 
+              style={{ marginBottom: 16 }} 
+            />
+          ))}
+        </ScrollView>
       </View>
     );
   }

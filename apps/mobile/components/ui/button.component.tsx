@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  ActivityIndicator,
   Pressable,
   PressableProps,
   StyleSheet,
@@ -15,6 +14,8 @@ interface ButtonProps extends PressableProps {
   gradient?: boolean;
   loading?: boolean;
 }
+
+import { Skeleton } from "./skeleton.component";
 
 export const Button: React.FC<ButtonProps> = ({
   children,
@@ -33,7 +34,17 @@ export const Button: React.FC<ButtonProps> = ({
     : colors.border; // For outline, maybe just border color as shadow?
 
   const lipHeight = 4;
-  const content = loading ? <ActivityIndicator color={gradient ? "white" : colors.primary} /> : children;
+  const content = loading ? (
+    <Skeleton 
+      width="60%" 
+      height={20} 
+      borderRadius={10} 
+      style={{ 
+        backgroundColor: "transparent", // Skeleton has its own background logic
+        opacity: 0.5 
+      }} 
+    />
+  ) : children;
 
   return (
     <Pressable

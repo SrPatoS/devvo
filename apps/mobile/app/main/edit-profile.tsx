@@ -29,6 +29,7 @@ import { z } from "zod";
 
 import { IconComponent } from "@/components/icons/icon.component";
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
+import { Skeleton } from "@/components/ui/skeleton.component";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
@@ -471,9 +472,18 @@ export default function EditProfileScreen() {
             onPress={handleSubmit(onSubmit)}
             disabled={isPending}
           >
-            <Text style={styles.saveButtonText}>
-              {isPending ? "Salvando..." : "Salvar Alterações"}
-            </Text>
+          <View style={{ width: "100%", height: 20, alignItems: 'center', justifyContent: 'center' }}>
+            {isPending ? (
+              <Skeleton 
+                width="60%" 
+                height={20} 
+                borderRadius={10} 
+                style={{ backgroundColor: "transparent", opacity: 0.5 }} 
+              />
+            ) : (
+              <Text style={styles.saveButtonText}>Salvar Alterações</Text>
+            )}
+          </View>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>

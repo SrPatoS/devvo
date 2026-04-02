@@ -13,7 +13,6 @@ import {
 } from "lucide-react-native";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,6 +22,7 @@ import {
   // Add Pressable
   View,
 } from "react-native";
+import { Skeleton } from "@/components/ui/skeleton.component";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import api from "@/libs/axios";
@@ -149,8 +149,27 @@ export default function PracticePage() {
 
   if (!practiceData) {
     return (
-      <SafeAreaView style={styles.container}>
-        <ActivityIndicator color={colors.primary} />
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={styles.header}>
+           <Skeleton width={40} height={40} borderRadius={20} />
+           <View style={{ flex: 1, paddingHorizontal: 10 }}>
+             <Skeleton width="100%" height={20} borderRadius={10} />
+           </View>
+           <Skeleton width={80} height={24} borderRadius={12} />
+        </View>
+        <View style={styles.contentContainer}>
+          <View style={styles.questionSection}>
+             <Skeleton width={60} height={60} borderRadius={30} />
+             <View style={{ flex: 1 }}>
+               <Skeleton width="100%" height={80} borderRadius={16} />
+             </View>
+          </View>
+          <View style={{ gap: 12, marginTop: 40 }}>
+            <Skeleton width="100%" height={60} borderRadius={16} />
+            <Skeleton width="100%" height={60} borderRadius={16} />
+            <Skeleton width="100%" height={60} borderRadius={16} />
+          </View>
+        </View>
       </SafeAreaView>
     );
   }
