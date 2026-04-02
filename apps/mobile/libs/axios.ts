@@ -17,9 +17,14 @@ const authApi = axios.create({
   timeout: 5000,
 });
 
+let accessToken: string | null = null;
 let isRefreshing = false;
 let refreshQueue: Array<(token: string) => void> = [];
 let refreshFailQueue: Array<(err: any) => void> = [];
+
+export const setAccessToken = (token: string | null) => {
+  accessToken = token;
+};
 
 function onRefreshed(token: string) {
   refreshQueue.forEach((cb) => cb(token));
@@ -34,8 +39,11 @@ function onRefreshFailed(err: any) {
 api.interceptors.request.use(async (config) => {
   config.headers.set("x-api-key", environment.apiKey);
 
-  const token = await SecureStore.getItemAsync("token");
-  if (token) config.headers.set("Authorization", `Bearer ${token}`);
+  if (!accessToken) {
+    accessToken = await SecureStore.getItemAsync("token");
+  }
+
+  if (accessToken) config.headers.set("Authorization", `Bearer ${accessToken}`);
 
   if (environment.enabledApiLogs) {
     console.log(
@@ -70,6 +78,7 @@ api.interceptors.response.use(
     if (!refreshToken || !expiredAccessToken) {
       await SecureStore.deleteItemAsync("token");
       await SecureStore.deleteItemAsync("refreshToken");
+      setAccessToken(null);
       router.replace("/auth/login");
       return Promise.reject(error);
     }
@@ -99,6 +108,7 @@ api.interceptors.response.use(
 
       await SecureStore.setItemAsync("token", accessToken);
       await SecureStore.setItemAsync("refreshToken", newRefresh);
+      setAccessToken(accessToken);
 
       api.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
       onRefreshed(accessToken);
@@ -109,6 +119,7 @@ api.interceptors.response.use(
       onRefreshFailed(err);
       await SecureStore.deleteItemAsync("token");
       await SecureStore.deleteItemAsync("refreshToken");
+      setAccessToken(null);
       router.replace("/auth/login");
       return Promise.reject(err);
     } finally {

@@ -16,7 +16,7 @@ export function AnimatedSplashScreen({
     if (isAppReady) {
       Animated.timing(opacity, {
         toValue: 0,
-        duration: 1000,
+        duration: 300,
         useNativeDriver: true,
       }).start(() => onAnimationComplete());
     }
