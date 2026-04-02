@@ -1,12 +1,24 @@
 # Changelog
 
+All notable changes to this project will be documented in this file.
+
+## [1.2.0] - 2026-04-02
+
+### Added
+- **Skeleton Loaders**: Implemented skeleton loading states across all core screens (Dashboard, Profiles, Units, Lessons, and Practice) to replace standard spinners and improve perceived performance.
+- **Daily Summary Component**: Consolidated "Impulse Calendar" and "Daily Challenge" into a single, high-fidelity premium card on the dashboard.
+
+### Fixed
+- **Navigation History Bug**: Resolved a critical issue where completing activities would cause screens to accumulate in the navigation stack. The app now uses intelligent navigation to clear the history upon completion.
+- **Dashboard Clutter**: Removed redundant "Recent Achievements" and legacy historical components to focus on current learning progress.
+- **Interactive Consistency**: Standardized button loading states and interactive feedback (shadows/depth) across the learning UI.
+
+### Changed
+- **Premium Aesthetics**: Updated dashboard layout with 24px border-radius, modern typography through Google Fonts, and a more cohesive color palette.
+- **Loading UX**: Profile save button now uses skeleton animation instead of basic activity indicators.
+
 ## [1.1.2] - 23/03/2026
 
-- Adicionada recuperacao de senha (novo fluxo de 2 passos com Email e Codigo).
-- Adicionada trava de seguranca no backend para bloquear recuperacao de contas Google.
-- Adicionado salvamento offline-first em quizzes usando MMKV (sem travar a interface).
-- Adicionada sincronizacao automática em background de itens offline pendentes.
-- Adicionada atualizacao otimista no TanStack Query para liberar proximo modulo instantaneamente.
-- Adicionada rolagem automatica (auto-scroll) para centralizar a unidade ativa na trilha de estudo.
-- Adicionada toolbar de snippets rapidos ("Lego") no Editor Sandbox para facilitar codificacao mobile (JS).
-- Remocao de spinners e travamentos visuais desnecessarios na conclusao do quiz.
+- Adicionada recuperação de senha (novo fluxo de autenticação).
+- Remoção de spinners e travamentos visuais desnecessários na conclusão do quiz.
+- Melhoria na codificação de caracteres em telas de feedback.
