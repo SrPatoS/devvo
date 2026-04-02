@@ -1,8 +1,8 @@
 import { useTheme } from "@react-navigation/native";
 import { Flame, ChevronRight, Code } from "lucide-react-native";
-import React, { useCallback, useState, useMemo } from "react";
+import { FlashList } from "@shopify/flash-list";
+import React, { useCallback, useState, useMemo, useEffect } from "react";
 import {
-  FlatList,
   RefreshControl,
   StyleSheet,
   Text,
@@ -63,13 +63,13 @@ const DailyChallenge = () => {
   );
 };
 
-const RecentAchievements = () => {
+const RecentAchievements = ({ enabled = true }: { enabled?: boolean }) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const { data: achievements, isLoading } = useUserAchievements();
+  const { data: achievements, isLoading } = useUserAchievements(enabled);
 
   // Get only the 3 most recent achievements
-  const recentAchievements = achievements?.slice(0, 3) || [];
+  const recentAchievements = useMemo(() => achievements?.slice(0, 3) || [], [achievements]);
 
   if (isLoading) {
     return (
@@ -196,8 +196,16 @@ export default function Modules() {
   const { data: userProfile } = useUserProfile();
   const { data: references } = useReferences();
   const { data: allUnits, refetch: refetchUnits } = useUnit();
-
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [achievementsEnabled, setAchievementsEnabled] = useState(false);
+
+  // Lazy load achievements after 1 second to prioritize more critical data
+  useEffect(() => {
+    const timer = setTimeout(() => {
+        setAchievementsEnabled(true);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const onNavigateToPractice = () => {
     router.push("/main/sandbox" as any);
@@ -270,9 +278,10 @@ export default function Modules() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <FlatList
+      <FlashList
         data={userTracks}
         renderItem={renderTrack}
+        estimatedItemSize={100}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <>
@@ -285,7 +294,7 @@ export default function Modules() {
         }
         ListFooterComponent={
           <>
-            <RecentAchievements />
+            <RecentAchievements enabled={achievementsEnabled} />
           </>
         }
         contentContainerStyle={styles.listContainer}

@@ -14,10 +14,11 @@ async function fetchUserAchievements(): Promise<Achievement[]> {
   return response.data.data;
 }
 
-export function useUserAchievements() {
+export function useUserAchievements(enabled: boolean = true) {
   return useQuery({
     queryKey: ["user-achievements"],
     queryFn: fetchUserAchievements,
     staleTime: 1000 * 60, // 1 minute - achievements earned periodically
+    enabled,
   });
 }
