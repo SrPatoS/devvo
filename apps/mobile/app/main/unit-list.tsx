@@ -63,7 +63,7 @@ export default function UnitListScreen() {
 
   const onNavigateToLesson = (data: Unit) => {
     if (data.status !== "locked") {
-      router.push({
+      router.navigate({
         pathname: "/main/lesson",
         params: { unitData: JSON.stringify(data) },
       });

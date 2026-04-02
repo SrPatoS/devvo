@@ -1,7 +1,7 @@
 import { useTheme } from "@react-navigation/native";
 import { Flame, ChevronRight, Code, Check } from "lucide-react-native";
 import { FlashList } from "@shopify/flash-list";
-import React, { useCallback, useState, useMemo, useEffect } from "react";
+import React, { useCallback, useState, useMemo } from "react";
 import {
   RefreshControl,
   StyleSheet,
@@ -10,11 +10,10 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
 import { useRouter } from "expo-router";
 
 import { HeaderComponent } from "@/components/ui/header.component";
-import { IconComponent } from "@/components/icons/icon.component"; // Keep if Recent Achievements uses it
+import { IconComponent } from "@/components/icons/icon.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
 
 import { useActivityStats } from "@/hooks/use-activity-stats";
@@ -58,6 +57,7 @@ const DailySummary = () => {
             <Flame color="#FF9500" size={20} fill="#FF9500" />
             <Text style={styles.streakText}>{impulse?.currentStreak || 0} dias</Text>
           </View>
+          <View style={styles.summaryDividerVertical} />
           <View style={styles.challengeContainer}>
             <Text style={styles.summaryLabel}>Desafio Diário</Text>
             <View style={styles.miniProgressRow}>
@@ -82,7 +82,7 @@ const DailySummary = () => {
             ]}>
               {day.active && <Check size={10} color="white" strokeWidth={3} />}
             </View>
-            <Text style={[styles.miniDayLabel, day.isToday && { color: colors.primary, fontWeight: 'bold' }]}>
+            <Text style={[styles.miniDayLabel, day.isToday && { color: colors.primary, fontFamily: 'SpaceGroteskBold' }]}>
               {day.label}
             </Text>
           </View>
@@ -123,7 +123,14 @@ export default function Modules() {
   const { data: allUnits, refetch: refetchUnits } = useUnit();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  const onRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await refetchUnits();
+    setIsRefreshing(false);
+  }, [refetchUnits]);
+
   const userTracks = useMemo(() => references?.languages.filter(lang => userProfile?.interestedLanguages?.includes(lang.id)) || [], [references, userProfile]);
+  
   const tracksProgress = useMemo(() => {
     if (!allUnits) return {};
     const stats: Record<string, { total: number; completed: number }> = {};
@@ -136,17 +143,15 @@ export default function Modules() {
     return stats;
   }, [allUnits]);
 
-  const onRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await refetchUnits();
-    setIsRefreshing(false);
-  }, [refetchUnits]);
-
   const renderTrack = ({ item }: { item: any }) => {
     const stats = tracksProgress[item.id] || { total: 0, completed: 0 };
     const progress = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
     return (
-      <TouchableOpacity style={styles.trackCard} onPress={() => router.push({ pathname: "/main/unit-list", params: { language: item.id, title: item.name } })} activeOpacity={0.7}>
+      <TouchableOpacity 
+        style={styles.trackCard} 
+        onPress={() => router.navigate({ pathname: "/main/unit-list", params: { language: item.id, title: item.name } })} 
+        activeOpacity={0.7}
+      >
         <View style={[styles.trackIconContainer, { backgroundColor: item.color + "15" }]}>
             <IconComponent icon={item.icon || "Code"} size={26} color={item.color} />
         </View>
@@ -175,10 +180,10 @@ export default function Modules() {
           <>
             <HeaderComponent />
             <DailySummary />
-            <PracticeButton onPress={() => router.push("/main/sandbox" as any)} />
+            <PracticeButton onPress={() => router.navigate("/main/sandbox" as any)} />
             <View style={styles.sectionHeaderRow}>
                 <Text style={styles.sectionTitle}>Suas Trilhas</Text>
-                <TouchableOpacity onPress={() => router.push("/main/unit-history")}>
+                <TouchableOpacity onPress={() => router.navigate("/main/unit-history" as any)}>
                     <Text style={styles.seeAllText}>Histórico</Text>
                 </TouchableOpacity>
             </View>
@@ -207,9 +212,10 @@ const getStyles = (colors: Record<string, any>) => StyleSheet.create({
     summaryContainer: { backgroundColor: colors.card, borderRadius: 24, padding: 20, marginBottom: 20, borderWidth: 1, borderColor: colors.border },
     summaryTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
     summaryMainInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    summaryDividerVertical: { width: 1, height: 40, backgroundColor: colors.border, marginHorizontal: 20, opacity: 0.3 },
     streakIndicator: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     streakText: { fontSize: 18, fontFamily: "SpaceGroteskBold", color: "#FF9500" },
-    challengeContainer: { flex: 1, marginLeft: 24 },
+    challengeContainer: { flex: 1 },
     summaryLabel: { fontSize: 12, fontFamily: "InterMedium", color: colors.text, opacity: 0.6, marginBottom: 4, textTransform: 'uppercase' },
     miniProgressRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     miniProgressBarBg: { flex: 1, height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: 'hidden' },

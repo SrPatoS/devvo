@@ -34,7 +34,7 @@ export default function LessonPage() {
   const { AlertComponent } = useCustomAlert();
 
   const navigateToPractice = () => {
-    router.push({
+    router.navigate({
       pathname: "/main/practice",
       params: {
         lessonData: JSON.stringify(lesson),

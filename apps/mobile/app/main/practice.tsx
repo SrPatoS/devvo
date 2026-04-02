@@ -92,7 +92,7 @@ export default function PracticePage() {
 
   const navigateToLesson = () => router.back();
   const navigateToModules = () => {
-    router.replace({
+    router.navigate({
       pathname: "/main/unit-list",
       params: { 
         language: unitData.languageId || unitData.language, 
