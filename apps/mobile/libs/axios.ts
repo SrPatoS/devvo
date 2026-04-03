@@ -79,7 +79,7 @@ api.interceptors.response.use(
       await SecureStore.deleteItemAsync("token");
       await SecureStore.deleteItemAsync("refreshToken");
       setAccessToken(null);
-      router.replace("/auth/login");
+      router.replace("/welcome");
       return Promise.reject(error);
     }
 
@@ -120,7 +120,7 @@ api.interceptors.response.use(
       await SecureStore.deleteItemAsync("token");
       await SecureStore.deleteItemAsync("refreshToken");
       setAccessToken(null);
-      router.replace("/auth/login");
+      router.replace("/welcome");
       return Promise.reject(err);
     } finally {
       isRefreshing = false;

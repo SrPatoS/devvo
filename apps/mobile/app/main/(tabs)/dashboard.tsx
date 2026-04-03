@@ -28,14 +28,6 @@ const DailySummary = () => {
   const { data: activityStats, isLoading: isStatsLoading } = useActivityStats();
   const { data: impulse, isLoading: isImpulseLoading } = useImpulse();
 
-  if (isStatsLoading || isImpulseLoading) {
-    return <Skeleton width="100%" height={120} borderRadius={24} style={{ marginBottom: 20 }} />;
-  }
-
-  const completed = activityStats?.dailyChallenge?.completed ?? 0;
-  const goal = activityStats?.dailyChallenge?.goal ?? 3;
-  const progress = Math.min(100, Math.round((completed / goal) * 100));
-
   const weekDays = ["D", "S", "T", "Q", "Q", "S", "S"];
   const today = new Date().getDay();
   const displayDays = useMemo(() => {
@@ -48,6 +40,14 @@ const DailySummary = () => {
         };
       });
   }, [impulse, today]);
+
+  if (isStatsLoading || isImpulseLoading) {
+    return <Skeleton width="100%" height={120} borderRadius={24} style={{ marginBottom: 20 }} />;
+  }
+
+  const completed = activityStats?.dailyChallenge?.completed ?? 0;
+  const goal = activityStats?.dailyChallenge?.goal ?? 3;
+  const progress = Math.min(100, Math.round((completed / goal) * 100));
 
   return (
     <View style={styles.summaryContainer}>

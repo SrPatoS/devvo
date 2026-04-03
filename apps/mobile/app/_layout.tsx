@@ -124,8 +124,12 @@ function RootLayoutNav() {
   }, [userProfile]);
 
   useEffect(() => {
-    if (!loading && isAuthenticated) {
-      router.replace("/main/(tabs)/dashboard");
+    if (!loading) {
+      if (isAuthenticated) {
+        router.replace("/main/(tabs)/dashboard");
+      } else {
+        router.replace("/welcome");
+      }
     }
   }, [isAuthenticated, loading]);
 

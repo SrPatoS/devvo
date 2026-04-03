@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-04-02
+
+- Redesenho completo da tela de Boas-Vindas com visual premium e animacoes fluidas.
+- Adicionado sistema de entrada em cascata para elementos da interface (Reanimated).
+- Corrigido erro critico de renderizacao no Dashboard ("Rendered more hooks").
+- Centralizada a logica de redirecionamento de sessao no RootLayoutNav para evitar chamadas duplas no boot.
+- Atualizado interceptor de API para redirecionar para /welcome em caso de sessao expirada.
+
 ## [1.2.0] - 2026-04-02
 
 ### Added
@@ -17,7 +25,7 @@ All notable changes to this project will be documented in this file.
 - **Premium Aesthetics**: Updated dashboard layout with 24px border-radius, modern typography through Google Fonts, and a more cohesive color palette.
 - **Loading UX**: Profile save button now uses skeleton animation instead of basic activity indicators.
 
-## [1.1.2] - 23/03/2026
+## [1.1.2] - 2026-03-23
 
 - Adicionada recuperação de senha (novo fluxo de autenticação).
 - Remoção de spinners e travamentos visuais desnecessários na conclusão do quiz.
