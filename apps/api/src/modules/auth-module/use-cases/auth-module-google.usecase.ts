@@ -20,7 +20,8 @@ export class AuthModuleGoogleUseCase {
   async handle(
     token: string,
     ip: string,
-    userAgent: string
+    userAgent: string,
+    device?: { model?: string; os?: string; osVersion?: string }
   ): Promise<ApiResponse> {
     const client = new OAuth2Client(
       `${environment.googleAuthWebId}.apps.googleusercontent.com`
@@ -77,6 +78,7 @@ export class AuthModuleGoogleUseCase {
         email: payload.email!,
         ip: ip,
         userAgent: userAgent,
+        device: device,
       },
       UserAuthOption.GOOGLE
     );

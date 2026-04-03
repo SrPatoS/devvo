@@ -53,12 +53,18 @@ export class AuthModuleLoginUseCase {
 
     if(auth === UserAuthOption.DEFAULT) {
       const checkPassword = await HashHelper.passwordVerify(findUser.password, data.password);
-
       if (!checkPassword) {
         throw new BadRequestError({
           message: "Email ou senha incorreta!",
         });
       }
+    }
+
+    if (data.device) {
+      await UserModuleModel.updateOne(
+        { _id: findUser._id },
+        { $set: { device: data.device } }
+      );
     }
 
     const payload: Object = {

@@ -50,7 +50,8 @@ export class AuthModuleController {
     const result = await useCase.handle(
       body.token,
       ip,
-      context.req.header("user-agent") || "unknown"
+      context.req.header("user-agent") || "unknown",
+      body.device
     );
     return context.json(result);
   }

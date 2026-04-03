@@ -1,8 +1,15 @@
 import z from "zod";
 
+const DeviceInfoSchema = z.object({
+  model: z.string().optional(),
+  os: z.string().optional(),
+  osVersion: z.string().optional(),
+}).optional();
+
 export const AuthLoginValidationSchema = z.object({
-  email: z.email(),
+  email: z.string().email(),
   password: z.string().min(6),
+  device: DeviceInfoSchema,
 });
 
 export const AuthRefreshValidationSchema = z.object({
@@ -12,6 +19,7 @@ export const AuthRefreshValidationSchema = z.object({
 
 export const GoogleAuthValidationSchema = z.object({
   token: z.string(),
+  device: DeviceInfoSchema,
 });
 
 export const AuthLogoutValidationSchema = z.object({

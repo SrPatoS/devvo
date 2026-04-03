@@ -16,7 +16,11 @@ export const UserModuleSchema: SchemaDefinition = {
   password: { type: String },
   bio: { type: String, required: false, default: null },
   profilePicture: { type: String, required: false, default: null },
-  device: { type: String, required: false, default: null },
+  device: {
+    model: { type: String, required: false },
+    os: { type: String, required: false },
+    osVersion: { type: String, required: false },
+  },
   auth: {
     type: String,
     required: false,
@@ -53,7 +57,11 @@ export type UserModule = {
   password: string;
   bio?: string | null;
   profilePicture?: string | null;
-  device?: string | null;
+  device?: {
+    model: string;
+    os: string;
+    osVersion: string;
+  } | null;
   isActive: boolean;
   auth: UserAuthOption;
   levelId: string | null;

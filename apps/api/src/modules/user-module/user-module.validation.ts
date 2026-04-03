@@ -1,9 +1,16 @@
 import { z } from "zod";
 
+const DeviceInfoSchema = z.object({
+  model: z.string().optional(),
+  os: z.string().optional(),
+  osVersion: z.string().optional(),
+}).optional();
+
 export const CreateUserValidationSchema = z.object({
   name: z.string().min(3),
   email: z.string().email(),
   password: z.string().min(6),
+  device: DeviceInfoSchema,
 });
 
 export type CreateUserInput = z.infer<typeof CreateUserValidationSchema>;
