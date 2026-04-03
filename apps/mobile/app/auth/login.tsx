@@ -1,3 +1,4 @@
+import * as Device from "expo-device";
 import { Lock, Mail, Rocket } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -42,7 +43,12 @@ export default function LoginScreen() {
   const styles = getStyles(colors);
 
   const onSubmit = async (data: LoginFormValues) => {
-    await login(data)
+    const deviceInfo = {
+      model: Device.modelName,
+      os: Device.osName,
+      osVersion: Device.osVersion,
+    };
+    await login({ ...data, device: deviceInfo })
       .then(() => {
         onSuccessLogin();
       })

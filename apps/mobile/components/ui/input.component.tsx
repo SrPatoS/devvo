@@ -32,7 +32,7 @@ export const Input: React.FC<InputProps> = ({
         <TextInput
           {...props}
           style={[styles.input, style]}
-          placeholderTextColor={colors.text}
+          placeholderTextColor={colors.text + "60"}
           secureTextEntry={isSecure}
         />
         {secureTextEntry && (

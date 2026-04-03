@@ -1,3 +1,4 @@
+import * as Device from "expo-device";
 import {
     GoogleSignin,
     isSuccessResponse,
@@ -28,6 +29,11 @@ export function useGoogleAuth() {
         try {
           const result = await login({
             token: response.data.idToken as string,
+            device: {
+              model: Device.modelName,
+              os: Device.osName,
+              osVersion: Device.osVersion,
+            },
           });
 
           // Check if user needs onboarding (new Google user)

@@ -1,3 +1,4 @@
+import * as Device from "expo-device";
 import { Lock, Mail, Rocket, User, Check } from "lucide-react-native";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -54,14 +55,20 @@ export default function SignupScreen() {
   };
 
   const onSubmit = (data: SignupFormValues) => {
-    // Exclude acceptTerms from API payload if needed, or backend ignores it.
-    // Usually valid to send or just ignore.
-    const { acceptTerms, ...payload } = data;
-    mutate(payload, {
-      onSuccess: () => {
-        router.push("/auth/difficulty-selection");
-      },
-    });
+    const { acceptTerms, ...formPayload } = data;
+    const deviceInfo = {
+      model: Device.modelName,
+      os: Device.osName,
+      osVersion: Device.osVersion,
+    };
+    mutate(
+      { ...formPayload, device: deviceInfo },
+      {
+        onSuccess: () => {
+          router.push("/auth/difficulty-selection");
+        },
+      }
+    );
   };
 
   return (

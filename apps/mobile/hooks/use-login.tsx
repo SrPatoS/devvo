@@ -5,13 +5,21 @@ import { Analytics } from "@/libs/analytics";
 import { ApiErrorResponse } from "@/types/api-response.type";
 import * as SecureStore from "expo-secure-store";
 
+type DeviceInfo = {
+  model: string | null;
+  os: string | null;
+  osVersion: string | null;
+};
+
 type LoginCredentials =
   | {
       email: string;
       password: string;
+      device?: DeviceInfo;
     }
   | {
       token: string;
+      device?: DeviceInfo;
     };
 
 type LoginResponse = {
