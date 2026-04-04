@@ -1,10 +1,9 @@
-import { environment } from "../../environment.ts";
 
 export class NotificationProvider {
   private readonly expoPushUrl = "https://exp.host/--/api/v2/push/send";
 
-  async send(to: string, title: string, body: string, data?: any) {
-    if (!to) return;
+  async send(to: string | string[], title: string, body: string, data?: any) {
+    if (!to || (Array.isArray(to) && to.length === 0)) return;
 
     const message = {
       to,

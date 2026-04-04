@@ -34,6 +34,7 @@
     "seed:rankings": "bun run --env-file=.env.develop src/scripts/seed-ranking-buckets.ts",
     "seed:units": "bun run --env-file=.env.develop src/scripts/seed-units.ts",
     "seed:store": "bun run --env-file=.env.develop src/scripts/seed-store.ts",
+    "seed:daily-messages": "bun run --env-file=.env.develop src/scripts/seed-daily-messages.ts",
     "build": "bun --env-file=.env.prod build src/main.ts --compile --outfile build/api",
     "benchmark": "locust -f locustfile.py",
     "deploy": "docker compose --env-file=.env.prod -f docker-compose.infra.yml up -d --build",
