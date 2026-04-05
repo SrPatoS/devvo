@@ -67,7 +67,6 @@ function PrivacyPolicy() {
       .then(res => res.json())
       .then(data => {
         const rawContent = data?.content || data?.data?.content || 'Nenhum termo disponível no momento.';
-        // Garante que o texto tenha quebras de linha formatadas corretamente
         const formattedMarkdown = rawContent.replace(/\\n/g, '\n');
         setContent(formattedMarkdown);
       })
@@ -78,26 +77,33 @@ function PrivacyPolicy() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30">
-      <main className="relative mx-auto pt-10 md:pt-14 pb-40 min-h-screen flex flex-col items-start text-left z-10 w-full max-w-4xl px-6">
-        <Link to="/" className="text-zinc-500 hover:text-white transition-colors mb-10 flex items-center font-medium">
-          &larr; Voltar para a Home
+    <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 overflow-hidden relative">
+      <BackgroundGridEffect />
+      <InteractiveGlow />
+      
+      {/* Background Gradients */}
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-900/10 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-900/10 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
+
+      <main className="relative mx-auto pt-20 md:pt-28 pb-40 min-h-screen flex flex-col items-start text-left z-10 w-full max-w-4xl px-6">
+        <Link to="/" className="text-zinc-500 hover:text-white transition-all mb-12 flex items-center font-medium group">
+          <span className="mr-2 transition-transform group-hover:-translate-x-1 text-lg">&larr;</span> Voltar para a Home
         </Link>
         
-        <h1 className="font-heading text-4xl md:text-5xl font-bold tracking-tight mb-10 text-white">
-          Privacidade e Termos
+        <h1 className="font-heading text-5xl md:text-7xl font-bold tracking-tighter mb-12 bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent">
+          Privacidade e Termos.
         </h1>
         
-        <div className="w-full text-zinc-300 leading-relaxed opacity-90 privacy-content">
+        <div className="w-full text-zinc-400 leading-relaxed privacy-content p-10 md:p-16 rounded-[2.5rem] bg-white/[0.02] border border-white/5 backdrop-blur-3xl relative overflow-hidden">
           <ReactMarkdown
             components={{
               h1: ({node, ...props}) => <h1 className="text-3xl font-bold mt-12 mb-6 text-white tracking-tight" {...props} />,
-              h2: ({node, ...props}) => <h2 className="text-2xl font-bold mt-10 mb-4 text-white tracking-tight border-b border-white/10 pb-2" {...props} />,
-              h3: ({node, ...props}) => <h3 className="text-xl font-bold mt-8 mb-3 text-white" {...props} />,
-              p: ({node, ...props}) => <p className="mb-6 leading-loose" {...props} />,
-              a: ({node, ...props}) => <a className="text-indigo-400 hover:text-indigo-300 hover:underline" {...props} />,
-              ul: ({node, ...props}) => <ul className="list-disc pl-6 mb-6 space-y-2" {...props} />,
-              ol: ({node, ...props}) => <ol className="list-decimal pl-6 mb-6 space-y-2" {...props} />,
+              h2: ({node, ...props}) => <h2 className="text-2xl font-bold mt-10 mb-4 text-white tracking-tight border-b border-white/5 pb-2 font-heading" {...props} />,
+              h3: ({node, ...props}) => <h3 className="text-xl font-bold mt-8 mb-3 text-white font-heading" {...props} />,
+              p: ({node, ...props}) => <p className="mb-6 leading-[1.8] text-lg" {...props} />,
+              a: ({node, ...props}) => <a className="text-purple-400 hover:text-purple-300 hover:underline transition-all" {...props} />,
+              ul: ({node, ...props}) => <ul className="list-disc pl-6 mb-6 space-y-3" {...props} />,
+              ol: ({node, ...props}) => <ol className="list-decimal pl-6 mb-6 space-y-3" {...props} />,
               li: ({node, ...props}) => <li className="pl-2" {...props} />,
               strong: ({node, ...props}) => <strong className="font-semibold text-zinc-100" {...props} />,
             }}
@@ -110,8 +116,7 @@ function PrivacyPolicy() {
     </div>
   );
 }
-
-function Landing() {
+function InteractiveGlow() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -123,18 +128,22 @@ function Landing() {
   }, []);
 
   return (
+    <div 
+      className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-500 opacity-50"
+      style={{
+        background: `radial-gradient(600px at ${mousePos.x}px ${mousePos.y}px, rgba(139, 92, 246, 0.15), transparent 80%)`
+      }}
+    ></div>
+  );
+}
+
+function Landing() {
+  return (
     <div className="min-h-screen bg-black text-white overflow-hidden font-sans relative selection:bg-purple-500/30">
       <style>{floatingAnimation}</style>
       <BackgroundGridEffect />
+      <InteractiveGlow />
       
-      {/* Interactive Mouse Glow */}
-      <div 
-        className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-500 opacity-50"
-        style={{
-          background: `radial-gradient(600px at ${mousePos.x}px ${mousePos.y}px, rgba(139, 92, 246, 0.15), transparent 80%)`
-        }}
-      ></div>
-
       {/* Background Gradients */}
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-900/20 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-900/20 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
@@ -284,84 +293,89 @@ function Help() {
   return (
     <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 overflow-hidden relative">
       <BackgroundGridEffect />
+      <InteractiveGlow />
       
       {/* Background Gradients */}
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-900/10 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-900/10 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
 
-      <main className="relative mx-auto pt-10 md:pt-14 pb-40 min-h-screen flex flex-col items-start text-left z-10 w-full max-w-4xl px-6">
-        <Link to="/" className="text-zinc-500 hover:text-white transition-colors mb-10 flex items-center font-medium group">
-          <span className="mr-2 transition-transform group-hover:-translate-x-1">&larr;</span> Voltar para a Home
+      <main className="relative mx-auto pt-20 md:pt-28 pb-40 min-h-screen flex flex-col items-center text-center z-10 w-full max-w-5xl px-6">
+        <Link to="/" className="text-zinc-500 hover:text-white transition-all mb-12 flex items-center font-medium group">
+          <span className="mr-2 transition-transform group-hover:-translate-x-1 text-lg">&larr;</span> Voltar para a Home
         </Link>
         
-        <header className="mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-bold uppercase tracking-wider mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse"></span>
-            Central de Ajuda
+        <header className="mb-24 flex flex-col items-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-purple-400 text-xs font-bold uppercase tracking-widest mb-8">
+            <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></span>
+            Suporte ao Usuário
           </div>
-          <h1 className="font-heading text-4xl md:text-6xl font-bold tracking-tight mb-6 text-white">
-            Suporte & <span className="bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">Conta</span>
+          <h1 className="font-heading text-6xl md:text-8xl font-bold tracking-tighter leading-[0.95] mb-8 bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent">
+            Suporte & <br />
+            <span className="text-zinc-600">Conta.</span>
           </h1>
-          <p className="text-zinc-400 text-lg md:text-xl max-w-2xl leading-relaxed">
+          <p className="text-zinc-400 text-xl md:text-2xl max-w-2xl font-light leading-relaxed">
             Encontre orientações sobre o uso do Devvo e gerenciamento dos seus dados.
           </p>
         </header>
         
-        <div className="w-full space-y-12">
-          {/* Seção de Exclusão de Conta */}
-          <section className="p-8 md:p-10 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-sm relative overflow-hidden group hover:border-white/20 transition-colors">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 blur-3xl -z-10 rounded-full group-hover:bg-purple-500/10 transition-colors"></div>
+        <div className="w-full text-left">
+          <section className="p-10 md:p-16 rounded-[2.5rem] bg-white/[0.02] border border-white/5 backdrop-blur-3xl relative overflow-hidden group hover:border-white/10 transition-all duration-500 shadow-2xl">
+            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-500/5 blur-[100px] -z-10 rounded-full group-hover:bg-purple-500/10 transition-all duration-500"></div>
             
-            <div className="text-4xl mb-6">🗑️</div>
-            <h2 className="text-2xl font-bold mb-4 text-white tracking-tight">Exclusão de Conta e Dados</h2>
-            <p className="text-zinc-400 leading-relaxed mb-8">
-              No <strong className="text-white">Devvo</strong>, respeitamos sua privacidade e damos total controle sobre seus dados. Se você deseja encerrar sua jornada conosco, siga as instruções abaixo.
-            </p>
-
-            <div className="grid gap-6 mb-10">
-              <h3 className="text-purple-400 font-bold text-sm uppercase tracking-widest">Como solicitar a exclusão:</h3>
-              <div className="space-y-6">
-                {[
-                  {
-                    step: 1,
-                    title: "Pelo Aplicativo (Recomendado):",
-                    desc: "Acesse seu Perfil > clique em Editar Perfil > role até o final e selecione a opção Excluir Conta na 'Zona de Perigo'."
-                  },
-                  {
-                    step: 2,
-                    title: "Aguarde o processamento:",
-                    desc: "Sua conta será desativada imediatamente. A exclusão definitiva ocorrerá após um período de 20 dias."
-                  },
-                  {
-                    step: 3,
-                    title: "Cancelamento:",
-                    desc: "Você pode cancelar a solicitação e recuperar sua conta bastando realizar o login novamente durante o período de 20 dias."
-                  }
-                ].map((item) => (
-                  <div key={item.step} className="flex gap-4">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-sm">
-                      {item.step}
-                    </div>
-                    <div>
-                      <strong className="block text-white mb-1">{item.title}</strong>
-                      <p className="text-zinc-400 text-sm leading-relaxed">{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-10 group-hover:scale-110 transition-transform duration-500 shadow-2xl">
+              <Zap className="w-8 h-8 text-purple-400" />
             </div>
 
-            <div className="pt-8 border-t border-white/5">
-              <h3 className="text-white font-bold text-lg mb-6">O que acontece com seus dados?</h3>
-              <ul className="space-y-4">
+            <h2 className="text-4xl md:text-5xl font-bold mb-8 text-white tracking-tighter font-heading">Exclusão de Conta e Dados.</h2>
+            <p className="text-zinc-400 text-xl leading-relaxed mb-12 max-w-3xl">
+              No <strong className="text-white font-semibold">Devvo</strong>, respeitamos sua privacidade e damos total controle sobre seus dados. Se você deseja encerrar sua jornada conosco, siga as instruções abaixo.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+              {[
+                {
+                  step: 1,
+                  title: "Pelo App",
+                  desc: "Acesse seu Perfil > Editar Perfil > Zone de Perigo > Excluir Conta."
+                },
+                {
+                  step: 2,
+                  title: "Aguarde",
+                  desc: "Sua conta será desativada. A exclusão definitiva ocorre após 20 dias."
+                },
+                {
+                  step: 3,
+                  title: "Recupere",
+                  desc: "Faça login novamente em até 20 dias se mudar de ideia."
+                }
+              ].map((item) => (
+                <div key={item.step} className="p-8 rounded-3xl bg-white/[0.03] border border-white/5 group/step hover:bg-white/[0.05] transition-all">
+                  <div className="text-4xl font-heading font-black text-white/5 mb-4 group-hover/step:text-purple-500/20 transition-colors">0{item.step}</div>
+                  <h3 className="text-xl font-bold text-white mb-3 tracking-tight font-heading">{item.title}</h3>
+                  <p className="text-zinc-500 text-sm leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-16 border-t border-white/5 grid grid-cols-1 md:grid-cols-2 gap-12">
+              <div>
+                <h3 className="text-2xl font-bold text-white mb-8 tracking-tight font-heading">Lidamos com seus dados respeitosamente.</h3>
+                <p className="text-zinc-500 mb-8 leading-relaxed">Iniciamos um processo de limpeza automática garantindo conformidade total com a LGPD após a expiração do prazo de segurança.</p>
+              </div>
+              <ul className="space-y-6">
                 {[
-                  { label: "Portabilidade", text: "Enviaremos um e-mail com um arquivo contendo todos os seus dados pessoais registrados;" },
-                  { label: "Exclusão Permanente", text: "Após o prazo de 20 dias, todos os seus dados de progresso, XP e conquistas serão removidos;" },
-                  { label: "Backups", text: "Seus dados permanecerão em backups de segurança por mais 10 dias antes de serem totalmente apagados conforme a LGPD." }
+                  { label: "Portabilidade", text: "Arquivo completo enviado por e-mail." },
+                  { label: "Remoção Permanente", text: "Progresso, XP e conquistas apagados." },
+                  { label: "Segurança", text: "Retenção de 10 dias extras em backups criptografados." }
                 ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm text-zinc-400 leading-relaxed">
-                    <span className="text-purple-500 font-bold mt-0.5">✓</span>
-                    <span><strong className="text-zinc-200">{item.label}:</strong> {item.text}</span>
+                  <li key={i} className="flex items-start gap-4 p-4 rounded-2xl bg-white/[0.01] border border-white/5 hover:bg-white/[0.03] transition-all">
+                    <div className="mt-1 w-5 h-5 rounded-full bg-purple-500/20 flex items-center justify-center border border-purple-500/30">
+                       <div className="w-1.5 h-1.5 rounded-full bg-purple-400"></div>
+                    </div>
+                    <div>
+                      <strong className="block text-white text-sm mb-1 font-heading">{item.label}</strong>
+                      <p className="text-zinc-500 text-xs leading-relaxed">{item.text}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
