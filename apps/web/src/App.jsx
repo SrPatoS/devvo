@@ -1,0 +1,296 @@
+import { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { Zap, Layers, Code, Database, Terminal } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import './index.css';
+
+/**
+ * Premium 3D Floating Animation
+ * Criando uma animação de "respiração" que rotaciona levemente o aparelho nos 3 eixos
+ * e move ele para cima e para baixo para dar profundidade cinematográfica.
+ */
+const floatingAnimation = `
+  @keyframes phone-float {
+    0% { transform: rotateX(20deg) rotateY(0deg) translateY(0px); }
+    33% { transform: rotateX(22deg) rotateY(-2deg) translateY(-15px); }
+    66% { transform: rotateX(18deg) rotateY(2deg) translateY(10px); }
+    100% { transform: rotateX(20deg) rotateY(0deg) translateY(0px); }
+  }
+`;
+
+function BackgroundGridEffect() {
+  const codeLines = [
+    'let dev = "Devvo";', 'if (learning) { levelUp(); }', 'const goal = "Code";', 
+    'while (alive) { build(); }', 'import { Skill } from "World"', 'function play() {}',
+    'hero.xp += 100;', 'game.start();', 'console.log("Win");'
+  ];
+  
+  return (
+    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+      {/* Subtle Grid Base */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+      
+      {/* Subtle Static Code Particles */}
+      <div className="absolute inset-0 opacity-[0.05]">
+        {[...Array(20)].map((_, i) => (
+          <div 
+            key={i}
+            className="absolute text-[10px] font-mono text-zinc-500 whitespace-nowrap"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              transform: `rotate(${Math.random() * 10 - 5}deg)`,
+            }}
+          >
+            {codeLines[Math.floor(Math.random() * codeLines.length)]}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PrivacyPolicy() {
+  const [content, setContent] = useState('Carregando termos...');
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const url = `${import.meta.env.VITE_API_BASE_URL}/privacy-terms`;
+    
+    fetch(url, {
+      method: 'GET',
+      headers: {
+        'x-api-key': import.meta.env.VITE_API_KEY
+      }
+    })
+      .then(res => res.json())
+      .then(data => {
+        const rawContent = data?.content || data?.data?.content || 'Nenhum termo disponível no momento.';
+        // Garante que o texto tenha quebras de linha formatadas corretamente
+        const formattedMarkdown = rawContent.replace(/\\n/g, '\n');
+        setContent(formattedMarkdown);
+      })
+      .catch(err => {
+        console.error(err);
+        setContent('Não foi possível carregar os termos de privacidade no momento.');
+      });
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30">
+      <main className="relative mx-auto pt-10 md:pt-14 pb-40 min-h-screen flex flex-col items-start text-left z-10 w-full max-w-4xl px-6">
+        <Link to="/" className="text-zinc-500 hover:text-white transition-colors mb-10 flex items-center font-medium">
+          &larr; Voltar para a Home
+        </Link>
+        
+        <h1 className="font-heading text-4xl md:text-5xl font-bold tracking-tight mb-10 text-white">
+          Privacidade e Termos
+        </h1>
+        
+        <div className="w-full text-zinc-300 leading-relaxed opacity-90 privacy-content">
+          <ReactMarkdown
+            components={{
+              h1: ({node, ...props}) => <h1 className="text-3xl font-bold mt-12 mb-6 text-white tracking-tight" {...props} />,
+              h2: ({node, ...props}) => <h2 className="text-2xl font-bold mt-10 mb-4 text-white tracking-tight border-b border-white/10 pb-2" {...props} />,
+              h3: ({node, ...props}) => <h3 className="text-xl font-bold mt-8 mb-3 text-white" {...props} />,
+              p: ({node, ...props}) => <p className="mb-6 leading-loose" {...props} />,
+              a: ({node, ...props}) => <a className="text-indigo-400 hover:text-indigo-300 hover:underline" {...props} />,
+              ul: ({node, ...props}) => <ul className="list-disc pl-6 mb-6 space-y-2" {...props} />,
+              ol: ({node, ...props}) => <ol className="list-decimal pl-6 mb-6 space-y-2" {...props} />,
+              li: ({node, ...props}) => <li className="pl-2" {...props} />,
+              strong: ({node, ...props}) => <strong className="font-semibold text-zinc-100" {...props} />,
+            }}
+          >
+            {content}
+          </ReactMarkdown>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function Landing() {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-black text-white overflow-hidden font-sans relative selection:bg-purple-500/30">
+      <style>{floatingAnimation}</style>
+      <BackgroundGridEffect />
+      
+      {/* Interactive Mouse Glow */}
+      <div 
+        className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-500 opacity-50"
+        style={{
+          background: `radial-gradient(600px at ${mousePos.x}px ${mousePos.y}px, rgba(139, 92, 246, 0.15), transparent 80%)`
+        }}
+      ></div>
+
+      {/* Background Gradients */}
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-900/20 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-900/20 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
+
+      <main className="relative mx-auto pt-16 md:pt-20 pb-40 min-h-screen flex flex-col items-center justify-start text-center z-10 w-full overflow-hidden">
+        
+        {/* Top Typography Center */}
+        <div className="flex flex-col items-center z-20 w-full max-w-4xl px-6">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-xs font-semibold uppercase tracking-widest mb-8">
+            Perfeito para Iniciantes
+          </div>
+          
+          <h1 className="font-heading text-6xl md:text-8xl lg:text-[7rem] font-bold tracking-tighter leading-[0.95] mb-8 bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent">
+            Programar é<br />
+            <span className="text-zinc-600">Jogar.</span>
+          </h1>
+          
+          <p className="text-zinc-400 text-lg md:text-2xl max-w-2xl mb-12 leading-relaxed font-light">
+            O Devvo transforma a lógica de programação em uma aventura. Comece totalmente do zero e evolua no seu próprio ritmo.
+          </p>
+
+          <div className="flex justify-center mb-16">
+            <a 
+              href="https://play.google.com/store/apps/details?id=com.avizdev.devvo"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3 bg-white text-black px-8 py-3.5 rounded-full transition-all hover:bg-zinc-200 hover:-translate-y-1"
+            >
+              <svg viewBox="0 0 24 24" className="w-6 h-6 fill-black group-hover:scale-110 transition-transform">
+                <path d="M5 3.5l14.2 8.5-14.2 8.5v-17z" />
+              </svg>
+              <span className="font-bold tracking-tight text-lg">Baixar no Google Play</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Center Giant 3D Phone Area */}
+        <div className="w-full flex items-center justify-center perspective-1500 pointer-events-none mt-10">
+          
+          {/* Main 3D Container - Dynamic Floating Animation */}
+          <div 
+            className="relative transform-3d transition-all duration-1000 ease-out scale-[0.8] md:scale-100" 
+            style={{ 
+              animation: 'phone-float 8s ease-in-out infinite',
+              transformStyle: 'preserve-3d'
+            }}
+          >
+            
+            {/* The Main Phone Device */}
+            <div className="relative w-[360px] h-[760px] transform-3d z-20 transition-transform duration-500 hover:scale-105">
+              
+              {/* Solid 3D Extrusion */}
+              {[...Array(25)].map((_, i) => (
+                <div 
+                  key={i} 
+                  className={`absolute inset-0 rounded-[3.5rem] border-[16px] ${i === 24 ? 'bg-zinc-900 border-zinc-700 shadow-[0_60px_120px_rgba(0,0,0,0.8)]' : 'bg-black border-[#222225]'}`}
+                  style={{ transform: `translateZ(-${i + 1}px)` }}
+                ></div>
+              ))}
+
+              {/* Front Face of the Phone */}
+              <div className="absolute inset-0 bg-black rounded-[3.5rem] border-[16px] border-[#18181b] overflow-hidden transform-3d outline outline-1 outline-white/10">
+                {/* Screen Shine Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent z-40 pointer-events-none animate-pulse"></div>
+                
+                {/* Dynamic Notch */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[110px] h-[28px] bg-[#18181b] rounded-b-3xl z-30 shadow-md"></div>
+                
+                {/* Video */}
+                <div className="relative w-full h-full bg-[#09090b]">
+                  <video
+                    src="/video.mp4"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Floating Shadow base */}
+            <div className="absolute -bottom-[100px] left-1/2 -translate-x-1/2 w-[400px] h-[400px] bg-black/60 blur-3xl transform-3d rounded-full" style={{ transform: 'translateZ(-200px)' }}></div>
+          </div>
+        </div>
+
+        {/* Minimalist Features Section - Modern & Clean */}
+        <div className="w-full max-w-6xl px-6 py-32 grid grid-cols-1 md:grid-cols-4 gap-12 text-zinc-400 relative z-20">
+          <div className="flex flex-col items-center gap-4 text-center group">
+            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-white/10 group-hover:scale-110">
+              <Zap className="w-6 h-6 text-purple-400" />
+            </div>
+            <h3 className="font-bold text-white text-lg tracking-tight">Do Zero ao Código</h3>
+            <p className="text-sm font-medium leading-relaxed opacity-70">Aprenda os fundamentos da programação sem complicação.</p>
+          </div>
+
+          <div className="flex flex-col items-center gap-4 text-center group">
+            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-white/10 group-hover:scale-110">
+              <Layers className="w-6 h-6 text-orange-400" />
+            </div>
+            <h3 className="font-bold text-white text-lg tracking-tight">Gamificação Pura</h3>
+            <p className="text-sm font-medium leading-relaxed opacity-70">Evolua seu personagem conforme domina novas linguagens.</p>
+          </div>
+
+          <div className="flex flex-col items-center gap-4 text-center group">
+            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-white/10 group-hover:scale-110">
+              <Code className="w-6 h-6 text-emerald-400" />
+            </div>
+            <h3 className="font-bold text-white text-lg tracking-tight">Desafios Reais</h3>
+            <p className="text-sm font-medium leading-relaxed opacity-70">Resolva problemas lógicos como se estivesse jogando RPG.</p>
+          </div>
+
+          <div className="flex flex-col items-center gap-4 text-center group">
+            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-white/10 group-hover:scale-110">
+              <Database className="w-6 h-6 text-sky-400" />
+            </div>
+            <h3 className="font-bold text-white text-lg tracking-tight">100% Gratuito</h3>
+            <p className="text-sm font-medium leading-relaxed opacity-70">Sua jornada de desenvolvedor começa agora sem custos.</p>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="w-full border-t border-white/5 bg-transparent py-10 z-20 relative">
+      <div className="max-w-5xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="flex items-center gap-3">
+           <img src="/icon.png" alt="Devvo Icon" className="w-8 h-8 rounded-xl shadow-lg border border-white/10" />
+           <span className="font-heading font-semibold text-zinc-400 tracking-tight text-lg">Devvo.</span>
+        </div>
+        
+        <p className="text-zinc-600 text-sm font-medium">
+          &copy; {new Date().getFullYear()} Devvo. Todos os direitos reservados.
+        </p>
+
+        <div className="flex items-center gap-6 text-sm font-medium text-zinc-600">
+          <Link to="/privacy-policy" className="hover:text-zinc-300 transition-colors">Privacidade e Termos</Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
