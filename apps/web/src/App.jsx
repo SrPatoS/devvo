@@ -170,22 +170,19 @@ function Landing() {
           </div>
         </div>
 
-        {/* Center Giant 3D Phone Area */}
+        {/* Phone Container Area */}
         <div className="w-full flex items-center justify-center perspective-1500 pointer-events-none mt-10">
           
-          {/* Main 3D Container - Dynamic Floating Animation */}
+          {/* Desktop: Premium 3D Floating Animation (Visible only on md+) */}
           <div 
-            className="relative transform-3d transition-all duration-1000 ease-out scale-[0.8] md:scale-100" 
+            className="hidden md:block relative transform-3d transition-all duration-1000 ease-out scale-100" 
             style={{ 
               animation: 'phone-float 8s ease-in-out infinite',
               transformStyle: 'preserve-3d'
             }}
           >
-            
-            {/* The Main Phone Device */}
+            {/* The Main 3D Phone Device */}
             <div className="relative w-[360px] h-[760px] transform-3d z-20 transition-transform duration-500 hover:scale-105">
-              
-              {/* Solid 3D Extrusion */}
               {[...Array(25)].map((_, i) => (
                 <div 
                   key={i} 
@@ -193,31 +190,25 @@ function Landing() {
                   style={{ transform: `translateZ(-${i + 1}px)` }}
                 ></div>
               ))}
-
-              {/* Front Face of the Phone */}
               <div className="absolute inset-0 bg-black rounded-[3.5rem] border-[16px] border-[#18181b] overflow-hidden transform-3d outline outline-1 outline-white/10">
-                {/* Screen Shine Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent z-40 pointer-events-none animate-pulse"></div>
-                
-                {/* Dynamic Notch */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[110px] h-[28px] bg-[#18181b] rounded-b-3xl z-30 shadow-md"></div>
-                
-                {/* Video */}
                 <div className="relative w-full h-full bg-[#09090b]">
-                  <video
-                    src="/video.mp4"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
+                  <video src="/video.mp4" autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />
                 </div>
               </div>
             </div>
-
-            {/* Floating Shadow base */}
             <div className="absolute -bottom-[100px] left-1/2 -translate-x-1/2 w-[400px] h-[400px] bg-black/60 blur-3xl transform-3d rounded-full" style={{ transform: 'translateZ(-200px)' }}></div>
+          </div>
+
+          {/* Mobile: Lightweight 2D Phone Frame (Hidden on md+) */}
+          <div className="block md:hidden relative w-[280px] h-[580px] scale-90">
+             <div className="absolute inset-0 bg-black rounded-[3rem] border-[12px] border-[#18181b] shadow-2xl overflow-hidden ring-1 ring-white/10">
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80px] h-[20px] bg-[#18181b] rounded-b-2xl z-30"></div>
+                <video src="/video.mp4" autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />
+             </div>
+             {/* Simple shadow for mobile */}
+             <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-[80%] h-10 bg-black/40 blur-2xl rounded-full"></div>
           </div>
         </div>
 
