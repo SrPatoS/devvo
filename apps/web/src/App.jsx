@@ -55,6 +55,7 @@ function PrivacyPolicy() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.title = 'Privacidade e Termos - Devvo';
     const url = `${import.meta.env.VITE_API_BASE_URL}/privacy-terms`;
     
     fetch(url, {
@@ -266,10 +267,110 @@ function Footer() {
         </p>
 
         <div className="flex items-center gap-6 text-sm font-medium text-zinc-600">
+          <Link to="/help" className="hover:text-zinc-300 transition-colors">Central de Ajuda</Link>
           <Link to="/privacy-policy" className="hover:text-zinc-300 transition-colors">Privacidade e Termos</Link>
         </div>
       </div>
     </footer>
+  );
+}
+
+function Help() {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.title = 'Central de Ajuda - Devvo';
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 overflow-hidden relative">
+      <BackgroundGridEffect />
+      
+      {/* Background Gradients */}
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-900/10 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-900/10 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
+
+      <main className="relative mx-auto pt-10 md:pt-14 pb-40 min-h-screen flex flex-col items-start text-left z-10 w-full max-w-4xl px-6">
+        <Link to="/" className="text-zinc-500 hover:text-white transition-colors mb-10 flex items-center font-medium group">
+          <span className="mr-2 transition-transform group-hover:-translate-x-1">&larr;</span> Voltar para a Home
+        </Link>
+        
+        <header className="mb-16">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-bold uppercase tracking-wider mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse"></span>
+            Central de Ajuda
+          </div>
+          <h1 className="font-heading text-4xl md:text-6xl font-bold tracking-tight mb-6 text-white">
+            Suporte & <span className="bg-gradient-to-r from-purple-400 to-orange-400 bg-clip-text text-transparent">Conta</span>
+          </h1>
+          <p className="text-zinc-400 text-lg md:text-xl max-w-2xl leading-relaxed">
+            Encontre orientações sobre o uso do Devvo e gerenciamento dos seus dados.
+          </p>
+        </header>
+        
+        <div className="w-full space-y-12">
+          {/* Seção de Exclusão de Conta */}
+          <section className="p-8 md:p-10 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-sm relative overflow-hidden group hover:border-white/20 transition-colors">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 blur-3xl -z-10 rounded-full group-hover:bg-purple-500/10 transition-colors"></div>
+            
+            <div className="text-4xl mb-6">🗑️</div>
+            <h2 className="text-2xl font-bold mb-4 text-white tracking-tight">Exclusão de Conta e Dados</h2>
+            <p className="text-zinc-400 leading-relaxed mb-8">
+              No <strong className="text-white">Devvo</strong>, respeitamos sua privacidade e damos total controle sobre seus dados. Se você deseja encerrar sua jornada conosco, siga as instruções abaixo.
+            </p>
+
+            <div className="grid gap-6 mb-10">
+              <h3 className="text-purple-400 font-bold text-sm uppercase tracking-widest">Como solicitar a exclusão:</h3>
+              <div className="space-y-6">
+                {[
+                  {
+                    step: 1,
+                    title: "Pelo Aplicativo (Recomendado):",
+                    desc: "Acesse seu Perfil > clique em Editar Perfil > role até o final e selecione a opção Excluir Conta na 'Zona de Perigo'."
+                  },
+                  {
+                    step: 2,
+                    title: "Aguarde o processamento:",
+                    desc: "Sua conta será desativada imediatamente. A exclusão definitiva ocorrerá após um período de 20 dias."
+                  },
+                  {
+                    step: 3,
+                    title: "Cancelamento:",
+                    desc: "Você pode cancelar a solicitação e recuperar sua conta bastando realizar o login novamente durante o período de 20 dias."
+                  }
+                ].map((item) => (
+                  <div key={item.step} className="flex gap-4">
+                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-sm">
+                      {item.step}
+                    </div>
+                    <div>
+                      <strong className="block text-white mb-1">{item.title}</strong>
+                      <p className="text-zinc-400 text-sm leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-8 border-t border-white/5">
+              <h3 className="text-white font-bold text-lg mb-6">O que acontece com seus dados?</h3>
+              <ul className="space-y-4">
+                {[
+                  { label: "Portabilidade", text: "Enviaremos um e-mail com um arquivo contendo todos os seus dados pessoais registrados;" },
+                  { label: "Exclusão Permanente", text: "Após o prazo de 20 dias, todos os seus dados de progresso, XP e conquistas serão removidos;" },
+                  { label: "Backups", text: "Seus dados permanecerão em backups de segurança por mais 10 dias antes de serem totalmente apagados conforme a LGPD." }
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm text-zinc-400 leading-relaxed">
+                    <span className="text-purple-500 font-bold mt-0.5">✓</span>
+                    <span><strong className="text-zinc-200">{item.label}:</strong> {item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
+      </main>
+      <Footer />
+    </div>
   );
 }
 
@@ -279,6 +380,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/help" element={<Help />} />
       </Routes>
     </BrowserRouter>
   );
