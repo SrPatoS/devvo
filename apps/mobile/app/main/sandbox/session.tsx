@@ -86,7 +86,7 @@ export default function PracticeSessionScreen() {
         onError: (error: any) => {
           setOutput(
             "Erro ao conectar com servidor de execução.\n" +
-              (error.message || ""),
+              (error.response?.data?.message || error.message || ""),
           );
           setStatus("error");
         },

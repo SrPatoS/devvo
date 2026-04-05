@@ -180,7 +180,7 @@ export default function Modules() {
           <>
             <HeaderComponent />
             <DailySummary />
-            <PracticeButton onPress={() => router.navigate("/main/sandbox" as any)} />
+            {/* <PracticeButton onPress={() => router.navigate("/main/sandbox" as any)} /> */}
             <View style={styles.sectionHeaderRow}>
                 <Text style={styles.sectionTitle}>Suas Trilhas</Text>
                 <TouchableOpacity onPress={() => router.navigate("/main/unit-history" as any)}>
