@@ -21,9 +21,19 @@ export class SandboxExecuteUseCase {
     // Normalizar a linguagem se vier vazia
     const lang = language?.toLowerCase() || "javascript";
 
+    const versionMap: Record<string, string> = {
+      javascript: "18.15.0",
+      python: "3.10.0",
+      java: "15.0.2",
+      c: "10.2.0",
+      cpp: "10.2.0",
+    };
+
+    const version = versionMap[lang] || "*";
+
     const payload = {
       language: lang,
-      version: "*",
+      version: version,
       files: [
         {
           content: code,
