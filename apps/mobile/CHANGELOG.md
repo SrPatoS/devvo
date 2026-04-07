@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.0] - 2026-04-07
+
+### Added
+- **Direct Lesson Flow**: Exercises now automatically navigate to the next lesson in the track upon completion for a seamless learning experience.
+- **Quit Navigation**: Added a clear "X" button at the top of the completion screen for easier return to the track.
+
+### Fixed
+- **Hearts Core Logic**: Resolved a bug where hearts were not visually deducted on incorrect answers due to a mismatch between 3-heart placeholder and 5-heart user state.
+- **Hearts Life Support**: Guaranteed a minimum of 2 hearts when starting any activity, preventing users from being stuck with an empty life bar.
+- **State Synchronisation**: Improved user profile syncing in the practice screen to ensure lives and progress are always up-to-date.
+
+### Changed
+- **Intuitive Store Access**: Redesigned the Bits and Hearts header icons with high-fidelity badges (+) suggesting they are clickable to the store.
+- **Dynamic Lives Display**: The life bar in exercises now dynamically supports up to 5 hearts (or the user's max) with correct fill/empty indicators.
+
+
 ## [1.4.0] - 2026-04-07
 
 ### Added

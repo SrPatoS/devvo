@@ -8,6 +8,7 @@ import {
   Sparkles,
   Star,
   Trophy,
+  X,
   XCircle,
   Zap,
 } from "lucide-react-native";
@@ -50,7 +51,7 @@ import {
   PracticeResultPayload,
   useSavePractice,
 } from "@/hooks/use-save-practice";
-import { Unit } from "@/hooks/use-unit";
+import { Unit, useUnit } from "@/hooks/use-unit";
 
 export default function PracticePage() {
   const router = useRouter();
@@ -67,13 +68,35 @@ export default function PracticePage() {
   const [showFeedback, setShowFeedback] = useState(false);
   const [score, setScore] = useState(0);
   const { data: userProfile } = useUserProfile();
-  const [hearts, setHearts] = useState(userProfile?.hearts || 5);
+  const [hearts, setHearts] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (userProfile?.hearts !== undefined && hearts === null) {
+      setHearts(Math.max(userProfile.hearts, 2));
+    }
+  }, [userProfile, hearts]);
+
+  const currentHearts = hearts ?? (userProfile?.hearts !== undefined ? Math.max(userProfile.hearts, 2) : 5);
+
+
   const [isCompleted, setIsCompleted] = useState(false);
   const [recordedAnswers, setRecordedAnswers] = useState<AnswerPayload[]>([]);
   const [saveAttempted, setSaveAttempted] = useState(false);
   const [lastResult, setLastResult] = useState<{ isCorrect: boolean } | null>(
     null,
   );
+
+  const { data: unitList } = useUnit(unitData.languageId || unitData.language);
+
+  const nextUnit = useMemo(() => {
+    if (!unitList) return null;
+    const currentIndex = unitList.findIndex((u) => u.id === unitData.id);
+    if (currentIndex !== -1 && currentIndex < unitList.length - 1) {
+      return unitList[currentIndex + 1];
+    }
+    return null;
+  }, [unitList, unitData.id]);
+
 
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const languageKey = useMemo(() => {
@@ -133,6 +156,14 @@ export default function PracticePage() {
       },
     });
   };
+
+  const navigateToNextLesson = (targetUnit: Unit) => {
+    router.replace({
+      pathname: "/main/lesson",
+      params: { unitData: JSON.stringify(targetUnit) },
+    });
+  };
+
 
   const executeSave = useCallback(async () => {
     const finalScore = Math.round(score);
@@ -266,7 +297,7 @@ export default function PracticePage() {
     if (isCorrect) {
       setScore((prev) => prev + pointsPerQuestion);
     } else {
-      const newHearts = Math.max(0, hearts - 1);
+      const newHearts = Math.max(0, currentHearts - 1);
       setHearts(newHearts);
       
       // Persist heart loss to server
@@ -296,7 +327,7 @@ export default function PracticePage() {
     setTextAnswer("");
     setShowFeedback(false);
     setScore(0);
-    setHearts(userProfile?.hearts || 5);
+    setHearts(Math.max(userProfile?.hearts || 0, 2));
     setIsCompleted(false);
     setRecordedAnswers([]);
     setSaveAttempted(false);
@@ -312,6 +343,11 @@ export default function PracticePage() {
 
     return (
       <SafeAreaView style={styles.completionSafeArea}>
+        <View style={styles.completionBackHeader}>
+          <TouchableOpacity onPress={navigateToModules} style={styles.backButton}>
+            <X color={colors.text} size={28} />
+          </TouchableOpacity>
+        </View>
         <ScrollView contentContainerStyle={styles.completionContainer}>
           <View style={styles.completionCard}>
             <View style={styles.completionTrophyCircle}>
@@ -361,7 +397,11 @@ export default function PracticePage() {
 
             {/* Exibe Continuar se passou, senão Tentar Novamente */}
             <AltButtonComponent
-              onPress={isPassed ? navigateToModules : handleRestart}
+              onPress={
+                isPassed 
+                  ? (nextUnit ? () => navigateToNextLesson(nextUnit) : navigateToModules) 
+                  : handleRestart
+              }
               colors={colors.primary}
               style={{ width: "100%", marginTop: 12 }}
             >
@@ -423,12 +463,12 @@ export default function PracticePage() {
             <ProgressComponent value={progress} />
           </View>
           <View style={styles.heartsContainer}>
-            {Array.from({ length: 3 }).map((_, i) => (
+            {Array.from({ length: userProfile?.maxHearts || 5 }).map((_, i) => (
               <Heart
                 key={i}
                 size={24}
-                color={i < hearts ? "#ff4d4d" : colors.border}
-                fill={i < hearts ? "#ff4d4d" : "transparent"}
+                color={i < currentHearts ? "#ff4d4d" : colors.border}
+                fill={i < currentHearts ? "#ff4d4d" : "transparent"}
               />
             ))}
           </View>
@@ -860,9 +900,16 @@ const getStyles = (
       fontSize: 16,
       fontWeight: "600",
     },
+    completionBackHeader: {
+      paddingHorizontal: 20,
+      paddingTop: 10,
+      flexDirection: "row",
+      justifyContent: "flex-start",
+      zIndex: 10,
+    },
     statusContainer: {
       alignItems: "center",
-      gap: 8,
+      marginTop: 20,
       minHeight: 80,
       justifyContent: "center",
     },

@@ -1,6 +1,6 @@
 import { useTheme } from "@react-navigation/native";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
-import { Flame, Star, Coins, Heart } from "lucide-react-native";
+import { Flame, Star, Coins, Heart, Plus } from "lucide-react-native";
 import { useRouter } from "expo-router";
 
 import { useUserLevel } from "@/hooks/use-user-level";
@@ -51,11 +51,16 @@ export const HeaderComponent = () => {
 
           {/* Hearts (Clickable to Store) */}
           <TouchableOpacity 
-            style={styles.statItem} 
+            style={styles.interactiveItem} 
             onPress={() => router.push("/main/store")}
             activeOpacity={0.7}
           >
-            <Heart size={22} color="#FF6B6B" fill="#FF6B6B" />
+            <View style={styles.iconBadgeContainer}>
+              <Heart size={20} color="#FF6B6B" fill="#FF6B6B" />
+              <View style={[styles.plusBadge, { backgroundColor: "#FF6B6B", borderColor: colors.background }]}>
+                <Plus size={8} color="white" strokeWidth={5} />
+              </View>
+            </View>
             <Text style={[styles.statText, { color: "#FF6B6B" }]}>
               {userProfile?.hearts || 0}
             </Text>
@@ -63,11 +68,16 @@ export const HeaderComponent = () => {
 
           {/* Bits (Clickable to Store) */}
           <TouchableOpacity 
-            style={styles.statItem} 
+            style={styles.interactiveItem} 
             onPress={() => router.push("/main/store")}
             activeOpacity={0.7}
           >
-            <Coins size={22} color="#FFA500" />
+            <View style={styles.iconBadgeContainer}>
+              <Coins size={20} color="#FFA500" />
+              <View style={[styles.plusBadge, { backgroundColor: "#FFA500", borderColor: colors.background }]}>
+                <Plus size={8} color="white" strokeWidth={5} />
+              </View>
+            </View>
             <Text style={[styles.statText, { color: "#FFA500" }]}>
               {userProfile?.points || 0}
             </Text>
@@ -119,6 +129,27 @@ const getStyles = (colors: Record<string, any>) =>
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
+    },
+    interactiveItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingVertical: 4,
+    },
+    iconBadgeContainer: {
+      position: 'relative',
+      marginRight: 2,
+    },
+    plusBadge: {
+      position: 'absolute',
+      top: -4,
+      right: -6,
+      borderRadius: 6,
+      width: 12,
+      height: 12,
+      justifyContent: "center",
+      alignItems: "center",
+      borderWidth: 1.5,
     },
     statText: {
       fontSize: 18,
