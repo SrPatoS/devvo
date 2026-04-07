@@ -88,7 +88,7 @@ export default function UnitListScreen() {
       {/* Premium Sticky Header */}
       <View style={[styles.headerWrapper, { paddingTop: insets.top }]}>
         <View style={styles.headerContent}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backIconButton}>
+          <TouchableOpacity onPress={() => router.navigate("/main/(tabs)/dashboard")} style={styles.backIconButton}>
             <ChevronLeft color={colors.text} size={28} />
           </TouchableOpacity>
           <View style={styles.titleContainer}>

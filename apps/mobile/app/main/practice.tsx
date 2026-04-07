@@ -11,8 +11,10 @@ import {
   XCircle,
   Zap,
 } from "lucide-react-native";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,6 +24,7 @@ import {
   // Add Pressable
   View,
 } from "react-native";
+import { KEYWORDS } from "@/constants/keywords";
 import { Skeleton } from "@/components/ui/skeleton.component";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useUserProfile } from "@/hooks/use-user-profile";
@@ -71,6 +74,36 @@ export default function PracticePage() {
   const [lastResult, setLastResult] = useState<{ isCorrect: boolean } | null>(
     null,
   );
+
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const languageKey = useMemo(() => {
+    const raw = unitData.language || unitData.languageId || "javascript";
+    return raw.toLowerCase().trim();
+  }, [unitData.language, unitData.languageId]);
+
+  const availableKeywords = useMemo(() => {
+    return KEYWORDS[languageKey] || KEYWORDS["js"] || KEYWORDS["javascript"] || [];
+  }, [languageKey]);
+
+  useEffect(() => {
+    const trimmed = textAnswer.trim().toLowerCase();
+    if (trimmed.length > 0) {
+      const filtered = availableKeywords.filter((kw) =>
+        kw.toLowerCase().includes(trimmed),
+      );
+      // Limit to top 5 suggestions and avoid exact match
+      const limited = filtered
+        .filter((kw) => kw.toLowerCase() !== trimmed)
+        .slice(0, 5);
+      setSuggestions(limited);
+    } else {
+      setSuggestions([]);
+    }
+  }, [textAnswer, availableKeywords]);
+
+  const handleSuggestionPress = (suggestion: string) => {
+    setTextAnswer(suggestion);
+  };
 
   const { data: practiceData } = usePracticeByLesson(lessonData._id);
   const {
@@ -257,22 +290,44 @@ export default function PracticePage() {
     }
   };
 
+  const handleRestart = () => {
+    setCurrentQuestionIndex(0);
+    setSelectedAnswer(null);
+    setTextAnswer("");
+    setShowFeedback(false);
+    setScore(0);
+    setHearts(userProfile?.hearts || 5);
+    setIsCompleted(false);
+    setRecordedAnswers([]);
+    setSaveAttempted(false);
+    setLastResult(null);
+  };
+
   if (isCompleted) {
     const finalScore = Math.round(score);
     const totalStars =
       finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : finalScore >= 40 ? 1 : 0;
     const xpEarned = Math.round((finalScore / 100) * lessonData.practiceXP);
+    const isPassed = finalScore >= 70;
 
     return (
       <SafeAreaView style={styles.completionSafeArea}>
         <ScrollView contentContainerStyle={styles.completionContainer}>
           <View style={styles.completionCard}>
             <View style={styles.completionTrophyCircle}>
-              <Trophy size={64} color="white" />
+              {isPassed ? (
+                <Trophy size={64} color="white" />
+              ) : (
+                <Zap size={64} color="white" />
+              )}
             </View>
-            <Text style={styles.completionTitle}>Lição Concluída!</Text>
+            <Text style={styles.completionTitle}>
+              {isPassed ? "Lição Concluída!" : "Quase lá!"}
+            </Text>
             <Text style={styles.completionSubtitle}>
-              Você arrasou, explorador!
+              {isPassed
+                ? "Você arrasou, explorador!"
+                : "Seu desempenho foi bom, mas você precisa de pelo menos 70% para avançar."}
             </Text>
 
             <View style={styles.completionStars}>
@@ -304,15 +359,19 @@ export default function PracticePage() {
             </View>
 
 
-            {/* Sempre exibe o botão de continuar assim que concluído, sem esperar resposta do back */}
+            {/* Exibe Continuar se passou, senão Tentar Novamente */}
             <AltButtonComponent
-              onPress={navigateToModules}
+              onPress={isPassed ? navigateToModules : handleRestart}
               colors={colors.primary}
               style={{ width: "100%", marginTop: 12 }}
             >
-              <Trophy size={20} color="white" />
+              {isPassed ? (
+                <ChevronRight size={20} color="white" />
+              ) : (
+                <Zap size={20} color="white" />
+              )}
               <Text style={{ color: "white", fontWeight: "600" }}>
-                Continuar Aprendendo
+                {isPassed ? "Continuar Aprendendo" : "Tentar Novamente"}
               </Text>
             </AltButtonComponent>
 
@@ -349,239 +408,276 @@ export default function PracticePage() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={styles.backButton}
-        >
-          <ChevronLeft color="white" size={24} />
-        </TouchableOpacity>
-        <View style={{ flex: 1, paddingHorizontal: 10 }}>
-          <ProgressComponent value={progress} />
-        </View>
-        <View style={styles.heartsContainer}>
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Heart
-              key={i}
-              size={24}
-              color={i < hearts ? "#ff4d4d" : colors.border}
-              fill={i < hearts ? "#ff4d4d" : "transparent"}
-            />
-          ))}
-        </View>
-      </View>
-
-      <ScrollView
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
       >
-        <View style={styles.questionSection}>
-          <View style={styles.mascotContainer}>
-            <View
-              style={[styles.mascotAvatar, { backgroundColor: unitData.color }]}
-            >
-              <Bot size={40} color="white" />
-            </View>
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backButton}
+          >
+            <ChevronLeft color="white" size={24} />
+          </TouchableOpacity>
+          <View style={{ flex: 1, paddingHorizontal: 10 }}>
+            <ProgressComponent value={progress} />
           </View>
-          <View style={styles.bubbleContainer}>
-            <View style={styles.speechBubble}>
-              <Text style={styles.questionText}>{question.question}</Text>
-              <View style={styles.bubbleArrow} />
-            </View>
+          <View style={styles.heartsContainer}>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Heart
+                key={i}
+                size={24}
+                color={i < hearts ? "#ff4d4d" : colors.border}
+                fill={i < hearts ? "#ff4d4d" : "transparent"}
+              />
+            ))}
           </View>
         </View>
 
-        {question.code && (
-          <View style={styles.codeBox}>
-            <Text style={styles.codeText}>{question.code}</Text>
-          </View>
-        )}
-
-        <View
-          style={
-            question.type === QuestionType.TRUE_FALSE
-              ? styles.trueFalseContainer
-              : styles.optionsContainer
-          }
+        <ScrollView
+          contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
-          {question.type === QuestionType.FILL_IN_THE_BLANK ? (
-            <View>
-              <TextInput
-                style={[
-                  styles.input,
-                  showFeedback &&
-                    (textAnswer.trim().toLowerCase() ===
-                    String(question.correctAnswer).trim().toLowerCase()
-                      ? styles.inputCorrect
-                      : styles.inputIncorrect),
-                ]}
-                placeholder="Digite sua resposta aqui..."
-                placeholderTextColor={colors.text + "80"}
-                value={textAnswer}
-                onChangeText={setTextAnswer}
-                editable={!showFeedback}
-              />
-              {showFeedback &&
-                textAnswer.trim().toLowerCase() !==
-                  String(question.correctAnswer).trim().toLowerCase() && (
-                  <Text style={styles.correctAnswerText}>
-                    Resposta correta: {String(question.correctAnswer)}
-                  </Text>
-                )}
+          <View style={styles.questionSection}>
+            <View style={styles.mascotContainer}>
+              <View
+                style={[styles.mascotAvatar, { backgroundColor: unitData.color }]}
+              >
+                <Bot size={40} color="white" />
+              </View>
             </View>
-          ) : (
-            question.options?.map((option, index) => {
-              const isSelected = selectedAnswer === index;
-              const isCorrectOption = index === question.correctAnswer;
-              const baseColor = showFeedback
-                ? isCorrectOption
-                  ? "#00c853" // Green
-                  : isSelected && !isCorrect
-                    ? "#ff4d4d" // Red
-                    : colors.card // Default/Disabled look
-                : isSelected
-                  ? colors.primary // Blue/Theme
-                  : colors.card; // Default
+            <View style={styles.bubbleContainer}>
+              <View style={styles.speechBubble}>
+                <Text style={styles.questionText}>{question.question}</Text>
+                <View style={styles.bubbleArrow} />
+              </View>
+            </View>
+          </View>
 
-              const shadowColor = showFeedback
-                ? isCorrectOption
-                  ? "#009624" // Dark Green
-                  : isSelected && !isCorrect
-                    ? "#d50000" // Dark Red
-                    : colors.border // Default Shadow
-                : isSelected
-                  ? ColorHelper.darken(colors.primary, -0.2) // Dark Blue
-                  : colors.border; // Default Shadow
+          {question.code && (
+            <View style={styles.codeBox}>
+              <Text style={styles.codeText}>{question.code}</Text>
+            </View>
+          )}
 
-              // Text color logic
-              const textColor =
-                (showFeedback &&
-                  (isCorrectOption || (isSelected && !isCorrect))) ||
-                isSelected
-                  ? baseColor === colors.card
-                    ? colors.text
-                    : "white"
-                  : colors.text;
-
-              const isTrueFalse = question.type === QuestionType.TRUE_FALSE;
-
-              return (
-                <Pressable
-                  key={index}
-                  disabled={showFeedback}
-                  onPress={() => handleAnswerSelect(index)}
-                  style={({ pressed }) => [
-                    isTrueFalse
-                      ? styles.trueFalseButtonContainer
-                      : styles.optionButtonContainer,
-                    {
-                      backgroundColor: shadowColor,
-                      transform: [{ translateY: pressed ? 4 : 0 }],
-                    },
+          <View
+            style={
+              question.type === QuestionType.TRUE_FALSE
+                ? styles.trueFalseContainer
+                : styles.optionsContainer
+            }
+          >
+            {question.type === QuestionType.FILL_IN_THE_BLANK ? (
+              <View>
+                {suggestions.length > 0 && !showFeedback && (
+                  <View style={styles.suggestionsContainer}>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      keyboardShouldPersistTaps="handled"
+                    >
+                      {suggestions.map((s, i) => (
+                        <TouchableOpacity
+                          key={i}
+                          style={[
+                            styles.suggestionPill,
+                            { backgroundColor: unitData.color + "20" },
+                          ]}
+                          onPress={() => handleSuggestionPress(s)}
+                        >
+                          <Text
+                            style={[
+                              styles.suggestionText,
+                              { color: unitData.color },
+                            ]}
+                          >
+                            {s}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  </View>
+                )}
+                <TextInput
+                  style={[
+                    styles.input,
+                    showFeedback &&
+                      (textAnswer.trim().toLowerCase() ===
+                      String(question.correctAnswer).trim().toLowerCase()
+                        ? styles.inputCorrect
+                        : styles.inputIncorrect),
                   ]}
-                >
-                  <View
-                    style={[
+                  placeholder="Digite sua resposta aqui..."
+                  placeholderTextColor={colors.text + "80"}
+                  value={textAnswer}
+                  onChangeText={setTextAnswer}
+                  editable={!showFeedback}
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                />
+                {showFeedback &&
+                  textAnswer.trim().toLowerCase() !==
+                    String(question.correctAnswer).trim().toLowerCase() && (
+                    <Text style={styles.correctAnswerText}>
+                      Resposta correta: {String(question.correctAnswer)}
+                    </Text>
+                  )}
+              </View>
+            ) : (
+              question.options?.map((option, index) => {
+                const isSelected = selectedAnswer === index;
+                const isCorrectOption = index === question.correctAnswer;
+                const baseColor = showFeedback
+                  ? isCorrectOption
+                    ? "#00c853" // Green
+                    : isSelected && !isCorrect
+                      ? "#ff4d4d" // Red
+                      : colors.card // Default/Disabled look
+                  : isSelected
+                    ? colors.primary // Blue/Theme
+                    : colors.card; // Default
+
+                const shadowColor = showFeedback
+                  ? isCorrectOption
+                    ? "#009624" // Dark Green
+                    : isSelected && !isCorrect
+                      ? "#d50000" // Dark Red
+                      : colors.border // Default Shadow
+                  : isSelected
+                    ? ColorHelper.darken(colors.primary, -0.2) // Dark Blue
+                    : colors.border; // Default Shadow
+
+                // Text color logic
+                const textColor =
+                  (showFeedback &&
+                    (isCorrectOption || (isSelected && !isCorrect))) ||
+                  isSelected
+                    ? baseColor === colors.card
+                      ? colors.text
+                      : "white"
+                    : colors.text;
+
+                const isTrueFalse = question.type === QuestionType.TRUE_FALSE;
+
+                return (
+                  <Pressable
+                    key={index}
+                    disabled={showFeedback}
+                    onPress={() => handleAnswerSelect(index)}
+                    style={({ pressed }) => [
                       isTrueFalse
-                        ? styles.trueFalseButtonFace
-                        : styles.optionButtonFace,
+                        ? styles.trueFalseButtonContainer
+                        : styles.optionButtonContainer,
                       {
-                        backgroundColor: baseColor,
-                        borderColor:
-                          showFeedback || isSelected
-                            ? shadowColor
-                            : colors.border,
-                        borderWidth: baseColor === colors.card ? 2 : 0,
-                        transform: [{ translateY: -4 }],
-                        marginBottom: -4,
+                        backgroundColor: shadowColor,
+                        transform: [{ translateY: pressed ? 4 : 0 }],
                       },
                     ]}
                   >
-                    <Text
+                    <View
                       style={[
-                        isTrueFalse ? styles.trueFalseText : styles.optionText,
-                        { color: textColor },
+                        isTrueFalse
+                          ? styles.trueFalseButtonFace
+                          : styles.optionButtonFace,
+                        {
+                          backgroundColor: baseColor,
+                          borderColor:
+                            showFeedback || isSelected
+                              ? shadowColor
+                              : colors.border,
+                          borderWidth: baseColor === colors.card ? 2 : 0,
+                          transform: [{ translateY: -4 }],
+                          marginBottom: -4,
+                        },
                       ]}
                     >
-                      {option}
-                    </Text>
-                    {showFeedback && isCorrectOption && (
-                      <CheckCircle2 color="white" size={24} />
-                    )}
-                    {showFeedback && isSelected && !isCorrect && (
-                      <XCircle color="white" size={24} />
-                    )}
-                  </View>
-                </Pressable>
-              );
-            })
-          )}
-        </View>
-      </ScrollView>
+                      <Text
+                        style={[
+                          isTrueFalse ? styles.trueFalseText : styles.optionText,
+                          { color: textColor },
+                        ]}
+                      >
+                        {option}
+                      </Text>
+                      {showFeedback && isCorrectOption && (
+                        <CheckCircle2 color="white" size={24} />
+                      )}
+                      {showFeedback && isSelected && !isCorrect && (
+                        <XCircle color="white" size={24} />
+                      )}
+                    </View>
+                  </Pressable>
+                );
+              })
+            )}
+          </View>
+        </ScrollView>
 
-      {!showFeedback && (
-        <View style={styles.footerContainer}>
-          <AltButtonComponent
-            onPress={handleCheckAnswer}
-            colors={
-              (question.type === QuestionType.FILL_IN_THE_BLANK &&
-                textAnswer) ||
-              selectedAnswer !== null
-                ? colors.primary
-                : colors.border
-            }
-            disabled={
-              question.type === QuestionType.FILL_IN_THE_BLANK
-                ? !textAnswer
-                : selectedAnswer === null
-            }
-            style={{
-              opacity:
+        {!showFeedback && (
+          <View style={styles.footerContainer}>
+            <AltButtonComponent
+              onPress={handleCheckAnswer}
+              colors={
                 (question.type === QuestionType.FILL_IN_THE_BLANK &&
                   textAnswer) ||
                 selectedAnswer !== null
-                  ? 1
-                  : 0.5,
-            }}
-          >
-            <Text
+                  ? colors.primary
+                  : colors.border
+              }
+              disabled={
+                question.type === QuestionType.FILL_IN_THE_BLANK
+                  ? !textAnswer
+                  : selectedAnswer === null
+              }
               style={{
-                color: "white",
-                fontFamily: "SpaceGroteskBold",
-                fontSize: 16,
+                opacity:
+                  (question.type === QuestionType.FILL_IN_THE_BLANK &&
+                    textAnswer) ||
+                  selectedAnswer !== null
+                    ? 1
+                    : 0.5,
               }}
             >
-              Verificar
-            </Text>
-          </AltButtonComponent>
-        </View>
-      )}
+              <Text
+                style={{
+                  color: "white",
+                  fontFamily: "SpaceGroteskBold",
+                  fontSize: 16,
+                }}
+              >
+                Verificar
+              </Text>
+            </AltButtonComponent>
+          </View>
+        )}
 
-      {showFeedback && (
-        <View
-          style={[
-            styles.feedbackBox,
-            isCorrect ? styles.correctFeedback : styles.incorrectFeedback,
-          ]}
-        >
-          <Text style={styles.feedbackTitle}>
-            {isCorrect ? "Correto! 🎉" : "Ops! Não foi dessa vez"}
-          </Text>
-          <Text style={styles.feedbackText}>{question.explanation}</Text>
-          <AltButtonComponent
-            onPress={handleNextQuestion}
-            colors={isCorrect ? "#009624" : "#d50000"}
-            style={{ marginTop: 16 }}
+        {showFeedback && (
+          <View
+            style={[
+              styles.feedbackBox,
+              isCorrect ? styles.correctFeedback : styles.incorrectFeedback,
+            ]}
           >
-            <Text style={{ color: "white", fontFamily: "SpaceGroteskBold" }}>
-              {currentQuestionIndex < practiceData.questions.length - 1
-                ? "Próxima Questão"
-                : "Ver Resultados"}
+            <Text style={styles.feedbackTitle}>
+              {isCorrect ? "Correto! 🎉" : "Ops! Não foi dessa vez"}
             </Text>
-            <ChevronRight color="white" size={20} />
-          </AltButtonComponent>
-        </View>
-      )}
+            <Text style={styles.feedbackText}>{question.explanation}</Text>
+            <AltButtonComponent
+              onPress={handleNextQuestion}
+              colors={isCorrect ? "#009624" : "#d50000"}
+              style={{ marginTop: 16 }}
+            >
+              <Text style={{ color: "white", fontFamily: "SpaceGroteskBold" }}>
+                {currentQuestionIndex < practiceData.questions.length - 1
+                  ? "Próxima Questão"
+                  : "Ver Resultados"}
+              </Text>
+              <ChevronRight color="white" size={20} />
+            </AltButtonComponent>
+          </View>
+        )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -798,10 +894,27 @@ const getStyles = (
       backgroundColor: "#ffebee",
       color: "#000",
     },
+    suggestionsContainer: {
+      marginBottom: 12,
+      minHeight: 40,
+    },
+    suggestionPill: {
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 12,
+      marginRight: 8,
+      borderWidth: 1,
+      borderColor: "transparent",
+    },
+    suggestionText: {
+      fontFamily: "JetBrainsMonoBold",
+      fontSize: 14,
+    },
     correctAnswerText: {
-      marginTop: 10,
-      color: "#00c853",
+      marginTop: 12,
       fontSize: 16,
+      color: "#ff4d4d",
+      fontFamily: "SpaceGroteskBold",
       fontWeight: "bold",
     },
     trueFalseContainer: {

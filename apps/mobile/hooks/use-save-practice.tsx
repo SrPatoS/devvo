@@ -75,8 +75,10 @@ export function useSavePractice() {
         if (!oldUnits || !Array.isArray(oldUnits)) return oldUnits;
 
         return oldUnits.map((unit: any, index: number) => {
-          if (unit.id === payload.unitId || unit._id === payload.unitId) {
-            // Unidade atual concluída
+          const isPassed = payload.score >= 70;
+
+          if (isPassed && (unit.id === payload.unitId || unit._id === payload.unitId)) {
+            // Unidade atual concluída apenas se passou
             return {
               ...unit,
               status: "completed",
@@ -85,11 +87,11 @@ export function useSavePractice() {
             };
           }
 
-          // Libera a próxima se ela estiver trancada
+          // Libera a próxima se ela estiver trancada E o usuário passou na atual
           const currentIndex = oldUnits.findIndex(
             (u: any) => u.id === payload.unitId || u._id === payload.unitId
           );
-          if (currentIndex !== -1 && index === currentIndex + 1 && unit.status === "locked") {
+          if (isPassed && currentIndex !== -1 && index === currentIndex + 1 && unit.status === "locked") {
             return { ...unit, status: "available" };
           }
 
