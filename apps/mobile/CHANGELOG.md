@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0] - 2026-04-07
+
+### Added
+- **Intelligent Autocomplete**: Implemented a keyword and operator autocomplete system for fill-in-the-blank quiz questions.
+  - Supports JavaScript and Python with context-aware suggestions (keywords and mathematical/logical operators).
+  - Horizontal suggestion bar positioned above the keyboard for optimal accessibility.
+- **Improved Success Logic**: Added a mandatory 70% accuracy threshold for lesson progression, matching backend requirements.
+  - New "Quase lá!" (Almost there) screen for scores below 70%.
+  - "Tentar Novamente" (Try Again) button to reset and replay the current quiz immediately.
+
+### Fixed
+- **Keyboard Overlap**: Wrapped practice content in `KeyboardAvoidingView` to ensure input fields and suggestions remain visible during large content lessons.
+- **Navigation Loops**: Corrected the completion navigation flow to use `router.replace`, preventing users from accidentally navigating back into finished quizzes.
+- **Home Navigation**: Standardized the back button on the Unit List screen to always return to the primary Dashboard index.
+
+### Changed
+- **Quiz UX**: Updated text inputs to disable auto-correct and auto-capitalize, providing a better experience for typing code keywords.
+- **Visual Feedback**: Refined the completion screen with dynamic icons (Trophy vs. Zap) and tailored success/fail messages.
+
+
 ## [1.3.0] - 2026-04-02
 
 - Redesenho completo da tela de Boas-Vindas com visual premium e animacoes fluidas.
