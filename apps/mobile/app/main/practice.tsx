@@ -462,12 +462,12 @@ export default function PracticePage() {
           <View style={{ flex: 1, paddingHorizontal: 10 }}>
             <ProgressComponent value={progress} />
           </View>
-          <View style={styles.heartsContainer}>
+          <View style={[styles.heartsContainer, styles.headerStatusPill]}>
             {Array.from({ length: userProfile?.maxHearts || 5 }).map((_, i) => (
               <Heart
                 key={i}
-                size={24}
-                color={i < currentHearts ? "#ff4d4d" : colors.border}
+                size={18}
+                color={i < currentHearts ? "#ff4d4d" : "rgba(255,255,255,0.3)"}
                 fill={i < currentHearts ? "#ff4d4d" : "transparent"}
               />
             ))}
@@ -736,7 +736,17 @@ const getStyles = (
       paddingVertical: 10,
     },
     backButton: { padding: 4 },
-    heartsContainer: { flexDirection: "row", gap: 6 },
+    heartsContainer: { flexDirection: "row", gap: 4 },
+    headerStatusPill: {
+      backgroundColor: "rgba(0, 0, 0, 0.15)",
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: "rgba(255, 255, 255, 0.1)",
+      alignItems: "center",
+      justifyContent: "center",
+    },
     contentContainer: {
       flexGrow: 1,
       backgroundColor: colors.background,
