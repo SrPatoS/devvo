@@ -9,6 +9,7 @@ import { configureScheduled } from "./application/node-cron/node-cron.ts";
 import { environment } from "./environment.ts";
 import { logger } from "./logger.ts";
 import { adminRouter } from "./modules/admin/admin.route.ts";
+import { rateLimitMiddleware } from "./application/middlewares/rate-limit.middleware.ts";
 import { providers } from "./providers/provider.ts";
 import { route } from "./route.ts";
 
@@ -60,6 +61,7 @@ const main = async () => {
   );
 
   errorMiddleware(server);
+  server.use("*", rateLimitMiddleware);
   server.use(apiKeyMiddleware);
 
   configureScheduled();

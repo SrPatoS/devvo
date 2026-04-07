@@ -20,8 +20,9 @@ export type DashboardStats = {
 export class AdminDashboardModuleGetStatsUseCase {
   private cache = new AdminDashboardModuleCache();
 
-  async handle(): Promise<ApiResponse<DashboardStats>> {
-    const cachedStats = await this.cache.get<DashboardStats>("stats");
+  async handle(period: string = "30d"): Promise<ApiResponse<DashboardStats>> {
+    const cacheKey = `stats:${period}`;
+    const cachedStats = await this.cache.get<DashboardStats>(cacheKey);
 
     if (cachedStats) {
       return {
@@ -32,6 +33,30 @@ export class AdminDashboardModuleGetStatsUseCase {
     }
 
     const now = DateTime.now();
+    let daysToLoop = 30;
+    let startDate: Date;
+
+    switch (period) {
+      case "24h":
+        daysToLoop = 1;
+        startDate = now.minus({ hours: 24 }).toJSDate();
+        break;
+      case "7d":
+        daysToLoop = 7;
+        startDate = now.minus({ days: 7 }).startOf("day").toJSDate();
+        break;
+      case "month":
+        const startOfMonth = now.startOf("month");
+        daysToLoop = Math.ceil(now.diff(startOfMonth, 'days').days) + 1;
+        startDate = startOfMonth.toJSDate();
+        break;
+      case "30d":
+      default:
+        daysToLoop = 30;
+        startDate = now.minus({ days: 30 }).startOf("day").toJSDate();
+        break;
+    }
+
     const todayStart = now.startOf("day").toJSDate();
     const startOfCurrentMonth = now.startOf("month").toJSDate();
     const startOfLastMonth = now
@@ -62,13 +87,10 @@ export class AdminDashboardModuleGetStatsUseCase {
       }),
     ]);
 
-    // Calcular novos usuários nos últimos 30 dias para o gráfico
-    const thirtyDaysAgo = now.minus({ days: 30 }).startOf("day").toJSDate();
-
     const dailyUsersRaw = await UserModuleModel.aggregate([
       {
         $match: {
-          createdAt: { $gte: thirtyDaysAgo },
+          createdAt: { $gte: startDate },
           isActive: true,
         },
       },
@@ -83,7 +105,7 @@ export class AdminDashboardModuleGetStatsUseCase {
 
     // Preencher dias vazios para o gráfico não ficar quebrado
     const dailyUsers: { day: string; count: number }[] = [];
-    for (let i = 29; i >= 0; i--) {
+    for (let i = daysToLoop - 1; i >= 0; i--) {
       const d = now.minus({ days: i }).toFormat("yyyy-MM-dd");
       const found = dailyUsersRaw.find((item) => item._id === d);
       dailyUsers.push({
@@ -114,7 +136,7 @@ export class AdminDashboardModuleGetStatsUseCase {
       dailyUsers,
     };
 
-    await this.cache.set("stats", stats, CacheTTL.SHORT);
+    await this.cache.set(cacheKey, stats, CacheTTL.SHORT);
 
     return {
       success: true,

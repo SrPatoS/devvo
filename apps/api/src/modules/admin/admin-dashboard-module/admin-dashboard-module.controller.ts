@@ -4,8 +4,9 @@ import { AdminDashboardModuleGetStatsUseCase } from "./use-cases/admin-dashboard
 
 export class AdminDashboardModuleController {
   async getStats(context: Context) {
+    const period = context.req.query("period") || "30d";
     const useCase = new AdminDashboardModuleGetStatsUseCase();
-    const result = await useCase.handle();
+    const result = await useCase.handle(period);
     return context.json(result);
   }
 }
