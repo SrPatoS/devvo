@@ -15,10 +15,10 @@ import { FloatingBackgroundComponent } from "@/components/ui/floating-background
 import { GoogleButtonComponent } from "@/components/ui/google-button.component";
 import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
-
 import { useLogin } from "@/hooks/use-login";
 import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
 import { useUpdatePushToken } from "@/hooks/use-user-profile";
+import { Analytics } from "@/libs/analytics";
 
 const loginSchema = z.object({
   email: z.string({ message: "E-mail inválido" }).email("E-mail inválido"),
@@ -52,7 +52,11 @@ export default function LoginScreen() {
       .then(() => {
         onSuccessLogin();
       })
-      .catch(() => {});
+      .catch((err) => {
+        Analytics.logEvent("login_error", {
+          error_message: err?.response?.data?.message || err?.message,
+        });
+      });
   };
 
   const { mutate: updatePushToken } = useUpdatePushToken();

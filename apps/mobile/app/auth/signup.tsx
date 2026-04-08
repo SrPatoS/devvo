@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input.component";
 import { LogoComponent } from "@/components/ui/logo.component";
 
 import { useSignup } from "@/hooks/use-signup";
+import { Analytics } from "@/libs/analytics";
 
 const signupSchema = z.object({
   name: z.string({ message: "Nome inválido" }).min(3, "Nome inválido"),
@@ -66,6 +67,11 @@ export default function SignupScreen() {
       {
         onSuccess: () => {
           router.push("/auth/difficulty-selection");
+        },
+        onError: (err: any) => {
+          Analytics.logEvent("sign_up_error", {
+            error_message: err?.response?.data?.message || err?.message,
+          });
         },
       }
     );
