@@ -39,4 +39,6 @@ export const environment = {
   r2PublicUrl: process.env.R2_PUBLIC_URL ?? "",
   rateLimitPoints: parseInt(process.env.RATE_LIMIT_POINTS ?? "100"),
   rateLimitDuration: parseInt(process.env.RATE_LIMIT_DURATION ?? "60"),
+  ollamaUrl: process.env.OLLAMA_URL ?? "http://localhost:11434",
+  ollamaModel: process.env.OLLAMA_MODEL ?? "qwen2.5-coder",
 };

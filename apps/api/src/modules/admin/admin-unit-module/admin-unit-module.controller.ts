@@ -35,7 +35,14 @@ export class AdminUnitModuleController {
   async validateAI(c: Context) {
     const useCase = new AdminUnitModuleValidateAIUseCase();
     const id = c.req.param("id");
-    const result = await useCase.handle(id);
+    let useOllama = false;
+    try {
+      const body = await c.req.json();
+      useOllama = !!body.useOllama;
+    } catch (e) {
+      // Body might be empty
+    }
+    const result = await useCase.handle(id, useOllama);
     return c.json(result);
   }
 
