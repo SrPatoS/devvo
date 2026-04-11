@@ -19,21 +19,18 @@ if (Test-Path "google-services.json") {
 }
 
 # 4. Run Gradle Build
-Write-Host "Starting Gradle Build (APK)..." -ForegroundColor Yellow
+Write-Host "Starting Gradle Build (AAB - Production Bundle)..." -ForegroundColor Yellow
 cd android
 
-# If you have the environment variables set, you can use them. 
-# Otherwise, this will attempt a release build.
-# Note: Ensure you have ANDROID_HOME and JAVA_HOME set in your system.
-
-./gradlew assembleRelease
+# Exact same command as GitHub Actions for store-ready bundle
+./gradlew bundleRelease
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host "--- Build Success! ---" -ForegroundColor Green
-    $OUT_PATH = "app/build/outputs/apk/release/"
-    Write-Host "Your APK is located at: android/$OUT_PATH" -ForegroundColor Cyan
+    $OUT_PATH = "app\build\outputs\bundle\release\"
+    Write-Host "Your AAB (Bundle) is located at: android\$OUT_PATH" -ForegroundColor Cyan
     # Open folder
-    explorer.exe "app\build\outputs\apk\release\"
+    explorer.exe "app\build\outputs\bundle\release\"
 } else {
     Write-Host "--- Build Failed! Check the logs above. ---" -ForegroundColor Red
 }
