@@ -39,6 +39,7 @@ import { AltButtonComponent } from "@/components/ui/alt-button.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
 import { useErrorReporting } from "@/hooks/use-error-reporting";
+import { useAudio } from "@/hooks/use-audio";
 // Add ColorHelper
 
 import { Lesson } from "@/hooks/use-lesson-by-unit";
@@ -61,6 +62,7 @@ export default function PracticePage() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = getStyles(colors, unitData.color, insets);
+  const { playWin, playDefeat } = useAudio();
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -296,7 +298,9 @@ export default function PracticePage() {
 
     if (isCorrect) {
       setScore((prev) => prev + pointsPerQuestion);
+      playWin();
     } else {
+      playDefeat();
       const newHearts = Math.max(0, currentHearts - 1);
       setHearts(newHearts);
       

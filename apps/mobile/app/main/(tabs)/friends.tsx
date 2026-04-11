@@ -336,12 +336,15 @@ export default function FriendsScreen() {
             }
             ListEmptyComponent={
               <View style={styles.emptyState}>
-                <Users size={48} color={colors.border} />
+                <View style={styles.emptyStateIconContainer}>
+                  <Users size={32} color={colors.text} opacity={0.4} />
+                </View>
                 <Text style={styles.emptyText}>Você ainda não tem amigos.</Text>
                 <TouchableOpacity
                   style={styles.ctaButton}
                   onPress={() => setActiveTab("add")}
                 >
+                  <Search size={18} color="white" />
                   <Text style={styles.ctaText}>Encontrar amigos</Text>
                 </TouchableOpacity>
               </View>
@@ -374,13 +377,18 @@ export default function FriendsScreen() {
                 ListEmptyComponent={
                   searchQuery.length > 0 ? (
                     <View style={styles.emptyState}>
+                      <View style={styles.emptyStateIconContainer}>
+                        <Search size={32} color={colors.text} opacity={0.4} />
+                      </View>
                       <Text style={styles.emptyText}>
                         Nenhum usuário encontrado.
                       </Text>
                     </View>
                   ) : (
                     <View style={styles.emptyState}>
-                      <Search size={48} color={colors.border} />
+                      <View style={styles.emptyStateIconContainer}>
+                         <Users size={32} color={colors.text} opacity={0.4} />
+                      </View>
                       <Text style={styles.emptyText}>
                         Digite para buscar usuários.
                       </Text>
@@ -407,7 +415,9 @@ export default function FriendsScreen() {
             }
             ListEmptyComponent={
               <View style={styles.emptyState}>
-                <Bell size={48} color={colors.border} />
+                <View style={styles.emptyStateIconContainer}>
+                   <Bell size={32} color={colors.text} opacity={0.4} />
+                </View>
                 <Text style={styles.emptyText}>
                   Nenhuma solicitação pendente.
                 </Text>
@@ -455,9 +465,10 @@ const getStyles = (colors: any) =>
       paddingBottom: 10,
     },
     headerTitle: {
-      fontSize: 28,
+      fontSize: 32,
       fontFamily: "SpaceGroteskBold",
       color: colors.text,
+      letterSpacing: -1,
     },
     headerSubtitle: {
       fontSize: 16,
@@ -468,11 +479,11 @@ const getStyles = (colors: any) =>
     },
     tabsContainer: {
       flexDirection: "row",
-      backgroundColor: colors.card,
+      backgroundColor: colors.background,
       marginHorizontal: 16,
       marginTop: 10,
-      borderRadius: 16,
-      padding: 4,
+      borderRadius: 20,
+      padding: 6,
       borderWidth: 1,
       borderColor: colors.border,
     },
@@ -481,10 +492,17 @@ const getStyles = (colors: any) =>
       alignItems: "center",
       justifyContent: "center",
       paddingVertical: 12,
-      borderRadius: 12,
+      borderRadius: 14,
     },
     activeTabButton: {
-      backgroundColor: colors.background,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.15,
+      shadowRadius: 6,
+      elevation: 4,
     },
     tabLabel: {
       fontSize: 10,
@@ -525,7 +543,7 @@ const getStyles = (colors: any) =>
       alignItems: "center",
       backgroundColor: colors.card,
       padding: 16,
-      borderRadius: 16,
+      borderRadius: 20,
       marginBottom: 12,
       borderWidth: 1,
       borderColor: colors.border,
@@ -560,11 +578,11 @@ const getStyles = (colors: any) =>
     searchContainer: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.card,
+      backgroundColor: colors.background,
       margin: 16,
       paddingHorizontal: 16,
-      borderRadius: 12,
-      height: 50,
+      borderRadius: 16,
+      height: 56,
       borderWidth: 1,
       borderColor: colors.border,
     },
@@ -599,7 +617,7 @@ const getStyles = (colors: any) =>
     requestCard: {
       backgroundColor: colors.card,
       padding: 16,
-      borderRadius: 16,
+      borderRadius: 20,
       marginBottom: 12,
       borderWidth: 1,
       borderColor: colors.border,
@@ -643,7 +661,7 @@ const getStyles = (colors: any) =>
       alignItems: "center",
       backgroundColor: colors.card,
       padding: 16,
-      borderRadius: 16,
+      borderRadius: 20,
       marginBottom: 12,
       borderLeftWidth: 4,
       borderLeftColor: "transparent",
@@ -678,20 +696,36 @@ const getStyles = (colors: any) =>
       justifyContent: "center",
       padding: 40,
     },
+    emptyStateIconContainer: {
+      width: 80,
+      height: 80,
+      borderRadius: 40,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 20,
+    },
     emptyText: {
       fontSize: 16,
       color: colors.text,
       opacity: 0.5,
-      marginTop: 16,
+      marginTop: 8,
       textAlign: "center",
       fontFamily: "InterRegular",
     },
     ctaButton: {
-      marginTop: 20,
+      marginTop: 30,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
       backgroundColor: colors.primary,
-      paddingHorizontal: 20,
-      paddingVertical: 10,
-      borderRadius: 20,
+      paddingHorizontal: 24,
+      paddingVertical: 14,
+      borderRadius: 30,
+      borderWidth: 1,
+      borderColor: "rgba(255,255,255,0.2)"
     },
     ctaText: {
       color: "white",

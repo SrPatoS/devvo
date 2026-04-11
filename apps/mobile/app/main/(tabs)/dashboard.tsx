@@ -9,6 +9,9 @@ import {
   TouchableOpacity,
   View,
   Animated,
+  LayoutAnimation,
+  NativeSyntheticEvent,
+  NativeScrollEvent
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -37,7 +40,7 @@ const DailySummary = () => {
   const progress = Math.min(100, Math.round((completed / goal) * 100));
 
   return (
-    <View style={{ paddingHorizontal: 40, marginBottom: 30, marginTop: 10, alignItems: 'center' }}>
+    <View style={{ paddingHorizontal: 50, marginBottom: 10, marginTop: 10, alignItems: 'center' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
         <Target color="#FF9500" size={16} />
         <Text style={{ fontSize: 12, fontFamily: "SpaceGroteskBold", color: colors.text, opacity: 0.8, textTransform: 'uppercase', letterSpacing: 1 }}>
@@ -64,6 +67,61 @@ export default function Modules() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showTrackList, setShowTrackList] = useState(false);
   const [selectedLanguageId, setSelectedLanguageId] = useState<string | null>(null);
+
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const lastOffsetY = useRef(0);
+  const hideTimer = useRef<any>(null);
+  const summaryAnim = useRef(new Animated.Value(1)).current;
+
+  const expandHeader = useCallback(() => {
+    if (isCollapsed) {
+      setIsCollapsed(false);
+      Animated.spring(summaryAnim, {
+        toValue: 1,
+        friction: 8,
+        useNativeDriver: false,
+      }).start();
+    }
+    resetHideTimer();
+  }, [isCollapsed, summaryAnim]);
+
+  const collapseHeader = useCallback(() => {
+    if (!isCollapsed) {
+      setIsCollapsed(true);
+      Animated.timing(summaryAnim, {
+        toValue: 0,
+        duration: 250,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [isCollapsed, summaryAnim]);
+
+  const resetHideTimer = useCallback(() => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => {
+      collapseHeader();
+    }, 4000);
+  }, [collapseHeader]);
+
+  useEffect(() => {
+    resetHideTimer();
+    return () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    };
+  }, [resetHideTimer]);
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+
+    if (offsetY < lastOffsetY.current - 10 || offsetY <= 0) {
+      expandHeader();
+    } else if (offsetY > lastOffsetY.current + 10 && offsetY > 50) {
+      collapseHeader();
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    }
+
+    lastOffsetY.current = offsetY;
+  };
 
   const { data: requestImpulse } = useImpulse();
   const [showStreakPopup, setShowStreakPopup] = useState(false);
@@ -260,30 +318,39 @@ export default function Modules() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ backgroundColor: colors.background, zIndex: 10, paddingBottom: 10 }}>
+        <View style={{ paddingHorizontal: 20 }}>
+          <HeaderComponent
+            hideSubtitle
+            leftComponent={
+              <TouchableOpacity
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 }}
+                onPress={() => setShowTrackList(true)}
+              >
+                <IconComponent icon={activeLanguage?.icon || "Code"} size={22} color={activeLanguage?.color || colors.text} />
+                <Text style={{ fontSize: 18, fontFamily: "SpaceGroteskBold", color: activeLanguage?.color || colors.text }}>{activeLanguage?.name || "Trilha"}</Text>
+                <ChevronDown color={colors.text} size={18} opacity={0.5} />
+              </TouchableOpacity>
+            }
+          />
+        </View>
+        <Animated.View style={{
+          height: summaryAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }),
+          opacity: summaryAnim,
+          overflow: 'hidden'
+        }}>
+          <DailySummary />
+        </Animated.View>
+      </View>
+
       <FlashList
         ref={pathListRef}
         data={unitList}
         renderItem={renderPathNode}
         estimatedItemSize={180}
         keyExtractor={(item) => item.id}
-        ListHeaderComponent={
-          <>
-            <HeaderComponent
-              hideSubtitle
-              leftComponent={
-                <TouchableOpacity
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 }}
-                  onPress={() => setShowTrackList(true)}
-                >
-                  <IconComponent icon={activeLanguage?.icon || "Code"} size={22} color={activeLanguage?.color || colors.text} />
-                  <Text style={{ fontSize: 18, fontFamily: "SpaceGroteskBold", color: activeLanguage?.color || colors.text }}>{activeLanguage?.name || "Trilha"}</Text>
-                  <ChevronDown color={colors.text} size={18} opacity={0.5} />
-                </TouchableOpacity>
-              }
-            />
-            <DailySummary />
-          </>
-        }
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         ListFooterComponent={<View style={{ height: 120 }} />}
         contentContainerStyle={[styles.listContainer, { paddingTop: 0 }]}
         showsVerticalScrollIndicator={false}
@@ -329,7 +396,7 @@ export default function Modules() {
           alignSelf: 'center',
           backgroundColor: colors.card,
           paddingVertical: 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: 30,
           borderRadius: 30,
           borderWidth: 1,
           borderColor: '#FF9500',
