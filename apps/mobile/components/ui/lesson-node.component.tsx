@@ -24,6 +24,8 @@ const getXOffset = (idx: number) => {
 
 const ITEM_HEIGHT = 180; // Total height between node centers
 
+import Animated, { FadeInRight } from "react-native-reanimated";
+
 export const LessonNodeComponent: React.FC<LessonNodeProps> = ({
   unit,
   onPress,

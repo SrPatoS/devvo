@@ -12,7 +12,6 @@ import {
 import React, { useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
   RefreshControl,
   StyleSheet,
   Text,
@@ -24,6 +23,9 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import * as Haptics from "expo-haptics";
+import Animated, { FadeInRight, Layout } from "react-native-reanimated";
+import { FlashList } from "@shopify/flash-list";
 
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -131,97 +133,118 @@ export default function FriendsScreen() {
     </TouchableOpacity>
   );
 
-  const renderFriendItem = ({ item }: { item: Friend }) => (
-    <TouchableOpacity
-      style={styles.friendCard}
-      onPress={() => router.push(`/main/friend-profile/${item.id}`)}
-    >
-      <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
-      <View style={styles.friendInfo}>
-        <Text style={styles.friendName}>{item.name}</Text>
-        <Text style={styles.friendLevel}>
-          Nível {item.level} • {item.levelTitle || "Iniciante"}
-        </Text>
-        <Text style={styles.friendLeague}>
-          {item.leagueTitle || "Sem Liga"}
-        </Text>
-      </View>
-      <ChevronRight size={20} color={colors.text} style={{ opacity: 0.5 }} />
-    </TouchableOpacity>
-  );
-
-  const renderSearchItem = ({ item }: { item: SearchUser }) => (
-    <TouchableOpacity
-      style={styles.friendCard}
-      onPress={() => router.push(`/main/friend-profile/${item.id}`)}
-      activeOpacity={0.7}
-    >
-      <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
-      <View style={styles.friendInfo}>
-        <Text style={styles.friendName}>{item.name}</Text>
-        <Text style={styles.friendLevel}>@{item.username || "user"}</Text>
-      </View>
-      {item.friendshipStatus === "none" && (
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => handleSendRequest(item.id)}
-          disabled={sendRequestMutation.isPending}
-        >
-          {sendRequestMutation.isPending ? (
-            <ActivityIndicator size="small" color="white" />
-          ) : (
-            <UserPlus size={18} color="white" />
-          )}
-        </TouchableOpacity>
-      )}
-      {item.friendshipStatus === "pending" && (
-        <View style={styles.statusBadge}>
-          <Text style={styles.statusText}>
-            {item.isRequester ? "Pendente" : "Recebido"}
+  const renderFriendItem = ({ item, index }: { item: Friend; index: number }) => (
+    <Animated.View entering={FadeInRight.delay((index % 10) * 50).duration(400)} layout={Layout.springify()}>
+      <TouchableOpacity
+        style={styles.friendCard}
+        onPress={() => {
+          try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } catch(e) {}
+          router.push(`/main/friend-profile/${item.id}`);
+        }}
+      >
+        <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
+        <View style={styles.friendInfo}>
+          <Text style={styles.friendName}>{item.name}</Text>
+          <Text style={styles.friendLevel}>
+            Nível {item.level} • {item.levelTitle || "Iniciante"}
+          </Text>
+          <Text style={styles.friendLeague}>
+            {item.leagueTitle || "Sem Liga"}
           </Text>
         </View>
-      )}
-      {item.friendshipStatus === "friends" && (
-        <View style={[styles.statusBadge, { backgroundColor: "#4CAF50" }]}>
-          <Text style={styles.statusText}>Amigos</Text>
-        </View>
-      )}
-    </TouchableOpacity>
+        <ChevronRight size={20} color={colors.text} style={{ opacity: 0.5 }} />
+      </TouchableOpacity>
+    </Animated.View>
   );
 
-  const renderRequestItem = ({ item }: { item: PendingRequest }) => (
-    <View style={styles.requestCard}>
+  const renderSearchItem = ({ item, index }: { item: SearchUser; index: number }) => (
+    <Animated.View entering={FadeInRight.delay((index % 8) * 40).duration(400)} layout={Layout.springify()}>
       <TouchableOpacity
-        style={styles.requestHeader}
-        onPress={() => router.push(`/main/friend-profile/${item.requesterId}`)}
+        style={styles.friendCard}
+        onPress={() => {
+          try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } catch(e) {}
+          router.push(`/main/friend-profile/${item.id}`);
+        }}
         activeOpacity={0.7}
       >
-        <Image
-          source={{ uri: item.requesterProfilePicture }}
-          style={styles.avatar}
-        />
+        <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
         <View style={styles.friendInfo}>
-          <Text style={styles.friendName}>{item.requesterName}</Text>
-          <Text style={styles.friendLevel}>Nível {item.requesterLevel}</Text>
+          <Text style={styles.friendName}>{item.name}</Text>
+          <Text style={styles.friendLevel}>@{item.username || "user"}</Text>
         </View>
+        {item.friendshipStatus === "none" && (
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={() => {
+              try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); } catch(e) {}
+              handleSendRequest(item.id);
+            }}
+            disabled={sendRequestMutation.isPending}
+          >
+            {sendRequestMutation.isPending ? (
+              <ActivityIndicator size="small" color="white" />
+            ) : (
+              <UserPlus size={18} color="white" />
+            )}
+          </TouchableOpacity>
+        )}
+        {item.friendshipStatus === "pending" && (
+          <View style={styles.statusBadge}>
+            <Text style={styles.statusText}>
+              {item.isRequester ? "Pendente" : "Recebido"}
+            </Text>
+          </View>
+        )}
+        {item.friendshipStatus === "friends" && (
+          <View style={[styles.statusBadge, { backgroundColor: "#4CAF50" }]}>
+            <Text style={styles.statusText}>Amigos</Text>
+          </View>
+        )}
       </TouchableOpacity>
-      <View style={styles.requestActions}>
+    </Animated.View>
+  );
+
+  const renderRequestItem = ({ item, index }: { item: PendingRequest; index: number }) => (
+    <Animated.View entering={FadeInRight.delay((index % 6) * 50).duration(400)} layout={Layout.springify()}>
+      <View style={styles.requestCard}>
         <TouchableOpacity
-          style={[styles.actionButton, styles.rejectButton]}
-          onPress={() => handleRejectRequest(item.id)}
+          style={styles.requestHeader}
+          onPress={() => router.push(`/main/friend-profile/${item.requesterId}`)}
+          activeOpacity={0.7}
         >
-          <X size={20} color="#FF5252" />
-          <Text style={styles.rejectText}>Recusar</Text>
+          <Image
+            source={{ uri: item.requesterProfilePicture }}
+            style={styles.avatar}
+          />
+          <View style={styles.friendInfo}>
+            <Text style={styles.friendName}>{item.requesterName}</Text>
+            <Text style={styles.friendLevel}>Nível {item.requesterLevel}</Text>
+          </View>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.actionButton, styles.acceptButton]}
-          onPress={() => handleAcceptRequest(item.id)}
-        >
-          <Check size={20} color="white" />
-          <Text style={styles.acceptText}>Aceitar</Text>
-        </TouchableOpacity>
+        <View style={styles.requestActions}>
+          <TouchableOpacity
+            style={[styles.actionButton, styles.rejectButton]}
+            onPress={() => {
+              try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); } catch(e) {}
+              handleRejectRequest(item.id);
+            }}
+          >
+            <X size={20} color="#FF5252" />
+            <Text style={styles.rejectText}>Recusar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.actionButton, styles.acceptButton]}
+            onPress={() => {
+              try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); } catch(e) {}
+              handleAcceptRequest(item.id);
+            }}
+          >
+            <Check size={20} color="white" />
+            <Text style={styles.acceptText}>Aceitar</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
+    </Animated.View>
   );
 
   const renderRankingItem = ({
@@ -231,47 +254,51 @@ export default function FriendsScreen() {
     item: FriendRanking;
     index: number;
   }) => (
-    <TouchableOpacity
-      style={[styles.rankingCard, item.isCurrentUser && styles.currentUserCard]}
-      onPress={() => router.push(`/main/friend-profile/${item.id}`)}
-      activeOpacity={0.7}
-    >
-      <View style={styles.rankPosition}>
-        {index < 3 ? (
-          <Trophy
-            size={24}
-            color={
-              index === 0 ? "#FFD700" : index === 1 ? "#C0C0C0" : "#CD7F32"
-            }
-          />
-        ) : (
-          <Text style={styles.rankNumber}>#{item.rank}</Text>
-        )}
-      </View>
-      <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
-      <View style={styles.friendInfo}>
-        <Text
-          style={[
-            styles.friendName,
-            item.isCurrentUser && styles.currentUserName,
-          ]}
-        >
-          {item.name} {item.isCurrentUser && "(Você)"}
-        </Text>
-        <Text
-          style={[
-            styles.friendLevel,
-            item.isCurrentUser && styles.currentUserText,
-          ]}
-        >
-          {item.xp} XP
-        </Text>
-      </View>
-    </TouchableOpacity>
+    <Animated.View entering={FadeInRight.delay((index % 10) * 50).duration(400)} layout={Layout.springify()}>
+      <TouchableOpacity
+        style={[styles.rankingCard, item.isCurrentUser && styles.currentUserCard]}
+        onPress={() => {
+          try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } catch(e) {}
+          router.push(`/main/friend-profile/${item.id}`);
+        }}
+        activeOpacity={0.7}
+      >
+        <View style={styles.rankPosition}>
+          {index < 3 ? (
+            <Trophy
+              size={24}
+              color={
+                index === 0 ? "#FFD700" : index === 1 ? "#C0C0C0" : "#CD7F32"
+              }
+            />
+          ) : (
+            <Text style={styles.rankNumber}>#{item.rank}</Text>
+          )}
+        </View>
+        <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
+        <View style={styles.friendInfo}>
+          <Text
+            style={[
+              styles.friendName,
+              item.isCurrentUser && styles.currentUserName,
+            ]}
+          >
+            {item.name} {item.isCurrentUser && "(Você)"}
+          </Text>
+          <Text
+            style={[
+              styles.friendLevel,
+              item.isCurrentUser && styles.currentUserText,
+            ]}
+          >
+            {item.xp} XP
+          </Text>
+        </View>
+      </TouchableOpacity>
+    </Animated.View>
   );
 
   const insets = useSafeAreaInsets();
-  // ... other code
 
   const contentContainerStyle = [
     styles.listContent,
@@ -322,10 +349,11 @@ export default function FriendsScreen() {
 
       <View style={styles.content}>
         {activeTab === "friends" && (
-          <FlatList
-            data={friends}
+          <FlashList
+            data={friends as any}
             renderItem={renderFriendItem}
-            keyExtractor={(item) => item.id}
+            estimatedItemSize={82}
+            keyExtractor={(item: any) => item.id}
             contentContainerStyle={contentContainerStyle}
             refreshControl={
               <RefreshControl
@@ -369,10 +397,11 @@ export default function FriendsScreen() {
                 <ActivityIndicator size="large" color={colors.primary} />
               </View>
             ) : (
-              <FlatList
-                data={searchResults}
+              <FlashList
+                data={searchResults as any}
                 renderItem={renderSearchItem}
-                keyExtractor={(item) => item.id}
+                estimatedItemSize={82}
+                keyExtractor={(item: any) => item.id}
                 contentContainerStyle={contentContainerStyle}
                 ListEmptyComponent={
                   searchQuery.length > 0 ? (
@@ -387,7 +416,7 @@ export default function FriendsScreen() {
                   ) : (
                     <View style={styles.emptyState}>
                       <View style={styles.emptyStateIconContainer}>
-                         <Users size={32} color={colors.text} opacity={0.4} />
+                        <Users size={32} color={colors.text} opacity={0.4} />
                       </View>
                       <Text style={styles.emptyText}>
                         Digite para buscar usuários.
@@ -401,10 +430,11 @@ export default function FriendsScreen() {
         )}
 
         {activeTab === "requests" && (
-          <FlatList
-            data={pendingRequests}
+          <FlashList
+            data={pendingRequests as any}
             renderItem={renderRequestItem}
-            keyExtractor={(item) => item.id}
+            estimatedItemSize={140}
+            keyExtractor={(item: any) => item.id}
             contentContainerStyle={contentContainerStyle}
             refreshControl={
               <RefreshControl
@@ -427,10 +457,11 @@ export default function FriendsScreen() {
         )}
 
         {activeTab === "ranking" && (
-          <FlatList
-            data={ranking}
+          <FlashList
+            data={ranking as any}
             renderItem={renderRankingItem}
-            keyExtractor={(item) => item.id}
+            estimatedItemSize={82}
+            keyExtractor={(item: any) => item.id}
             contentContainerStyle={contentContainerStyle}
             refreshControl={
               <RefreshControl

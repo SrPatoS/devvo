@@ -4,7 +4,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import React, { useCallback, useState, useMemo, useRef, useEffect } from "react";
 import {
-  FlatList,
   RefreshControl,
   StyleSheet,
   Text,
@@ -12,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
+import { FlashList } from "@shopify/flash-list";
 
 import { LessonNodeComponent } from "@/components/ui/lesson-node.component";
 import { Unit, useUnit } from "@/hooks/use-unit";
@@ -26,7 +25,7 @@ export default function UnitListScreen() {
   const styles = getStyles(colors);
   const insets = useSafeAreaInsets();
   
-  const flatListRef = useRef<FlatList>(null);
+  const flashListRef = useRef<any>(null);
   const [hasScrolled, setHasScrolled] = useState(false);
 
   useEffect(() => {
@@ -38,7 +37,7 @@ export default function UnitListScreen() {
 
       if (currentIndex !== -1) {
         setTimeout(() => {
-          flatListRef.current?.scrollToIndex({
+          flashListRef.current?.scrollToIndex({
             index: currentIndex,
             animated: true,
             viewPosition: 0.5, // Centraliza o item na tela
@@ -107,17 +106,18 @@ export default function UnitListScreen() {
         </View>
       </View>
       
-      <FlatList
-        ref={flatListRef}
+      <FlashList
+        ref={flashListRef}
         data={unitList}
         renderItem={renderModule}
+        estimatedItemSize={180}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[styles.listContainer, { paddingTop: 10, paddingBottom: 100 }]}
         showsVerticalScrollIndicator={false}
         onScrollToIndexFailed={(info) => {
           // Fallback caso o index não esteja renderizado ainda
           setTimeout(() => {
-            flatListRef.current?.scrollToIndex({
+            flashListRef.current?.scrollToIndex({
               index: info.index,
               animated: true,
               viewPosition: 0.5,

@@ -3,13 +3,14 @@ import { ChevronLeft } from "lucide-react-native";
 import React from "react";
 import {
   Dimensions,
-  FlatList,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FlashList } from "@shopify/flash-list";
+import Animated, { FadeInRight } from "react-native-reanimated";
 
 import { useRouter } from "expo-router";
 
@@ -34,11 +35,11 @@ export default function AchievementsScreen() {
         <View style={{ width: 24 }} />
       </View>
 
-      <FlatList
-        data={achievements}
+      <FlashList
+        data={achievements as any}
         numColumns={3}
+        estimatedItemSize={120}
         contentContainerStyle={styles.listContent}
-        columnWrapperStyle={styles.columnWrapper}
         keyExtractor={(_, index) => index.toString()}
         ListEmptyComponent={
           !isLoading ? (
@@ -49,13 +50,16 @@ export default function AchievementsScreen() {
             </View>
           ) : null
         }
-        renderItem={({ item }) => (
-          <View style={styles.achievementCard}>
+        renderItem={({ item, index }) => (
+          <Animated.View 
+            entering={FadeInRight.delay((index % 12) * 50).duration(400)}
+            style={styles.achievementCard}
+          >
             <View style={styles.achievementIconContainer}>
               <IconComponent icon={item.icon} color="#FFD700" size={24} />
             </View>
             <Text style={styles.achievementLabel}>{item.name}</Text>
-          </View>
+          </Animated.View>
         )}
       />
     </SafeAreaView>
@@ -86,10 +90,7 @@ const getStyles = (colors: any) =>
       color: colors.text,
     },
     listContent: {
-      padding: 20,
-    },
-    columnWrapper: {
-      gap: 12,
+      padding: 10,
     },
     emptyContainer: {
         flex: 1,
@@ -104,7 +105,7 @@ const getStyles = (colors: any) =>
         fontFamily: "InterRegular",
     },
     achievementCard: {
-      width: (width - 40 - 24) / 3, // (ScreenWidth - PaddingHorizontal - Gaps) / Columns
+      width: (width - 20 - 24) / 3, // (ScreenWidth - PaddingHorizontal - Gaps) / Columns
       aspectRatio: 0.85,
       backgroundColor: colors.background,
       borderRadius: 16,
@@ -113,7 +114,7 @@ const getStyles = (colors: any) =>
       justifyContent: "center",
       alignItems: "center",
       padding: 10,
-      marginBottom: 12,
+      margin: 4,
     },
     achievementIconContainer: {
       width: 46,

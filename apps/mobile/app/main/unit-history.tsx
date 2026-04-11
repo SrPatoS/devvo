@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
-  FlatList,
   TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,6 +12,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, CheckCircle2, Code2 } from "lucide-react-native";
 import api from "@/libs/axios";
 import { useTheme } from "@react-navigation/native";
+import { FlashList } from "@shopify/flash-list";
+import Animated, { FadeInRight } from "react-native-reanimated";
 
 interface UnitHistoryItem {
   _id: string;
@@ -41,7 +42,7 @@ export default function UnitHistoryScreen() {
   const styles = getStyles(colors);
   const [page, setPage] = React.useState(1);
   const [allUnits, setAllUnits] = React.useState<UnitHistoryItem[]>([]);
-  const { data, isLoading, isFetching } = useUnitHistory(page, 10);
+  const { data, isLoading, isFetching } = useUnitHistory(page, 15);
 
   React.useEffect(() => {
     if (data?.data) {
@@ -91,10 +92,11 @@ export default function UnitHistoryScreen() {
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : (
-        <FlatList
-          data={allUnits}
+        <FlashList
+          data={allUnits as any}
           renderItem={renderItem}
-          keyExtractor={(item) => item._id}
+          estimatedItemSize={100}
+          keyExtractor={(item: any) => item._id}
           contentContainerStyle={styles.listContent}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.5}
@@ -134,7 +136,7 @@ const getStyles = (colors: any) =>
     },
     headerTitle: {
       fontSize: 20,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
     },
     loadingContainer: {
@@ -150,8 +152,10 @@ const getStyles = (colors: any) =>
       alignItems: "center",
       backgroundColor: colors.card,
       padding: 16,
-      borderRadius: 12,
+      borderRadius: 16,
       marginBottom: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
     },
     iconContainer: {
       width: 48,
@@ -166,7 +170,7 @@ const getStyles = (colors: any) =>
     },
     cardTitle: {
       fontSize: 16,
-      fontWeight: "bold",
+      fontFamily: "SpaceGroteskBold",
       color: colors.text,
       marginBottom: 4,
     },
@@ -175,11 +179,13 @@ const getStyles = (colors: any) =>
       color: colors.text,
       opacity: 0.7,
       marginBottom: 4,
+      fontFamily: "InterMedium",
     },
     dateText: {
       fontSize: 10,
       color: colors.text,
       opacity: 0.5,
+      fontFamily: "InterRegular",
     },
     emptyContainer: {
       alignItems: "center",
@@ -189,5 +195,6 @@ const getStyles = (colors: any) =>
       color: colors.text,
       opacity: 0.5,
       fontSize: 16,
+      fontFamily: "InterRegular",
     },
   });

@@ -19,6 +19,7 @@ import {
   ActivityIndicator,
   RefreshControl
 } from "react-native";
+import Animated, { FadeInRight } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Skeleton } from "@/components/ui/skeleton.component";
@@ -287,17 +288,18 @@ export default function StoreScreen() {
                 <Skeleton width="100%" height={80} borderRadius={16} />
              </View>
           ) : (
-            consumables.map(item => (
-              <StoreItemCard 
-                key={item._id}
-                item={item}
-                onPurchase={() => handlePurchase(item)}
-                onSelect={() => {}}
-                isOwned={isItemOwned(item._id)}
-                isActive={false}
-                ownedCount={getItemCount(item._id)}
-                isPurchasing={purchasingId === item._id}
-              />
+            consumables.map((item, index) => (
+              <Animated.View key={item._id} entering={FadeInRight.delay((index % 8) * 50).duration(400)}>
+                <StoreItemCard 
+                  item={item}
+                  onPurchase={() => handlePurchase(item)}
+                  onSelect={() => {}}
+                  isOwned={isItemOwned(item._id)}
+                  isActive={false}
+                  ownedCount={getItemCount(item._id)}
+                  isPurchasing={purchasingId === item._id}
+                />
+              </Animated.View>
             ))
           )}
         </View>
@@ -311,17 +313,18 @@ export default function StoreScreen() {
                 <Skeleton width="100%" height={80} borderRadius={16} />
              </View>
           ) : (
-            themes.map(item => (
-              <StoreItemCard 
-                key={item._id}
-                item={item}
-                onPurchase={() => handlePurchase(item)}
-                onSelect={() => handleSetTheme(item)}
-                isOwned={isItemOwned(item._id)}
-                isActive={isThemeActive(item._id)}
-                ownedCount={1}
-                isPurchasing={purchasingId === item._id}
-              />
+            themes.map((item, index) => (
+              <Animated.View key={item._id} entering={FadeInRight.delay(((index + consumables.length) % 8) * 50).duration(400)}>
+                <StoreItemCard 
+                  item={item}
+                  onPurchase={() => handlePurchase(item)}
+                  onSelect={() => handleSetTheme(item)}
+                  isOwned={isItemOwned(item._id)}
+                  isActive={isThemeActive(item._id)}
+                  ownedCount={1}
+                  isPurchasing={purchasingId === item._id}
+                />
+              </Animated.View>
             ))
           )}
         </View>

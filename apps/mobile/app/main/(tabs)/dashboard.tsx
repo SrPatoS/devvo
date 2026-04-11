@@ -8,12 +8,14 @@ import {
   Text,
   TouchableOpacity,
   View,
-  Animated,
+  Animated as RNAnimated,
   LayoutAnimation,
   NativeSyntheticEvent,
   NativeScrollEvent
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Haptics from "expo-haptics";
+import Animated, { FadeInRight } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 
 import { HeaderComponent } from "@/components/ui/header.component";
@@ -72,12 +74,12 @@ export default function Modules() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const lastOffsetY = useRef(0);
   const hideTimer = useRef<any>(null);
-  const summaryAnim = useRef(new Animated.Value(1)).current;
+  const summaryAnim = useRef(new RNAnimated.Value(1)).current;
 
   const expandHeader = useCallback(() => {
     if (isCollapsed) {
       setIsCollapsed(false);
-      Animated.spring(summaryAnim, {
+      RNAnimated.spring(summaryAnim, {
         toValue: 1,
         friction: 8,
         useNativeDriver: false,
@@ -89,7 +91,7 @@ export default function Modules() {
   const collapseHeader = useCallback(() => {
     if (!isCollapsed) {
       setIsCollapsed(true);
-      Animated.timing(summaryAnim, {
+      RNAnimated.timing(summaryAnim, {
         toValue: 0,
         duration: 250,
         useNativeDriver: false,
@@ -127,21 +129,21 @@ export default function Modules() {
   const { data: requestImpulse } = useImpulse();
   const [showStreakPopup, setShowStreakPopup] = useState(false);
   const hasShownPopupRef = useRef(false);
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new RNAnimated.Value(0)).current;
 
   useEffect(() => {
     if (requestImpulse !== undefined && !hasShownPopupRef.current) {
       hasShownPopupRef.current = true;
       setShowStreakPopup(true);
 
-      Animated.timing(fadeAnim, {
+      RNAnimated.timing(fadeAnim, {
         toValue: 1,
         duration: 400,
         useNativeDriver: true,
       }).start();
 
       const timer = setTimeout(() => {
-        Animated.timing(fadeAnim, {
+        RNAnimated.timing(fadeAnim, {
           toValue: 0,
           duration: 500,
           useNativeDriver: true,
@@ -230,6 +232,7 @@ export default function Modules() {
 
   const onNavigateToLesson = (data: Unit) => {
     if (data.status !== "locked") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       router.navigate({
         pathname: "/main/lesson",
         params: { unitData: JSON.stringify(data) },
@@ -249,32 +252,35 @@ export default function Modules() {
     return stats;
   }, [allUnits]);
 
-  const renderTrackItem = ({ item }: { item: any }) => {
+  const renderTrackItem = ({ item, index }: { item: any; index: number }) => {
     const stats = tracksProgress[item.id] || { total: 0, completed: 0 };
     const progress = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
     return (
-      <TouchableOpacity
-        style={styles.trackCard}
-        onPress={() => {
-          setSelectedLanguageId(item.id);
-          setShowTrackList(false);
-        }}
-        activeOpacity={0.7}
-      >
-        <View style={[styles.trackIconContainer, { backgroundColor: item.color + "15" }]}>
-          <IconComponent icon={item.icon || "Code"} size={26} color={item.color} />
-        </View>
-        <View style={styles.trackInfo}>
-          <Text style={styles.trackTitle}>{item.name}</Text>
-          <View style={styles.progressBarContainer}>
-            <View style={{ flex: 1, height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: "hidden" }}>
-              <View style={{ width: `${progress}%`, height: "100%", backgroundColor: item.color }} />
-            </View>
-            <Text style={styles.trackProgressText}>{progress}%</Text>
+      <Animated.View entering={FadeInRight.delay((index % 6) * 100).duration(500)}>
+        <TouchableOpacity
+          style={styles.trackCard}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            setSelectedLanguageId(item.id);
+            setShowTrackList(false);
+          }}
+          activeOpacity={0.7}
+        >
+          <View style={[styles.trackIconContainer, { backgroundColor: item.color + "15" }]}>
+            <IconComponent icon={item.icon || "Code"} size={26} color={item.color} />
           </View>
-          <Text style={styles.trackSubtitle}>{stats.completed}/{stats.total} módulos finalizados</Text>
-        </View>
-      </TouchableOpacity>
+          <View style={styles.trackInfo}>
+            <Text style={styles.trackTitle}>{item.name}</Text>
+            <View style={styles.progressBarContainer}>
+              <View style={{ flex: 1, height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: "hidden" }}>
+                <View style={{ width: `${progress}%`, height: "100%", backgroundColor: item.color }} />
+              </View>
+              <Text style={styles.trackProgressText}>{progress}%</Text>
+            </View>
+            <Text style={styles.trackSubtitle}>{stats.completed}/{stats.total} módulos finalizados</Text>
+          </View>
+        </TouchableOpacity>
+      </Animated.View>
     );
   };
 
@@ -336,13 +342,13 @@ export default function Modules() {
             }
           />
         </View>
-        <Animated.View style={{
+        <RNAnimated.View style={{
           height: summaryAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }),
           opacity: summaryAnim,
           overflow: 'hidden'
         }}>
           <DailySummary />
-        </Animated.View>
+        </RNAnimated.View>
       </View>
 
       <FlashList
@@ -392,7 +398,7 @@ export default function Modules() {
       )}
 
       {showStreakPopup && requestImpulse?.currentStreak !== undefined && !showTrackList && (
-        <Animated.View style={{
+        <RNAnimated.View style={{
           position: 'absolute',
           bottom: 120 + insets.bottom,
           alignSelf: 'center',
@@ -417,7 +423,7 @@ export default function Modules() {
           <Text style={{ fontSize: 16, fontFamily: "SpaceGroteskBold", color: colors.text }}>
             {requestImpulse.currentStreak} dias consecutivos!
           </Text>
-        </Animated.View>
+        </RNAnimated.View>
       )}
     </SafeAreaView>
   );
