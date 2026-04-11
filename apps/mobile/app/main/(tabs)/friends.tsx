@@ -275,8 +275,8 @@ export default function FriendsScreen() {
 
   const contentContainerStyle = [
     styles.listContent,
-    { paddingBottom: 100 + insets.bottom },
-  ];
+    { paddingBottom: 130 + insets.bottom },
+  ] as any;
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>

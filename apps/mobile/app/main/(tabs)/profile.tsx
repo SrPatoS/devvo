@@ -3,7 +3,6 @@ import { Image } from "expo-image";
 import { LogOut, Star, Target, TrendingUp, Trophy, Code, History, ChevronRight, Coins } from "lucide-react-native";
 import React from "react";
 import {
-    Dimensions,
     RefreshControl,
     ScrollView,
     StyleSheet,
@@ -12,7 +11,7 @@ import {
     View,
     Linking,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useRouter } from "expo-router";
 
@@ -28,7 +27,7 @@ import { useReferences } from "@/hooks/use-references";
 import { useImpulse } from "@/hooks/use-impulse";
 import { Flame } from "lucide-react-native";
 
-const { width } = Dimensions.get("window");
+// unused width removed
 
 const StatCard = ({
   icon: Icon,
@@ -179,6 +178,7 @@ export default function ProfileScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { data: profile, isLoading, refetch: refetchProfile } = useUserProfile();
   const { refetch: refetchStats } = useActivityStats();
   const { data: achievements, refetch: refetchAchievements } = useUserAchievements();
@@ -202,7 +202,7 @@ export default function ProfileScreen() {
       <SafeAreaView style={styles.container}>
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: 130 + insets.bottom }]}
           showsVerticalScrollIndicator={false}
         >
             <View style={{ marginTop: 20 }}>
@@ -403,7 +403,7 @@ const getStyles = (colors: any) =>
     },
     scrollContent: {
       paddingHorizontal: 20,
-      paddingBottom: 40,
+      paddingBottom: 120,
     },
     loadingContainer: {
       flex: 1,

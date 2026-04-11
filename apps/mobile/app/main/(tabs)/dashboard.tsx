@@ -13,7 +13,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
 import { HeaderComponent } from "@/components/ui/header.component";
@@ -58,6 +58,7 @@ const DailySummary = () => {
 export default function Modules() {
   const router = useRouter();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const styles = getStyles(colors);
 
   const { data: userProfile } = useUserProfile();
@@ -291,10 +292,11 @@ export default function Modules() {
   if (showTrackList || userTracks.length === 0) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-        <FlashList
-          data={userTracks}
-          renderItem={renderTrackItem}
-          estimatedItemSize={120}
+        {(FlashList as any) && (
+          <FlashList
+            data={userTracks as any}
+            renderItem={renderTrackItem}
+            estimatedItemSize={120}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={
             <>
@@ -308,10 +310,10 @@ export default function Modules() {
             </>
           }
           ListFooterComponent={<View style={{ height: 100 }} />}
-          contentContainerStyle={styles.listContainer}
+          contentContainerStyle={[styles.listContent, { paddingBottom: 130 + insets.bottom }]}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-        />
+          />
+        )}
       </SafeAreaView>
     );
   }
@@ -352,7 +354,7 @@ export default function Modules() {
         onScroll={handleScroll}
         scrollEventThrottle={16}
         ListFooterComponent={<View style={{ height: 120 }} />}
-        contentContainerStyle={[styles.listContainer, { paddingTop: 0 }]}
+        contentContainerStyle={[styles.listContent, { paddingTop: 0, paddingBottom: 120 + insets.bottom }]}
         showsVerticalScrollIndicator={false}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
@@ -367,7 +369,7 @@ export default function Modules() {
           activeOpacity={0.6}
           style={{
             position: 'absolute',
-            bottom: 100,
+            bottom: 100 + insets.bottom,
             right: 20,
             backgroundColor: colors.card,
             borderWidth: 1,
@@ -392,7 +394,7 @@ export default function Modules() {
       {showStreakPopup && requestImpulse?.currentStreak !== undefined && !showTrackList && (
         <Animated.View style={{
           position: 'absolute',
-          bottom: 120,
+          bottom: 120 + insets.bottom,
           alignSelf: 'center',
           backgroundColor: colors.card,
           paddingVertical: 12,
@@ -422,7 +424,7 @@ export default function Modules() {
 }
 
 const getStyles = (colors: Record<string, any>) => StyleSheet.create({
-  listContainer: { paddingHorizontal: 20, paddingBottom: 40 },
+  listContent: { paddingHorizontal: 20 },
   sectionTitle: { color: colors.text, fontSize: 20, fontFamily: "SpaceGroteskBold" },
   sectionHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16, marginTop: 8 },
   seeAllText: { color: colors.primary, fontSize: 14, fontFamily: "InterMedium" },

@@ -8,14 +8,14 @@ import {
 } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import {
-  FlatList,
   RefreshControl,
   StyleSheet,
   Text,
   View,
   TouchableOpacity,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { FlashList } from "@shopify/flash-list";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -28,6 +28,8 @@ import {
   LeaderboardResponse,
   useLeaderboard,
 } from "@/hooks/use-leaderboard";
+
+import { useGlobalRanking, GlobalLeaderboardEntry } from "@/hooks/use-global-ranking";
 
 import { useSounds } from "@/contexts/sound.context";
 
@@ -256,71 +258,156 @@ export default function RankingScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const router = useRouter();
-  const { data, refetch, isLoading } = useLeaderboard();
+  const { data: leagueData, refetch: refetchLeague, isLoading: isLoadingLeague } = useLeaderboard();
+  const { data: globalData, refetch: refetchGlobal, isLoading: isLoadingGlobal } = useGlobalRanking();
+  const insets = useSafeAreaInsets();
+  
+  const [rankingMode, setRankingMode] = useState<"league" | "global">("league");
   const [refreshing, setRefreshing] = useState(false);
   const { playSound } = useSounds();
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refetch();
+    if (rankingMode === "league") {
+      await refetchLeague();
+    } else {
+      await refetchGlobal();
+    }
     setRefreshing(false);
-  }, [refetch]);
+  }, [refetchLeague, refetchGlobal, rankingMode]);
+
+  const isLoading = rankingMode === "league" ? isLoadingLeague : isLoadingGlobal;
+  const currentData = (rankingMode === "league" ? leagueData?.ranking : globalData) as any[];
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <FlatList
-          data={data?.ranking}
-          keyExtractor={(item) => item.rank.toString()}
-          renderItem={({ item }) => (
-            <>
-              {data?.promotionCutoff !== undefined &&
-                data.promotionCutoff > 0 &&
-                item.rank === data.promotionCutoff + 1 && (
-                  <View style={styles.zoneDivider}>
-                    <Text style={styles.zoneText}>Zona de Promoção</Text>
-                    <View style={styles.zoneLine} />
-                  </View>
-                )}
-              {data?.demotionCutoff !== undefined &&
-                data.demotionCutoff > 0 &&
-                item.rank === data.demotionCutoff + 1 && (
-                  <View style={styles.zoneDivider}>
-                    <Text style={[styles.zoneText, { color: "#ff5e3a" }]}>
-                      Zona de Rebaixamento
+        <FlashList
+          data={currentData}
+          estimatedItemSize={80}
+          keyExtractor={(item) => (rankingMode === "league" ? (item as any).rank.toString() : (item as GlobalLeaderboardEntry).userId)}
+          renderItem={({ item }) => {
+            if (rankingMode === "league") {
+              const leagueItem = item as any;
+              return (
+                <>
+                  {leagueData?.promotionCutoff !== undefined &&
+                    leagueData.promotionCutoff > 0 &&
+                    leagueItem.rank === leagueData.promotionCutoff + 1 && (
+                      <View style={styles.zoneDivider}>
+                        <Text style={styles.zoneText}>Zona de Promoção</Text>
+                        <View style={styles.zoneLine} />
+                      </View>
+                    )}
+                  {leagueData?.demotionCutoff !== undefined &&
+                    leagueData.demotionCutoff > 0 &&
+                    leagueItem.rank === leagueData.demotionCutoff + 1 && (
+                      <View style={styles.zoneDivider}>
+                        <Text style={[styles.zoneText, { color: "#ff5e3a" }]}>
+                          Zona de Rebaixamento
+                        </Text>
+                        <View
+                          style={[styles.zoneLine, { backgroundColor: "#ff5e3a" }]}
+                        />
+                      </View>
+                    )}
+                  <RankingItem
+                    item={leagueItem}
+                    isCurrentUser={leagueItem.rank === leagueData?.userRank}
+                    promotionCutoff={leagueData?.promotionCutoff}
+                    demotionCutoff={leagueData?.demotionCutoff}
+                    onPress={() => {
+                      playSound("click");
+                      router.push(`/main/friend-profile/${leagueItem.userId}`);
+                    }}
+                  />
+                </>
+              );
+            } else {
+              const globalItem = item as GlobalLeaderboardEntry;
+              return (
+                <TouchableOpacity
+                  onPress={() => {
+                    playSound("click");
+                    router.push(`/main/friend-profile/${globalItem.userId}`);
+                  }}
+                  activeOpacity={0.7}
+                  style={[
+                    styles.rankingItem,
+                    globalItem.isCurrentUser ? styles.rankingItemCurrentUser : undefined,
+                  ]}
+                >
+                  <Text style={[styles.rankNumber, globalItem.isCurrentUser && styles.textHighlight]}>
+                    {globalItem.rank}
+                  </Text>
+                  <Image
+                    source={{
+                      uri:
+                        globalItem.profilePicture ||
+                        "https://avatars.githubusercontent.com/u/112360235?v=4",
+                    }}
+                    style={styles.avatar}
+                  />
+                  <View style={styles.userInfo}>
+                    <Text style={[styles.userName, globalItem.isCurrentUser && styles.textHighlight]}>
+                      {globalItem.name}
                     </Text>
-                    <View
-                      style={[styles.zoneLine, { backgroundColor: "#ff5e3a" }]}
-                    />
+                    <Text style={styles.userXp}>Nível {globalItem.level} • {globalItem.xp} XP</Text>
                   </View>
-                )}
-              <RankingItem
-                item={item}
-                isCurrentUser={item.rank === data?.userRank}
-                promotionCutoff={data?.promotionCutoff}
-                demotionCutoff={data?.demotionCutoff}
-                onPress={() => {
-                  playSound("click");
-                  router.push(`/main/friend-profile/${item.userId}`);
-                }}
-              />
-            </>
-          )}
+                  {globalItem.rank <= 3 && (
+                    <Trophy
+                      size={20}
+                      color={
+                        globalItem.rank === 1
+                          ? "#FFD700"
+                          : globalItem.rank === 2
+                            ? "#C0C0C0"
+                            : "#CD7F32"
+                      }
+                    />
+                  )}
+                </TouchableOpacity>
+              );
+            }
+          }}
           ListHeaderComponent={
             <View style={styles.headerContainer}>
-              <Text style={styles.title}>Ranking</Text>
-              {data && (
+              <View style={styles.titleRow}>
+                <Text style={styles.title}>Ranking</Text>
+                <View style={styles.modeToggle}>
+                  <TouchableOpacity 
+                    style={[styles.toggleBtn, rankingMode === "league" && styles.toggleBtnActive]}
+                    onPress={() => {
+                      playSound("click");
+                      setRankingMode("league");
+                    }}
+                  >
+                    <Text style={[styles.toggleText, rankingMode === "league" && styles.toggleTextActive]}>Liga</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    style={[styles.toggleBtn, rankingMode === "global" && styles.toggleBtnActive]}
+                    onPress={() => {
+                      playSound("click");
+                      setRankingMode("global");
+                    }}
+                  >
+                    <Text style={[styles.toggleText, rankingMode === "global" && styles.toggleTextActive]}>Global</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {rankingMode === "league" && leagueData && (
                 <>
                   <LeagueBanner
-                    league={data.league}
-                    seasonEndsAt={data.seasonEndsAt}
+                    league={leagueData.league}
+                    seasonEndsAt={leagueData.seasonEndsAt}
                   />
-                  <RankingStatusBanner data={data} />
+                  <RankingStatusBanner data={leagueData} />
                 </>
               )}
             </View>
           }
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: 130 + insets.bottom }]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -340,14 +427,14 @@ export default function RankingScreen() {
                   style={{ opacity: 0.3 }}
                 />
                 <Text style={styles.emptyTitle}>
-                  {data?.league === "Sem Liga"
+                  {rankingMode === "league" && leagueData?.league === "Sem Liga"
                     ? "Bem-vindo ao Ranking!"
                     : "Nenhum participante encontrado"}
                 </Text>
                 <Text style={styles.emptyText}>
-                  {data?.league === "Sem Liga"
+                  {rankingMode === "league" && leagueData?.league === "Sem Liga"
                     ? "Complete algumas lições para entrar em uma liga e competir com outros jogadores!"
-                    : "Nenhum participante encontrado nesta liga."}
+                    : "Aguardando sincronização de dados..."}
                 </Text>
               </View>
             )
@@ -372,10 +459,41 @@ const getStyles = (colors: any) =>
       marginBottom: 20,
       gap: 16,
     },
+    titleRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
     title: {
       fontSize: 24,
       fontFamily: "SpaceGroteskBold",
       color: colors.text,
+    },
+    modeToggle: {
+      flexDirection: "row",
+      backgroundColor: colors.card,
+      padding: 4,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    toggleBtn: {
+      paddingHorizontal: 16,
+      paddingVertical: 6,
+      borderRadius: 8,
+    },
+    toggleBtnActive: {
+      backgroundColor: colors.primary,
+    },
+    toggleText: {
+      fontSize: 12,
+      fontFamily: "SpaceGroteskBold",
+      color: colors.text,
+      opacity: 0.6,
+    },
+    toggleTextActive: {
+      color: "white",
+      opacity: 1,
     },
     leagueBanner: {
       padding: 20,
@@ -437,7 +555,6 @@ const getStyles = (colors: any) =>
     },
     listContent: {
       paddingHorizontal: 20,
-      paddingBottom: 20,
     },
     rankingItem: {
       flexDirection: "row",
