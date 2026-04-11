@@ -3,6 +3,8 @@ import { LeagueBucketModuleCache } from "../../league-bucket-module/league-bucke
 import { LeagueBucketModuleModel } from "../../league-bucket-module/league-bucket-module.schema.ts";
 import { LeagueSeasonModuleModel } from "../../league-season-module/league-season-module.schema.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
+import { StoreModuleModel } from "../../store-module/store-module.schema.ts";
+import { UserLevelModuleModel } from "../../user-level-module/user-level-module.schema.ts";
 
 export interface UpdateProfileData {
   name?: string;
@@ -102,6 +104,18 @@ export class UserUpdateProfileUseCase {
       }
     }
 
+    // NEW: Get current theme object for colors consistent with GetProfile
+    let themeMetadata = null;
+    if (user.currentTheme && user.currentTheme !== "default") {
+      const themeItem = await StoreModuleModel.findById(user.currentTheme).lean();
+      if (themeItem) {
+        themeMetadata = themeItem.metadata;
+      }
+    }
+
+    // Get next level requirements
+    const nextLevel = await UserLevelModuleModel.findOne({ level: user.level + 1 });
+
     return {
       id: user._id.toString(),
       name: user.name,
@@ -118,6 +132,12 @@ export class UserUpdateProfileUseCase {
       levelTitle: user.levelTitle,
       leagueTitle: user.leagueTitle,
       auth: user.auth,
+      currentTheme: user.currentTheme || "default",
+      themeMetadata: themeMetadata,
+      points: user.points || 0,
+      hearts: user.hearts ?? 0,
+      maxHearts: user.maxHearts ?? 5,
+      nextLevelXp: nextLevel ? nextLevel.xpRequired : null
     };
   }
 }
