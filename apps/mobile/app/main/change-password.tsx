@@ -9,9 +9,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { LinearGradient } from "expo-linear-gradient";
+
 import { useRouter } from "expo-router";
 
 import { useChangePassword } from "@/hooks/use-change-password";
@@ -22,6 +22,7 @@ export default function ChangePasswordScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const changePassword = useChangePassword();
   const { data: profile } = useUserProfile();
   const { showAlert, AlertComponent } = useCustomAlert();
@@ -76,18 +77,19 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
-      <LinearGradient colors={["#00A8E8", "#0077B6"]} style={styles.header}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={styles.backButton}
-        >
-          <ChevronLeft color="white" size={24} />
-          <Text style={styles.backText}>Voltar</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Alterar Senha</Text>
-        <Text style={styles.headerSubtitle}>Mantenha sua conta segura</Text>
-      </LinearGradient>
+    <SafeAreaView style={styles.container} edges={["left", "right", "bottom"]}>
+      <View style={[styles.headerWrapper, { paddingTop: insets.top }]}>
+        <View style={styles.headerContent}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backIconButton}>
+            <ChevronLeft color={colors.text} size={28} />
+          </TouchableOpacity>
+          <View style={styles.titleContainer}>
+            <Text style={styles.headerSubtitle}>SEGURANÇA DA CONTA</Text>
+            <Text style={styles.headerTitle}>Alterar Senha</Text>
+          </View>
+          <View style={styles.statsContainer} />
+        </View>
+      </View>
 
       <ScrollView
         style={styles.scrollView}
@@ -188,7 +190,6 @@ export default function ChangePasswordScreen() {
           </>
         )}
       </ScrollView>
-      <ConnectionStatusBannerComponent />
       <AlertComponent />
     </SafeAreaView>
   );
@@ -200,31 +201,54 @@ const getStyles = (colors: any) =>
       flex: 1,
       backgroundColor: colors.background,
     },
-    header: {
-      paddingHorizontal: 20,
-      paddingTop: 20,
-      paddingBottom: 24,
+    headerWrapper: {
+        backgroundColor: colors.background,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.border,
+        elevation: 2,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 4,
+        zIndex: 100,
     },
-    backButton: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 4,
-      marginBottom: 16,
-      marginTop: 15,
+    headerContent: {
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        justifyContent: "space-between",
     },
-    backText: {
-      color: "white",
-      fontSize: 14,
+    backIconButton: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        justifyContent: "center",
+        alignItems: "center",
+        marginLeft: -8,
+    },
+    titleContainer: {
+        flex: 1,
+        alignItems: "center",
+        paddingRight: 8,
     },
     headerTitle: {
-      fontSize: 28,
-      fontWeight: "bold",
-      color: "white",
-      marginBottom: 4,
+        fontSize: 20,
+        fontFamily: "SpaceGroteskBold",
+        color: colors.text,
+        marginTop: -2,
     },
     headerSubtitle: {
-      fontSize: 14,
-      color: "rgba(255, 255, 255, 0.8)",
+        fontSize: 12,
+        fontFamily: "InterMedium",
+        color: colors.text,
+        opacity: 0.5,
+        textTransform: "uppercase",
+        letterSpacing: 1,
+    },
+    statsContainer: {
+        width: 40,
+        alignItems: "flex-end",
     },
     scrollView: {
       flex: 1,

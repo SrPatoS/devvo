@@ -10,6 +10,7 @@ import {
     Text,
     TouchableOpacity,
     View,
+    Linking,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -364,6 +365,26 @@ export default function ProfileScreen() {
             <LogOut color={colors.text} size={20} style={{ opacity: 0.7 }} />
             <Text style={styles.logoutText}>Sair</Text>
           </TouchableOpacity>
+
+          <View style={styles.creditsContainer}>
+            <Text style={styles.creditsText}>
+              Efeitos Sonoros por{" "}
+              <Text 
+                style={styles.linkText} 
+                onPress={() => Linking.openURL("https://pixabay.com/pt/users/freesound_community-46691455")}
+              >
+                freesound_community
+              </Text>{" "}
+              criados no{" "}
+              <Text 
+                style={styles.linkText} 
+                onPress={() => Linking.openURL("https://pixabay.com/")}
+              >
+                Pixabay
+              </Text>
+            </Text>
+            <Text style={[styles.creditsText, { marginTop: 2, fontSize: 8 }]}>IDs: 46134, 43894, 6081, 39660</Text>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -665,5 +686,20 @@ const getStyles = (colors: any) =>
         opacity: 0.6,
         textAlign: "center",
         fontFamily: "InterRegular",
+    },
+    creditsContainer: {
+      marginTop: 30,
+      alignItems: "center",
+      width: "100%",
+    },
+    creditsText: {
+      fontSize: 10,
+      color: colors.text,
+      opacity: 0.3,
+      textAlign: "center",
+      fontFamily: "InterRegular",
+    },
+    linkText: {
+      textDecorationLine: "underline",
     },
   });
