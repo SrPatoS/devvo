@@ -79,11 +79,15 @@ export function useUpdateUserProfile() {
       // Update the profile data immediately
       queryClient.setQueryData(["user-profile"], data);
       
-      // Invalidate all related queries
+      // Targeted invalidation to avoid theme flickering
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["friends"] });
+      queryClient.invalidateQueries({ queryKey: ["ranking"] });
+      queryClient.invalidateQueries({ queryKey: ["search-users"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-requests"] });
       queryClient.invalidateQueries({ queryKey: ["activity-stats"] });
       queryClient.invalidateQueries({ queryKey: ["league-leaderboard"] });
-
+      
       Analytics.logEvent("profile_update", data);
     },
   });

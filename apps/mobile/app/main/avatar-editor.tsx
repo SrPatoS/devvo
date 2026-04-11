@@ -77,6 +77,20 @@ export default function AvatarEditorScreen() {
   const [activeCategoryId, setActiveCategoryId] = useState(categories[0]?.id);
   const activeCategory = useMemo(() => categories.find(c => c.id === activeCategoryId), [activeCategoryId, categories]);
 
+  const selectOption = (property: string, option: string) => {
+    try { Haptics.selectionAsync(); } catch(e) {}
+    setCustomParams(prev => {
+      const next = { ...prev };
+      // Toggle logic: if already selected, remove it
+      if (prev[property] === option || option === "none") {
+        delete next[property];
+      } else {
+        next[property] = option;
+      }
+      return next;
+    });
+  };
+
   useEffect(() => {
     if (profile?.profilePicture && profile.profilePicture.startsWith("dicebear://")) {
       const [_, rest] = profile.profilePicture.split("dicebear://");
@@ -215,15 +229,7 @@ export default function AvatarEditorScreen() {
                 <TouchableOpacity 
                   key={option}
                   style={[styles.optionItem, isSelected && styles.activeOptionItem, activeCategory.isColor && styles.colorOptionItem]}
-                  onPress={() => {
-                    try { Haptics.selectionAsync(); } catch(e) {}
-                    setCustomParams(prev => {
-                      const next = { ...prev };
-                      if (option === "none") delete next[activeCategory.property];
-                      else next[activeCategory.property] = option;
-                      return next;
-                    });
-                  }}
+                  onPress={() => selectOption(activeCategory.property, option)}
                 >
                   {renderOptionPreview(activeCategory, option)}
                   {isSelected && <View style={styles.checkBadge}><Check size={10} color="white" /></View>}
