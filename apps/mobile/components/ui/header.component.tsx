@@ -7,7 +7,7 @@ import { useUserLevel } from "@/hooks/use-user-level";
 import { useImpulse } from "@/hooks/use-impulse";
 import { useUserProfile } from "@/hooks/use-user-profile";
 
-export const HeaderComponent = () => {
+export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent?: React.ReactNode, hideSubtitle?: boolean } = {}) => {
   const router = useRouter();
   const { data: userLevel } = useUserLevel();
   const { data: userProfile } = useUserProfile();
@@ -20,9 +20,11 @@ export const HeaderComponent = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <View style={styles.titleContainer}>
-          <Text style={styles.title}>Devvo</Text>
-        </View>
+        {leftComponent ? leftComponent : (
+          <View style={styles.titleContainer}>
+            <Text style={styles.title}>Devvo</Text>
+          </View>
+        )}
 
         <View style={styles.statsRow}>
           {/* Impulse (Streak) */}
@@ -84,9 +86,11 @@ export const HeaderComponent = () => {
           </TouchableOpacity>
         </View>
       </View>
-      <Text style={styles.subtitle}>
-        Nível {userLevel?.level} - {userLevel?.levelTitle}
-      </Text>
+      {!hideSubtitle && (
+        <Text style={styles.subtitle}>
+          Nível {userLevel?.level} - {userLevel?.levelTitle}
+        </Text>
+      )}
     </View>
   );
 };

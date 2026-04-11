@@ -1,13 +1,14 @@
 import { useTheme } from "@react-navigation/native";
-import { Flame, ChevronRight, Code, Check } from "lucide-react-native";
+import { ChevronDown, Target, ChevronLeft, Flame } from "lucide-react-native";
 import { FlashList } from "@shopify/flash-list";
-import React, { useCallback, useState, useMemo } from "react";
+import React, { useCallback, useState, useMemo, useRef, useEffect } from "react";
 import {
   RefreshControl,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
+  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -19,30 +20,16 @@ import { Skeleton } from "@/components/ui/skeleton.component";
 import { useActivityStats } from "@/hooks/use-activity-stats";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { useReferences } from "@/hooks/use-references";
-import { useUnit } from "@/hooks/use-unit";
+import { Unit, useUnit } from "@/hooks/use-unit";
 import { useImpulse } from "@/hooks/use-impulse";
+import { LessonNodeComponent } from "@/components/ui/lesson-node.component";
 
 const DailySummary = () => {
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
+  const { colors, dark } = useTheme();
   const { data: activityStats, isLoading: isStatsLoading } = useActivityStats();
-  const { data: impulse, isLoading: isImpulseLoading } = useImpulse();
 
-  const weekDays = ["D", "S", "T", "Q", "Q", "S", "S"];
-  const today = new Date().getDay();
-  const displayDays = useMemo(() => {
-    return Array.from({ length: 7 }, (_, i) => {
-        const dayIdx = (today - (6 - i) + 7) % 7;
-        return {
-          label: weekDays[dayIdx],
-          active: impulse?.streakHistory ? impulse.streakHistory[i] : false,
-          isToday: i === 6
-        };
-      });
-  }, [impulse, today]);
-
-  if (isStatsLoading || isImpulseLoading) {
-    return <Skeleton width="100%" height={120} borderRadius={24} style={{ marginBottom: 20 }} />;
+  if (isStatsLoading) {
+    return <View style={{ paddingHorizontal: 40, marginBottom: 30 }}><Skeleton width="100%" height={20} borderRadius={10} /></View>;
   }
 
   const completed = activityStats?.dailyChallenge?.completed ?? 0;
@@ -50,92 +37,152 @@ const DailySummary = () => {
   const progress = Math.min(100, Math.round((completed / goal) * 100));
 
   return (
-    <View style={styles.summaryContainer}>
-      <View style={styles.summaryTop}>
-        <View style={styles.summaryMainInfo}>
-          <View style={styles.streakIndicator}>
-            <Flame color="#FF9500" size={20} fill="#FF9500" />
-            <Text style={styles.streakText}>{impulse?.currentStreak || 0} dias</Text>
-          </View>
-          <View style={styles.summaryDividerVertical} />
-          <View style={styles.challengeContainer}>
-            <Text style={styles.summaryLabel}>Desafio Diário</Text>
-            <View style={styles.miniProgressRow}>
-              <View style={styles.miniProgressBarBg}>
-                <View style={[styles.miniProgressBarFill, { width: `${progress}%` }]} />
-              </View>
-              <Text style={styles.miniProgressText}>{completed}/{goal}</Text>
-            </View>
-          </View>
-        </View>
+    <View style={{ paddingHorizontal: 40, marginBottom: 30, marginTop: 10, alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+        <Target color="#FF9500" size={16} />
+        <Text style={{ fontSize: 12, fontFamily: "SpaceGroteskBold", color: colors.text, opacity: 0.8, textTransform: 'uppercase', letterSpacing: 1 }}>
+          Desafio Diário: {completed}/{goal}
+        </Text>
       </View>
-      
-      <View style={styles.summaryDivider} />
-      
-      <View style={styles.miniCalendarRow}>
-        {displayDays.map((day, index) => (
-          <View key={index} style={styles.miniDayColumn}>
-            <View style={[
-              styles.miniDayDot,
-              day.active && styles.miniDayDotActive,
-              day.isToday && !day.active && styles.miniDayDotToday
-            ]}>
-              {day.active && <Check size={10} color="white" strokeWidth={3} />}
-            </View>
-            <Text style={[styles.miniDayLabel, day.isToday && { color: colors.primary, fontFamily: 'SpaceGroteskBold' }]}>
-              {day.label}
-            </Text>
-          </View>
-        ))}
+      <View style={{ width: '100%', height: 6, backgroundColor: dark ? "#333333" : "#E5E5E5", borderRadius: 3, overflow: 'hidden' }}>
+        <View style={{ height: '100%', width: `${progress}%`, backgroundColor: '#FF9500', borderRadius: 3 }} />
       </View>
     </View>
   );
 };
 
-const PracticeButton = ({ onPress }: { onPress: () => void }) => {
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
-  return (
-    <TouchableOpacity style={styles.practiceButton} onPress={onPress} activeOpacity={0.8}>
-        <View style={styles.practiceIconCircle}>
-            <Code color="white" size={24} />
-        </View>
-        <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={styles.practiceTitle}>Pratique Agora</Text>
-                <View style={{ backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 4, paddingHorizontal: 4, paddingVertical: 2 }}>
-                    <Text style={{ color: 'white', fontSize: 10, fontFamily: 'SpaceGroteskBold' }}>BETA</Text>
-                </View>
-            </View>
-            <Text style={styles.practiceSubtitle}>Desafios de código rápidos</Text>
-        </View>
-        <ChevronRight color="white" size={24} opacity={0.8} />
-    </TouchableOpacity>
-  );
-};
 
 export default function Modules() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = getStyles(colors);
+
   const { data: userProfile } = useUserProfile();
   const { data: references } = useReferences();
   const { data: allUnits, refetch: refetchUnits } = useUnit();
+
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [showTrackList, setShowTrackList] = useState(false);
+  const [selectedLanguageId, setSelectedLanguageId] = useState<string | null>(null);
+
+  const { data: requestImpulse } = useImpulse();
+  const [showStreakPopup, setShowStreakPopup] = useState(false);
+  const hasShownPopupRef = useRef(false);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (requestImpulse !== undefined && !hasShownPopupRef.current) {
+      hasShownPopupRef.current = true;
+      setShowStreakPopup(true);
+
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }).start();
+
+      const timer = setTimeout(() => {
+        Animated.timing(fadeAnim, {
+          toValue: 0,
+          duration: 500,
+          useNativeDriver: true,
+        }).start(() => setShowStreakPopup(false));
+      }, 4000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [requestImpulse, fadeAnim]);
+
+  const userTracks = useMemo(() =>
+    references?.languages.filter(lang => userProfile?.interestedLanguages?.includes(lang.id)) || [],
+    [references, userProfile]
+  );
+
+  const activeLanguageId = selectedLanguageId || userTracks[0]?.id;
+  const activeLanguage = useMemo(() =>
+    userTracks.find(t => t.id === activeLanguageId),
+    [userTracks, activeLanguageId]
+  );
+
+  const { data: unitList, refetch: refetchActiveUnit } = useUnit(activeLanguageId as string);
+
+  useEffect(() => {
+    if (!showTrackList) {
+      setHasScrolledPath(false);
+    }
+  }, [showTrackList]);
+
+  const pathListRef = useRef<any>(null);
+  const [hasScrolledPath, setHasScrolledPath] = useState(false);
+  const [activeItemIndex, setActiveItemIndex] = useState<number>(-1);
+  const [isFocusVisible, setIsFocusVisible] = useState(true);
+  const activeItemIndexRef = useRef<number>(-1);
+  const visibleIndicesRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    if (unitList && unitList.length > 0) {
+      const idx = unitList.findIndex((u) => u.status === "available" || u.status === "in-progress");
+      setActiveItemIndex(idx);
+      activeItemIndexRef.current = idx;
+      // Manually check once during update
+      if (idx !== -1) {
+        setIsFocusVisible(visibleIndicesRef.current.has(idx));
+      }
+    }
+  }, [unitList]);
+
+  const scrollToActive = useCallback(() => {
+    if (activeItemIndex !== -1 && pathListRef.current) {
+      pathListRef.current.scrollToIndex({
+        index: activeItemIndex,
+        animated: true,
+        viewPosition: 0.5,
+      });
+    }
+  }, [activeItemIndex]);
+
+  useEffect(() => {
+    if (!showTrackList && unitList && unitList.length > 0 && !hasScrolledPath) {
+      if (activeItemIndex !== -1) {
+        setTimeout(() => {
+          scrollToActive();
+        }, 400);
+        setHasScrolledPath(true);
+      }
+    }
+  }, [unitList, hasScrolledPath, showTrackList, activeItemIndex, scrollToActive]);
+
+  const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
+    const indices = new Set<number>(viewableItems.map((item: any) => item.index));
+    visibleIndicesRef.current = indices;
+
+    if (activeItemIndexRef.current !== -1) {
+      setIsFocusVisible(indices.has(activeItemIndexRef.current));
+    }
+  }).current;
+
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 10 }).current;
 
   const onRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    await refetchUnits();
+    await Promise.all([refetchUnits(), refetchActiveUnit()]);
     setIsRefreshing(false);
-  }, [refetchUnits]);
+  }, [refetchUnits, refetchActiveUnit]);
 
-  const userTracks = useMemo(() => references?.languages.filter(lang => userProfile?.interestedLanguages?.includes(lang.id)) || [], [references, userProfile]);
-  
+  const onNavigateToLesson = (data: Unit) => {
+    if (data.status !== "locked") {
+      router.navigate({
+        pathname: "/main/lesson",
+        params: { unitData: JSON.stringify(data) },
+      });
+    }
+  };
+
   const tracksProgress = useMemo(() => {
     if (!allUnits) return {};
     const stats: Record<string, { total: number; completed: number }> = {};
     allUnits.forEach((unit) => {
-      const lang = unit.languageId || unit.language || "unknown"; 
+      const lang = unit.languageId || unit.language || "unknown";
       if (!stats[lang]) stats[lang] = { total: 0, completed: 0 };
       stats[lang].total += 1;
       if (unit.status === "completed") stats[lang].completed += 1;
@@ -143,23 +190,26 @@ export default function Modules() {
     return stats;
   }, [allUnits]);
 
-  const renderTrack = ({ item }: { item: any }) => {
+  const renderTrackItem = ({ item }: { item: any }) => {
     const stats = tracksProgress[item.id] || { total: 0, completed: 0 };
     const progress = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
     return (
-      <TouchableOpacity 
-        style={styles.trackCard} 
-        onPress={() => router.navigate({ pathname: "/main/unit-list", params: { language: item.id, title: item.name } })} 
+      <TouchableOpacity
+        style={styles.trackCard}
+        onPress={() => {
+          setSelectedLanguageId(item.id);
+          setShowTrackList(false);
+        }}
         activeOpacity={0.7}
       >
         <View style={[styles.trackIconContainer, { backgroundColor: item.color + "15" }]}>
-            <IconComponent icon={item.icon || "Code"} size={26} color={item.color} />
+          <IconComponent icon={item.icon || "Code"} size={26} color={item.color} />
         </View>
         <View style={styles.trackInfo}>
           <Text style={styles.trackTitle}>{item.name}</Text>
           <View style={styles.progressBarContainer}>
             <View style={{ flex: 1, height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: "hidden" }}>
-                <View style={{ width: `${progress}%`, height: "100%", backgroundColor: item.color }} />
+              <View style={{ width: `${progress}%`, height: "100%", backgroundColor: item.color }} />
             </View>
             <Text style={styles.trackProgressText}>{progress}%</Text>
           </View>
@@ -169,68 +219,185 @@ export default function Modules() {
     );
   };
 
+  const renderPathNode = ({ item, index }: { item: Unit; index: number }) => {
+    return (
+      <LessonNodeComponent
+        unit={item}
+        index={index}
+        isLast={index === (unitList?.length ?? 0) - 1}
+        onPress={() => onNavigateToLesson(item)}
+      />
+    );
+  };
+
+  if (showTrackList || userTracks.length === 0) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+        <FlashList
+          data={userTracks}
+          renderItem={renderTrackItem}
+          estimatedItemSize={120}
+          keyExtractor={(item) => item.id}
+          ListHeaderComponent={
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 10, gap: 12 }}>
+                <TouchableOpacity onPress={() => setShowTrackList(false)}>
+                  <ChevronLeft color={colors.text} size={28} />
+                </TouchableOpacity>
+                <Text style={styles.sectionTitle}>Suas Trilhas</Text>
+              </View>
+              <View style={{ height: 20 }} />
+            </>
+          }
+          ListFooterComponent={<View style={{ height: 100 }} />}
+          contentContainerStyle={styles.listContainer}
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <FlashList
-        data={userTracks}
-        renderItem={renderTrack}
-        estimatedItemSize={120}
+        ref={pathListRef}
+        data={unitList}
+        renderItem={renderPathNode}
+        estimatedItemSize={180}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <>
-            <HeaderComponent />
-            <DailySummary />
-            {/* <PracticeButton onPress={() => router.navigate("/main/sandbox" as any)} /> */}
-            <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Suas Trilhas</Text>
-                <TouchableOpacity onPress={() => router.navigate("/main/unit-history" as any)}>
-                    <Text style={styles.seeAllText}>Histórico</Text>
+            <HeaderComponent
+              hideSubtitle
+              leftComponent={
+                <TouchableOpacity
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 }}
+                  onPress={() => setShowTrackList(true)}
+                >
+                  <IconComponent icon={activeLanguage?.icon || "Code"} size={22} color={activeLanguage?.color || colors.text} />
+                  <Text style={{ fontSize: 18, fontFamily: "SpaceGroteskBold", color: activeLanguage?.color || colors.text }}>{activeLanguage?.name || "Trilha"}</Text>
+                  <ChevronDown color={colors.text} size={18} opacity={0.5} />
                 </TouchableOpacity>
-            </View>
+              }
+            />
+            <DailySummary />
           </>
         }
-        ListFooterComponent={<View style={{ height: 40 }} />}
-        contentContainerStyle={styles.listContainer}
+        ListFooterComponent={<View style={{ height: 120 }} />}
+        contentContainerStyle={[styles.listContainer, { paddingTop: 0 }]}
         showsVerticalScrollIndicator={false}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+        CellRendererComponent={({ index, style, ...props }: any) => (
+          <View style={[style, { zIndex: index, elevation: index }]} {...props} />
+        )}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       />
+      {!isFocusVisible && activeItemIndex !== -1 && (
+        <TouchableOpacity
+          onPress={scrollToActive}
+          activeOpacity={0.6}
+          style={{
+            position: 'absolute',
+            bottom: 100,
+            right: 20,
+            backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor: colors.border,
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            justifyContent: 'center',
+            alignItems: 'center',
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.15,
+            shadowRadius: 3,
+            elevation: 4,
+            opacity: 0.9,
+          }}
+        >
+          <Target color={colors.text} opacity={0.6} size={20} strokeWidth={2.5} />
+        </TouchableOpacity>
+      )}
+
+      {showStreakPopup && requestImpulse?.currentStreak !== undefined && !showTrackList && (
+        <Animated.View style={{
+          position: 'absolute',
+          bottom: 120,
+          alignSelf: 'center',
+          backgroundColor: colors.card,
+          paddingVertical: 12,
+          paddingHorizontal: 20,
+          borderRadius: 30,
+          borderWidth: 1,
+          borderColor: '#FF9500',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+          opacity: fadeAnim,
+          elevation: 100,
+          zIndex: 9999,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.3,
+          shadowRadius: 4,
+        }}>
+          <Flame color="#FF9500" fill="#FF9500" size={20} />
+          <Text style={{ fontSize: 16, fontFamily: "SpaceGroteskBold", color: colors.text }}>
+            {requestImpulse.currentStreak} dias consecutivos!
+          </Text>
+        </Animated.View>
+      )}
     </SafeAreaView>
   );
 }
 
 const getStyles = (colors: Record<string, any>) => StyleSheet.create({
-    listContainer: { paddingHorizontal: 20, paddingBottom: 40 },
-    sectionTitle: { color: colors.text, fontSize: 20, fontFamily: "SpaceGroteskBold" },
-    sectionHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16, marginTop: 8 },
-    seeAllText: { color: colors.primary, fontSize: 14, fontFamily: "InterMedium" },
-    trackCard: { backgroundColor: colors.card, borderRadius: 24, padding: 16, marginBottom: 12, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: colors.border },
-    trackInfo: { flex: 1 },
-    trackTitle: { color: colors.text, fontSize: 18, fontFamily: "SpaceGroteskBold", marginBottom: 6 },
-    trackSubtitle: { color: colors.text, opacity: 0.5, fontSize: 13, fontFamily: "InterMedium" },
-    trackProgressText: { color: colors.text, fontSize: 12, fontFamily: "SpaceGroteskBold", width: 35, textAlign: "right" },
-    trackIconContainer: { width: 56, height: 56, borderRadius: 18, justifyContent: "center", alignItems: "center", marginRight: 16 },
-    summaryContainer: { backgroundColor: colors.card, borderRadius: 24, padding: 20, marginBottom: 20, borderWidth: 1, borderColor: colors.border },
-    summaryTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-    summaryMainInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    summaryDividerVertical: { width: 1, height: 40, backgroundColor: colors.border, marginHorizontal: 20, opacity: 0.3 },
-    streakIndicator: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    streakText: { fontSize: 18, fontFamily: "SpaceGroteskBold", color: "#FF9500" },
-    challengeContainer: { flex: 1 },
-    summaryLabel: { fontSize: 12, fontFamily: "InterMedium", color: colors.text, opacity: 0.6, marginBottom: 4, textTransform: 'uppercase' },
-    miniProgressRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    miniProgressBarBg: { flex: 1, height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: 'hidden' },
-    miniProgressBarFill: { height: '100%', backgroundColor: colors.primary, borderRadius: 3 },
-    miniProgressText: { fontSize: 12, fontFamily: "SpaceGroteskBold", color: colors.text },
-    summaryDivider: { height: 1, backgroundColor: colors.border, marginVertical: 12, opacity: 0.5 },
-    miniCalendarRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    miniDayColumn: { alignItems: 'center', gap: 6 },
-    miniDayDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.border, justifyContent: 'center', alignItems: 'center' },
-    miniDayDotActive: { backgroundColor: "#FF9500" },
-    miniDayDotToday: { borderWidth: 2, borderColor: colors.primary, backgroundColor: 'transparent' },
-    miniDayLabel: { fontSize: 10, fontFamily: "InterMedium", color: colors.text, opacity: 0.5 },
-    practiceButton: { backgroundColor: "#7F5AF0", borderRadius: 24, padding: 16, marginBottom: 20, flexDirection: "row", alignItems: "center", gap: 16 },
-    practiceIconCircle: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.2)", justifyContent: "center", alignItems: "center" },
-    practiceTitle: { fontSize: 16, fontFamily: "SpaceGroteskBold", color: "white" },
-    practiceSubtitle: { fontSize: 13, fontFamily: "InterMedium", color: "rgba(255,255,255,0.7)" },
-    progressBarContainer: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
+  listContainer: { paddingHorizontal: 20, paddingBottom: 40 },
+  sectionTitle: { color: colors.text, fontSize: 20, fontFamily: "SpaceGroteskBold" },
+  sectionHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16, marginTop: 8 },
+  seeAllText: { color: colors.primary, fontSize: 14, fontFamily: "InterMedium" },
+  trackCard: { backgroundColor: colors.card, borderRadius: 24, padding: 16, marginBottom: 12, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: colors.border },
+  trackInfo: { flex: 1 },
+  trackTitle: { color: colors.text, fontSize: 18, fontFamily: "SpaceGroteskBold", marginBottom: 6 },
+  trackSubtitle: { color: colors.text, opacity: 0.5, fontSize: 13, fontFamily: "InterMedium" },
+  trackProgressText: { color: colors.text, fontSize: 12, fontFamily: "SpaceGroteskBold", width: 35, textAlign: "right" },
+  trackIconContainer: { width: 56, height: 56, borderRadius: 18, justifyContent: "center", alignItems: "center", marginRight: 16 },
+  progressBarContainer: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
+  activeTrackHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    padding: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 12
+  },
+  trackHeaderIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  activeTrackTitle: {
+    flex: 1,
+    fontSize: 16,
+    fontFamily: "SpaceGroteskBold",
+    color: colors.text
+  },
+  changeTrackBadge: {
+    backgroundColor: colors.primary + "20",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8
+  },
+  changeTrackText: {
+    fontSize: 10,
+    fontFamily: "SpaceGroteskBold",
+    color: colors.primary
+  },
 });

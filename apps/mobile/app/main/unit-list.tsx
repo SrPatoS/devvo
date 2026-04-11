@@ -131,6 +131,9 @@ export default function UnitListScreen() {
             tintColor={colors.primary}
           />
         }
+        CellRendererComponent={({ index, style, ...props }: any) => (
+          <View style={[style, { zIndex: index, elevation: index }]} {...props} />
+        )}
       />
     </View>
   );

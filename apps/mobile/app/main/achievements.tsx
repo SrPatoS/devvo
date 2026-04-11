@@ -52,7 +52,7 @@ export default function AchievementsScreen() {
         renderItem={({ item }) => (
           <View style={styles.achievementCard}>
             <View style={styles.achievementIconContainer}>
-              <IconComponent icon={item.icon} />
+              <IconComponent icon={item.icon} color="#FFD700" size={24} />
             </View>
             <Text style={styles.achievementLabel}>{item.name}</Text>
           </View>
@@ -106,23 +106,23 @@ const getStyles = (colors: any) =>
     achievementCard: {
       width: (width - 40 - 24) / 3, // (ScreenWidth - PaddingHorizontal - Gaps) / Columns
       aspectRatio: 0.85,
-      backgroundColor: colors.card,
-      borderRadius: 12,
-      borderWidth: 2,
-      borderColor: "#FFD700",
+      backgroundColor: colors.background,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
       justifyContent: "center",
       alignItems: "center",
-      padding: 8,
+      padding: 10,
       marginBottom: 12,
     },
     achievementIconContainer: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      backgroundColor: colors.primary,
+      width: 46,
+      height: 46,
+      borderRadius: 16,
+      backgroundColor: "#FFD70015",
       justifyContent: "center",
       alignItems: "center",
-      marginBottom: 12,
+      marginBottom: 10,
     },
     achievementLabel: {
       fontSize: 11,

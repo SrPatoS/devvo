@@ -24,6 +24,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { useReferences } from "@/hooks/use-references";
+import { useImpulse } from "@/hooks/use-impulse";
+import { Flame } from "lucide-react-native";
 
 const { width } = Dimensions.get("window");
 
@@ -71,6 +73,54 @@ const DailyGoal = () => {
         {current} / {goal} XP hoje
       </Text>
       <ProgressComponent value={progress} />
+    </View>
+  );
+};
+
+const DailyStreak = () => {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const { data: impulse } = useImpulse();
+  
+  const currentStreak = impulse?.currentStreak ?? 0;
+  const streakHistory = impulse?.streakHistory ?? [false, false, false, false, false, false, false];
+  const daysOfWeek = ['S', 'M', 'T', 'W', 'T', 'F', 'S']; // Optional days labels
+
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Flame color="#FF9500" size={20} fill="#FF9500" />
+        <Text style={styles.sectionTitle}>Ofensiva</Text>
+      </View>
+      
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginBottom: 16 }}>
+        <Text style={{ fontSize: 32, fontFamily: "SpaceGroteskBold", color: colors.text, lineHeight: 36 }}>
+            {currentStreak}
+        </Text>
+        <Text style={{ fontSize: 16, fontFamily: "InterMedium", color: colors.text, opacity: 0.6, marginBottom: 4 }}>
+            dias seguidos
+        </Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+          {streakHistory.map((isActive, idx) => (
+              <View key={idx} style={{ alignItems: 'center', gap: 8 }}>
+                  <View style={{ 
+                      width: 28, 
+                      height: 28, 
+                      borderRadius: 14, 
+                      backgroundColor: isActive ? "#FF9500" : colors.border,
+                      justifyContent: 'center',
+                      alignItems: 'center'
+                  }}>
+                      {isActive && <Flame color="#FFF" size={14} fill="#FFF" />}
+                  </View>
+                  <Text style={{ fontSize: 10, fontFamily: "SpaceGroteskBold", color: colors.text, opacity: isActive ? 1 : 0.4 }}>
+                      {daysOfWeek[idx]}
+                  </Text>
+              </View>
+          ))}
+      </View>
     </View>
   );
 };
@@ -241,6 +291,8 @@ export default function ProfileScreen() {
           />
         </View>
 
+        <DailyStreak />
+
         <DailyGoal />
 
         <WeeklyActivity />
@@ -295,7 +347,7 @@ export default function ProfileScreen() {
                 {achievements.slice(0, 6).map((achievement, index) => (
                     <View key={index} style={styles.achievementCard}>
                     <View style={styles.achievementIconContainer}>
-                        <IconComponent icon={achievement.icon} />
+                        <IconComponent icon={achievement.icon} color="#FFD700" size={24} />
                     </View>
                     <Text style={styles.achievementLabel} numberOfLines={2}>{achievement.name}</Text>
                     </View>
@@ -487,22 +539,22 @@ const getStyles = (colors: any) =>
       width: "31%",
       aspectRatio: 1,
       backgroundColor: colors.background,
-      borderRadius: 12,
-      borderWidth: 2,
-      borderColor: "#FFD700",
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
       justifyContent: "center",
       alignItems: "center",
-      padding: 8,
+      padding: 10,
       marginBottom: 12,
     },
     achievementIconContainer: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: colors.primary,
+      width: 46,
+      height: 46,
+      borderRadius: 16,
+      backgroundColor: "#FFD70015",
       justifyContent: "center",
       alignItems: "center",
-      marginBottom: 8,
+      marginBottom: 10,
     },
     achievementLocked: {
       borderColor: colors.border,

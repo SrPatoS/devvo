@@ -77,7 +77,7 @@ export default function LessonPage() {
       >
         <View style={styles.headerContainer}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => router.navigate("/main/(tabs)/dashboard")}
             style={styles.backButton}
           >
             <ChevronLeft color="white" size={20} />

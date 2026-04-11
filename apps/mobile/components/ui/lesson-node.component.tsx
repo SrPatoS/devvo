@@ -22,7 +22,7 @@ const getXOffset = (idx: number) => {
   return pattern[idx % pattern.length];
 };
 
-const ITEM_HEIGHT = 150; // Total height between node centers
+const ITEM_HEIGHT = 180; // Total height between node centers
 
 export const LessonNodeComponent: React.FC<LessonNodeProps> = ({
   unit,
@@ -55,9 +55,9 @@ export const LessonNodeComponent: React.FC<LessonNodeProps> = ({
           <Svg height={ITEM_HEIGHT * 2} width={200} style={styles.svgLine}>
             {(() => {
               const x1 = 100;
-              const y1 = 75;
+              const y1 = 110;
               const x2 = 100 + (getXOffset(index + 1) - xOffset);
-              const y2 = ITEM_HEIGHT + 75;
+              const y2 = ITEM_HEIGHT + 110;
 
               // Smooth curve using cubic bezier
               const d = `M ${x1} ${y1} C ${x1} ${y1 + 50}, ${x2} ${y2 - 50}, ${x2} ${y2}`;
@@ -88,16 +88,16 @@ export const LessonNodeComponent: React.FC<LessonNodeProps> = ({
       )}
 
       {/* Node Content */}
-      <View style={{ transform: [{ translateX: xOffset }], alignItems: "center" }}>
-        {/* Current/Starting Bubble */}
-        {isCurrent && !isCompleted && (
-          <View style={styles.bubbleContainer}>
-            <View style={[styles.bubble, { backgroundColor: "#ef4444" }]}>
-              <Text style={styles.bubbleText}>COMEÇAR</Text>
-              <View style={[styles.bubbleArrow, { borderTopColor: "#ef4444" }]} />
-            </View>
-          </View>
-        )}
+      <View style={{ paddingTop: 20, transform: [{ translateX: xOffset }], alignItems: "center" }}>
+        {/* Placeholder or Bubble ensures the node is always perfectly locked at the same Y pos */}
+        <View style={{ height: 45, marginBottom: 5, justifyContent: 'flex-end', alignItems: 'center' }}>
+            {isCurrent && !isCompleted && (
+              <View style={[styles.bubble, { backgroundColor: "#ef4444" }]}>
+                <Text style={styles.bubbleText}>COMEÇAR</Text>
+                <View style={[styles.bubbleArrow, { borderTopColor: "#ef4444" }]} />
+              </View>
+            )}
+        </View>
 
         {/* The 3D Circle Node */}
         <Pressable
@@ -153,9 +153,7 @@ const styles = StyleSheet.create({
   container: {
     height: ITEM_HEIGHT,
     width: "100%",
-    justifyContent: "center",
     alignItems: "center",
-    zIndex: 1,
   },
   lineBackdrop: {
     position: "absolute",
@@ -163,7 +161,6 @@ const styles = StyleSheet.create({
     height: ITEM_HEIGHT,
     width: 200,
     marginLeft: -100, // Center Svg
-    zIndex: -1,
   },
   svgLine: {
     overflow: "visible",
@@ -199,12 +196,6 @@ const styles = StyleSheet.create({
   lockedText: {
     opacity: 0.5,
     textShadowColor: "transparent",
-  },
-  bubbleContainer: {
-    position: "absolute",
-    top: -65,
-    alignItems: "center",
-    zIndex: 10,
   },
   bubble: {
     paddingHorizontal: 15,
