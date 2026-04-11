@@ -9,7 +9,7 @@ import {
   Users,
   X,
 } from "lucide-react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -26,6 +26,7 @@ import {
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInRight, Layout } from "react-native-reanimated";
 import { FlashList } from "@shopify/flash-list";
+import { GamifiedAvatar, getAvatarUrl } from "@/components/ui/gamified-avatar.component";
 
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -81,6 +82,28 @@ export default function FriendsScreen() {
   const sendRequestMutation = useSendFriendRequest();
   const acceptRequestMutation = useAcceptRequest();
   const rejectRequestMutation = useRejectRequest();
+
+  useEffect(() => {
+    const allData = [
+      ...(friends || []),
+      ...(ranking || []),
+      ...(pendingRequests || []),
+      ...(searchResults || [])
+    ];
+    
+    if (allData.length > 0) {
+      const urls = allData
+        .map(u => {
+          const pic = (u as any).profilePicture || (u as any).requesterProfilePicture;
+          return pic ? getAvatarUrl(pic) : null;
+        })
+        .filter((url): url is string => !!url);
+      
+      if (urls.length > 0) {
+        Image.prefetch([...new Set(urls)]); // Prefetch unique URLs
+      }
+    }
+  }, [friends, ranking, pendingRequests, searchResults]);
 
   const handleSendRequest = async (friendId: string) => {
     try {
@@ -142,7 +165,7 @@ export default function FriendsScreen() {
           router.push(`/main/friend-profile/${item.id}`);
         }}
       >
-        <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
+        <GamifiedAvatar uri={item.profilePicture} size={50} />
         <View style={styles.friendInfo}>
           <Text style={styles.friendName}>{item.name}</Text>
           <Text style={styles.friendLevel}>
@@ -167,7 +190,7 @@ export default function FriendsScreen() {
         }}
         activeOpacity={0.7}
       >
-        <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
+        <GamifiedAvatar uri={item.profilePicture} size={50} />
         <View style={styles.friendInfo}>
           <Text style={styles.friendName}>{item.name}</Text>
           <Text style={styles.friendLevel}>@{item.username || "user"}</Text>
@@ -212,9 +235,9 @@ export default function FriendsScreen() {
           onPress={() => router.push(`/main/friend-profile/${item.requesterId}`)}
           activeOpacity={0.7}
         >
-          <Image
-            source={{ uri: item.requesterProfilePicture }}
-            style={styles.avatar}
+          <GamifiedAvatar
+            uri={item.requesterProfilePicture}
+            size={50}
           />
           <View style={styles.friendInfo}>
             <Text style={styles.friendName}>{item.requesterName}</Text>
@@ -275,7 +298,7 @@ export default function FriendsScreen() {
             <Text style={styles.rankNumber}>#{item.rank}</Text>
           )}
         </View>
-        <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
+        <GamifiedAvatar uri={item.profilePicture} size={50} />
         <View style={styles.friendInfo}>
           <Text
             style={[

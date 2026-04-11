@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   Code,
   Mail,
+  Palette,
   Trash2,
   User,
 } from "lucide-react-native";
@@ -30,6 +31,7 @@ import { z } from "zod";
 import { IconComponent } from "@/components/icons/icon.component";
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
+import { GamifiedAvatar } from "@/components/ui/gamified-avatar.component";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
@@ -198,14 +200,23 @@ export default function EditProfileScreen() {
         {/* Profile Picture Section */}
         <View style={styles.section}>
           <View style={styles.avatarSection}>
-            <View style={styles.avatarContainer}>
-              <Image
-                source={{ uri: profile.profilePicture }}
-                style={styles.avatar}
+            <TouchableOpacity 
+              style={styles.avatarContainer}
+              onPress={() => router.push("/main/avatar-editor")}
+            >
+              <GamifiedAvatar
+                uri={profile.profilePicture}
+                size={80}
               />
-            </View>
+              <View style={styles.cameraIconContainer}>
+                <Palette size={14} color="white" />
+              </View>
+            </TouchableOpacity>
             <View style={styles.avatarTextContainer}>
-              <Text style={styles.avatarTitle}>Foto do Perfil</Text>
+              <Text style={styles.avatarTitle}>Foto ou Avatar</Text>
+              <TouchableOpacity onPress={() => router.push("/main/avatar-editor")}>
+                 <Text style={{ color: colors.primary, fontFamily: "SpaceGroteskBold", fontSize: 13 }}>Personalizar Avatar Gamificado</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </View>

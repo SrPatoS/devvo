@@ -6,7 +6,7 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react-native";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInRight, Layout } from "react-native-reanimated";
 import {
@@ -18,8 +18,9 @@ import {
 } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-
+import { GamifiedAvatar, getAvatarUrl } from "@/components/ui/gamified-avatar.component";
 import { Image } from "expo-image";
+
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
@@ -165,7 +166,7 @@ const RankingItem = ({ item, isCurrentUser, promotionCutoff, demotionCutoff, onP
         style={[styles.rankingItem, isCurrentUser && styles.rankingItemCurrentUser, isPromoting && styles.rankingItemPromoting, isDemoting && styles.rankingItemDemoting]}
       >
         <Text style={[styles.rankNumber, isCurrentUser && styles.textHighlight]}>{item.rank}</Text>
-        <Image source={{ uri: item.profilePicture || "https://avatars.githubusercontent.com/u/112360235?v=4" }} style={styles.avatar} />
+        <GamifiedAvatar uri={item.profilePicture} size={40} />
         <View style={styles.userInfo}>
           <Text style={[styles.userName, isCurrentUser && styles.textHighlight]}>{item.name}</Text>
           <Text style={styles.userXp}>{item.xp} XP</Text>
@@ -194,6 +195,21 @@ export default function RankingScreen() {
     else await refetchGlobal();
     setRefreshing(false);
   }, [refetchLeague, refetchGlobal, rankingMode]);
+
+  useEffect(() => {
+    if (leagueData?.ranking) {
+      const urls = leagueData.ranking
+        .map(u => u.profilePicture ? getAvatarUrl(u.profilePicture) : null)
+        .filter((url): url is string => !!url);
+      Image.prefetch(urls);
+    }
+    if (globalData) {
+      const urls = globalData
+        .map(u => u.profilePicture ? getAvatarUrl(u.profilePicture) : null)
+        .filter((url): url is string => !!url);
+      Image.prefetch(urls);
+    }
+  }, [leagueData, globalData]);
 
   const isLoading = rankingMode === "league" ? isLoadingLeague : isLoadingGlobal;
   const currentData = (rankingMode === "league" ? leagueData?.ranking : globalData) || [];
@@ -248,7 +264,7 @@ export default function RankingScreen() {
                     style={[styles.rankingItem, globalItem.isCurrentUser && styles.rankingItemCurrentUser]}
                   >
                     <Text style={[styles.rankNumber, globalItem.isCurrentUser && styles.textHighlight]}>{globalItem.rank}</Text>
-                    <Image source={{ uri: globalItem.profilePicture || "https://avatars.githubusercontent.com/u/112360235?v=4" }} style={styles.avatar} />
+                    <GamifiedAvatar uri={globalItem.profilePicture} size={40} />
                     <View style={styles.userInfo}>
                       <Text style={[styles.userName, globalItem.isCurrentUser && styles.textHighlight]}>{globalItem.name}</Text>
                       <Text style={styles.userXp}>Nível {globalItem.level} • {globalItem.xp} XP</Text>

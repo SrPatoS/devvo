@@ -21,6 +21,7 @@ import { ProgressComponent } from "@/components/ui/progress.component";
 
 import { useActivityStats } from "@/hooks/use-activity-stats";
 import { useAuth } from "@/hooks/use-auth";
+import { GamifiedAvatar } from "@/components/ui/gamified-avatar.component";
 import { useUserAchievements } from "@/hooks/use-user-achievements";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { useReferences } from "@/hooks/use-references";
@@ -227,9 +228,9 @@ export default function ProfileScreen() {
         }
       >
         <View style={styles.profileHeader}>
-          <Image
-            source={{ uri: profile.profilePicture }}
-            style={styles.avatar}
+          <GamifiedAvatar
+            uri={profile.profilePicture}
+            size={100}
           />
           <Text style={styles.name}>{profile.name}</Text>
           {profile.username && (

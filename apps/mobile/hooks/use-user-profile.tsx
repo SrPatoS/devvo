@@ -44,6 +44,7 @@ async function updateUserProfile(data: {
   interestedLanguages?: string[];
   difficultyLevel?: string;
   dailyGoal?: number;
+  profilePicture?: string;
 }): Promise<UserProfile> {
   const response = await api.put("/user/profile", data);
   return response.data.data;
