@@ -11,6 +11,7 @@ export interface UpdateProfileData {
   interestedLanguages?: string[];
   dailyGoal?: number;
   difficultyLevel?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  profilePicture?: string;
 }
 
 export class UserUpdateProfileUseCase {
@@ -53,6 +54,7 @@ export class UserUpdateProfileUseCase {
       user.interestedLanguages = data.interestedLanguages;
     if (data.dailyGoal !== undefined) user.dailyGoal = data.dailyGoal;
     if (data.difficultyLevel !== undefined) user.difficultyLevel = data.difficultyLevel;
+    if (data.profilePicture !== undefined) user.profilePicture = data.profilePicture;
 
     await user.save();
 
