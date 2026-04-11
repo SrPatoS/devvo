@@ -1,6 +1,29 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+ 
+## [2.0.0] - 2026-04-11
+
+### Added
+- **Gamified Avatar System**: Introduced a high-fidelity identity system using "DNA Strings" (`dicebear://`) for persistent, scalable, and procedural user avatars.
+- **Exhaustive Avatar Editor**: A premium, visual identity creator with access to the exhaustive official DiceBear v7 schema (34+ hairstyles, custom robot sensors, etc.).
+- **Visual Option Previews**: Selection grid now displays real-time mini-previews for every individual part (hair, clothing, eyes, etc.).
+- **Identity Seed Logic**: Implemented backend seed system to populate unique identities for the entire user base.
+
+### Fixed
+- **Theme Stability (The "Flicker" Fix)**: Resolved a critical UI issue where custom theme metadata was lost during profile updates. The backend now synchronizes theme data in all update responses.
+- **Asset Resilience**: The avatar editor now dynamically detects and hides invalid assets from the API using an `onError` auto-clean mechanism.
+- **Persistence Logic**: Fixed profile avatar not saving to the database due to missing field mapping in the update use-case.
+
+### Changed
+- **Intelligent Selection**: Integrated toggle-based logic in the editor—clicking a selected item now reverts that characteristic to the default state.
+- **Cache Invalidation Strategy**: Refined React Query invalidation to be targeted (Profile, Social, Ranking) instead of global, preventing unnecessary theme assets reloads.
+
+### Performance
+- **Aggressive Disk Caching**: Optimized `GamifiedAvatar` to use `cachePolicy="disk"` ensuring instant loading of previously seen identities even offline.
+- **Systematic Prefetching**: Implemented proactive background asset loading in Social and Ranking lists to eliminate scroll "pop-in" delays.
+- **High-Priority Rendering**: Assigned `priority="high"` to avatar assets to ensure identity visuals are prioritized by the OS over less critical UI elements.
+
 
 ## [1.5.0] - 2026-04-07
 
