@@ -82,3 +82,9 @@ userModuleRoute.patch(
   authMiddleware,
   controller.deductHeart.bind(controller)
 );
+
+userModuleRoute.get(
+  "/global-ranking",
+  authMiddleware,
+  controller.getGlobalRanking.bind(controller)
+);

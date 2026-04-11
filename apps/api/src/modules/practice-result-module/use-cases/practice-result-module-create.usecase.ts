@@ -6,6 +6,8 @@ import {
   type PracticeResultModule,
   PracticeResultModuleModel,
 } from "../practice-result-module.schema.ts";
+import { CreateTransactionUseCase } from "../../transaction-module/use-cases/create-transaction.usecase.ts";
+import { TransactionModuleModel, TransactionType } from "../../transaction-module/transaction-module.schema.ts";
 
 export class PracticeResultModuleCreateUseCase {
   constructor() {}
@@ -73,6 +75,39 @@ export class PracticeResultModuleCreateUseCase {
         });
       } catch (error) {
         console.error("Error adding practice completion to queue:", error);
+      }
+    }
+
+    if (data.score > 0) {
+      try {
+        const startOfDay = new Date();
+        startOfDay.setHours(0, 0, 0, 0);
+
+        const todayTransactions = await TransactionModuleModel.find({
+          userId,
+          type: TransactionType.EARNED,
+          reason: "Practice Completed",
+          createdAt: { $gte: startOfDay },
+        }).lean();
+
+        const earnedToday = todayTransactions.reduce((acc, t) => acc + (t.amount || 0), 0);
+        
+        if (earnedToday < 20) {
+          const potentialCoins = Math.max(1, Math.round((data.score / 100) * 10));
+          const coinsToAward = Math.min(potentialCoins, 20 - earnedToday);
+
+          if (coinsToAward > 0) {
+            const transactionUseCase = new CreateTransactionUseCase();
+            await transactionUseCase.handle(userId, {
+              type: TransactionType.EARNED,
+              amount: coinsToAward,
+              reason: "Practice Completed",
+              metadata: { practiceId: data.practiceId, score: data.score },
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Error awarding daily coins for practice:", error);
       }
     }
 

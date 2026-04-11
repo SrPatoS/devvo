@@ -13,6 +13,7 @@ import { UserUpdateOnboardingPreferencesUseCase } from "./use-cases/user-update-
 import { UserUpdateProfileUseCase } from "./use-cases/user-update-profile.usecase.ts";
 import { UserUpdatePushTokenUseCase } from "./use-cases/user-update-push-token.usecase.ts";
 import { UserDeductHeartUseCase } from "./use-cases/user-deduct-heart.usecase.ts";
+import { UserGetGlobalRankingUseCase } from "./use-cases/user-get-global-ranking.usecase.ts";
 
 export class UserModuleController {
   async updatePushToken(context: Context) {
@@ -127,5 +128,12 @@ export class UserModuleController {
     const useCase = new UserDeductHeartUseCase();
     const result = await useCase.handle(userId);
     return context.json(result);
+  }
+
+  async getGlobalRanking(context: Context) {
+    const userId = context.get("userId") as string;
+    const useCase = new UserGetGlobalRankingUseCase();
+    const result = await useCase.handle(userId);
+    return context.json({ success: true, data: result });
   }
 }
