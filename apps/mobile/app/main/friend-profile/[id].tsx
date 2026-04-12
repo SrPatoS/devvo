@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
-import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@react-navigation/native";
@@ -31,6 +30,7 @@ import {
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { useReferences } from "@/hooks/use-references";
 import { IconComponent } from "@/components/icons/icon.component";
+import { GamifiedAvatar } from "@/components/ui/gamified-avatar.component";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { useSounds } from "@/contexts/sound.context";
 
@@ -165,7 +165,7 @@ export default function FriendProfileScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.profileHeader}>
-          <Image source={{ uri: profile.profilePicture }} style={styles.avatar} />
+          <GamifiedAvatar uri={profile.profilePicture} size={100} />
           <Text style={styles.name}>{profile.name}</Text>
           <Text style={styles.username}>@{profile.username || "user"}</Text>
           {profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
