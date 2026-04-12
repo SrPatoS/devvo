@@ -53,6 +53,7 @@ import {
   useSavePractice,
 } from "@/hooks/use-save-practice";
 import { Unit, useUnit } from "@/hooks/use-unit";
+import { GamifiedXPBar } from "@/components/ui/gamified-xp-bar.component";
 
 export default function PracticePage() {
   const router = useRouter();
@@ -82,6 +83,16 @@ export default function PracticePage() {
 
 
   const [isCompleted, setIsCompleted] = useState(false);
+  const [initialXpState, setInitialXpState] = useState<{ xp: number, nextLevelXp: number } | null>(null);
+
+  useEffect(() => {
+    if (isCompleted && userProfile && !initialXpState) {
+      setInitialXpState({
+        xp: userProfile.xp,
+        nextLevelXp: userProfile.nextLevelXp || 100
+      });
+    }
+  }, [isCompleted, userProfile, initialXpState]);
   const [recordedAnswers, setRecordedAnswers] = useState<AnswerPayload[]>([]);
   const [saveAttempted, setSaveAttempted] = useState(false);
   const [lastResult, setLastResult] = useState<{ isCorrect: boolean } | null>(
@@ -150,13 +161,7 @@ export default function PracticePage() {
 
   const navigateToLesson = () => router.back();
   const navigateToModules = () => {
-    router.navigate({
-      pathname: "/main/unit-list",
-      params: { 
-        language: unitData.languageId || unitData.language, 
-        title: unitData.language // Assuming 'language' holds the display name
-      },
-    });
+    router.navigate("/main/(tabs)/dashboard");
   };
 
   const navigateToNextLesson = (targetUnit: Unit) => {
@@ -389,13 +394,13 @@ export default function PracticePage() {
                 </View>
                 <Text style={styles.statValue}>{finalScore}/100</Text>
               </View>
-              <View style={styles.statRow}>
-                <View style={styles.statItem}>
-                  <Sparkles color={colors.primary} size={20} />
-                  <Text style={styles.statLabel}>XP Conquistado</Text>
-                </View>
-                <Text style={styles.statValue}>+{xpEarned} XP</Text>
-              </View>
+              {initialXpState && (
+                <GamifiedXPBar 
+                  initialXp={initialXpState.xp}
+                  earnedXp={xpEarned}
+                  nextLevelXp={initialXpState.nextLevelXp}
+                />
+              )}
             </View>
 
 
