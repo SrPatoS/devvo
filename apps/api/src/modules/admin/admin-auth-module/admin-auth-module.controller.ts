@@ -14,8 +14,9 @@ export class AdminAuthModuleController {
     if (result.success && result.data?.token) {
       setCookie(context, "admin_token", result.data.token, {
         httpOnly: true,
-        secure: environment.isProduction, // Só true em produção (HTTPS)
-        sameSite: "Lax", // 'Lax' é suficiente e mais seguro para local dev que 'None'
+        secure: environment.isProduction, 
+        sameSite: environment.isProduction ? "None" : "Lax",
+        domain: environment.apiCookieDomain,
         path: "/",
         maxAge: 60 * 60 * 2,
       });
@@ -56,7 +57,8 @@ export class AdminAuthModuleController {
     deleteCookie(context, "admin_token", {
       path: "/",
       secure: environment.isProduction,
-      sameSite: "Lax",
+      sameSite: environment.isProduction ? "None" : "Lax",
+      domain: environment.apiCookieDomain,
     });
     return context.json({ success: true });
   }
