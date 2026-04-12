@@ -32,6 +32,7 @@ import { IconComponent } from "@/components/icons/icon.component";
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
 import { GamifiedAvatar } from "@/components/ui/gamified-avatar.component";
+import { CustomSlider } from "@/components/ui/slider.component";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
@@ -298,22 +299,25 @@ export default function EditProfileScreen() {
             name="dailyGoal"
             render={({ field: { onChange, value } }) => (
               <View style={styles.formGroup}>
-                <Text style={styles.label}>Meta Diária de XP</Text>
-                <TextInput
-                  style={styles.input}
-                  value={value}
-                  onChangeText={onChange}
-                  placeholder="100"
-                  placeholderTextColor={colors.text + "80"}
-                  keyboardType="number-pad"
-                  maxLength={4}
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                  <Text style={styles.label}>Meta Diária de XP</Text>
+                  <Text style={{ fontSize: 18, fontFamily: "SpaceGroteskBold", color: colors.primary }}>{value} XP</Text>
+                </View>
+                
+                <CustomSlider
+                  min={10}
+                  max={1000}
+                  step={10}
+                  value={Number(value)}
+                  onChange={(val) => onChange(String(val))}
                 />
+
                 {errors.dailyGoal && (
                   <Text style={styles.errorText}>
                     {errors.dailyGoal.message}
                   </Text>
                 )}
-                <Text style={styles.hint}>Entre 10 e 1000 XP por dia</Text>
+                <Text style={styles.hint}>Arraste a barra para ajustar sua meta diária</Text>
               </View>
             )}
           />

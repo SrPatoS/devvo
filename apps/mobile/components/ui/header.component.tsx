@@ -30,7 +30,7 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
           {/* Impulse (Streak) */}
           <View style={styles.statItem}>
             <Flame 
-              size={22} 
+              size={18} 
               color={isImpulseActive ? "#FF9500" : colors.text} 
               fill={isImpulseActive ? "#FF9500" : "transparent"}
               style={{ opacity: isImpulseActive ? 1 : 0.3 }}
@@ -45,7 +45,7 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
 
           {/* Stars */}
           <View style={styles.statItem}>
-            <Star size={22} color="#FFD700" fill="#FFD700" />
+            <Star size={18} color="#FFD700" fill="#FFD700" />
             <Text style={[styles.statText, { color: "#FFD700" }]}>
               {userLevel?.stars || 0}
             </Text>
@@ -58,7 +58,7 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
             activeOpacity={0.7}
           >
             <View style={styles.iconBadgeContainer}>
-              <Heart size={20} color="#FF6B6B" fill="#FF6B6B" />
+              <Heart size={18} color="#FF6B6B" fill="#FF6B6B" />
               <View style={[styles.plusBadge, { backgroundColor: "#FF6B6B", borderColor: colors.background }]}>
                 <Plus size={8} color="white" strokeWidth={5} />
               </View>
@@ -75,7 +75,7 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
             activeOpacity={0.7}
           >
             <View style={styles.iconBadgeContainer}>
-              <Coins size={20} color="#FFA500" />
+              <Coins size={18} color="#FFA500" />
               <View style={[styles.plusBadge, { backgroundColor: "#FFA500", borderColor: colors.background }]}>
                 <Plus size={8} color="white" strokeWidth={5} />
               </View>
@@ -127,17 +127,17 @@ const getStyles = (colors: Record<string, any>) =>
     statsRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 16,
+      gap: 10,
     },
     statItem: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 6,
+      gap: 4,
     },
     interactiveItem: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 6,
+      gap: 4,
       paddingVertical: 4,
     },
     iconBadgeContainer: {
@@ -156,7 +156,7 @@ const getStyles = (colors: Record<string, any>) =>
       borderWidth: 1.5,
     },
     statText: {
-      fontSize: 18,
+      fontSize: 16,
       fontFamily: "SpaceGroteskBold",
     },
   });

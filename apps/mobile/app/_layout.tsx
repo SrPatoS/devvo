@@ -7,6 +7,7 @@ import {
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { StatusBar } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 
 import Colors from "@/constants/Colors";
@@ -66,23 +67,23 @@ export default function RootLayout() {
     }
   }, [loaded]);
 
-  if (!loaded || !isSplashAnimationComplete) {
-    return (
-      <AnimatedSplashScreen
-        isAppReady={loaded}
-        onAnimationComplete={() => {
-          setSplashAnimationComplete(true);
-        }}
-      />
-    );
-  }
-
   return (
-    <QueryClientProvider client={queryClient}>
-      <SoundProvider>
-        <RootLayoutNav />
-      </SoundProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {!loaded || !isSplashAnimationComplete ? (
+        <AnimatedSplashScreen
+          isAppReady={loaded}
+          onAnimationComplete={() => {
+            setSplashAnimationComplete(true);
+          }}
+        />
+      ) : (
+        <QueryClientProvider client={queryClient}>
+          <SoundProvider>
+            <RootLayoutNav />
+          </SoundProvider>
+        </QueryClientProvider>
+      )}
+    </GestureHandlerRootView>
   );
 }
 
