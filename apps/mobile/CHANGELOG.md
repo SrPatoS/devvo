@@ -1,7 +1,23 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
- 
+
+## [2.1.0] - 2026-04-12
+
+### Added
+- **Gamified XP Feedback**: Introduced a premium, animated XP bar on the lesson completion screen with count-up values and neon glow effects.
+- **Tactile Goal Selector**: Developed a custom `CustomSlider` component with haptic feedback for setting daily XP goals, replacing the legacy numeric input.
+- **Gesture Infrastructure**: Integrated `GestureHandlerRootView` at the app root to support modern, high-performance gesture interactions.
+
+### Fixed
+- **Friend Profile Avatars**: Resolved an issue where avatars wouldn't render on other users' profiles by migrating to the `GamifiedAvatar` component.
+- **Post-Practice Navigation**: Corrected a legacy link that directed users to the old unit list; it now properly navigates back to the current learning track on the Dashboard.
+- **Gesture Crashes**: Fixed a critical render error by migrating to the modern `GestureDetector` API and ensuring proper root context.
+
+### Changed
+- **Compacted Header**: Optimized the status bar layout by reducing horizontal gaps and standardizing icon sizes to 18px for a more balanced aesthetic on narrow screens.
+- **Profile UX**: Updated the daily goal setting to be "live," showing the selected XP value dynamically as you slide.
+
 ## [2.0.0] - 2026-04-11
 
 ### Added
