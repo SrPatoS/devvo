@@ -43,7 +43,7 @@ const main = async () => {
 
   server.use(
     secureHeaders({
-      referrerPolicy: "no-referrer",
+      referrerPolicy: "strict-origin-when-cross-origin",
       xFrameOptions: "DENY",
       xContentTypeOptions: "nosniff",
       strictTransportSecurity: "max-age=63072000; includeSubDomains; preload",
@@ -51,6 +51,8 @@ const main = async () => {
         defaultSrc: ["'none'"],
       },
       xXssProtection: "1",
+      crossOriginResourcePolicy: "cross-origin",
+      crossOriginOpenerPolicy: "same-origin-allow-popups",
     })
   );
 
