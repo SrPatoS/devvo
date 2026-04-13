@@ -1,12 +1,12 @@
 import type { Context, Next } from "hono";
-import { getCookie } from "hono/cookie";
 import jwt from "jsonwebtoken";
 import { environment } from "../../environment.ts";
 import { UnauthorizedError, ForbiddenError } from "../error/application.error.ts";
 import { AdminAuthModuleModel } from "../../modules/admin/admin-auth-module/admin-auth-module.schema.ts";
 
 export const adminAuthMiddleware = async (context: Context, next: Next) => {
-  const token = getCookie(context, "admin_token");
+  const authHeader = context.req.header("Authorization");
+  const token = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : null;
 
   if (!token) {
     throw new UnauthorizedError({ message: "Sessão administrativa não encontrada." });

@@ -31,7 +31,6 @@ export const environment = {
   runQueueConsumers: process.env.RUN_QUEUE_CONSUMERS === "true",
   enabledAdminRoutes: process.env.ENABLE_ADMIN_ROUTES === "true",
   apiAdminFrontEnd: process.env.API_ADMIN_FRONTEND ?? "",
-  apiCookieDomain: process.env.API_COOKIE_DOMAIN || undefined,
   prometheusApiKey: process.env.PROMETHEUS_API_KEY ?? "",
   r2Bucket: process.env.R2_BUCKET ?? "",
   r2AccountId: process.env.R2_ACCOUNT_ID ?? "",

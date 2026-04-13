@@ -1,5 +1,4 @@
 import type { Context } from "hono";
-import { setCookie, deleteCookie } from "hono/cookie";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { AdminAuthModuleLoginUseCase } from "./use-cases/admin-auth-module-login.usecase.ts";
 import { AdminAuthModuleRequestCodeUseCase } from "./use-cases/admin-auth-module-request-code.usecase.ts";
@@ -11,19 +10,7 @@ export class AdminAuthModuleController {
     const useCase = new AdminAuthModuleLoginUseCase();
     const result = await useCase.handle(body);
 
-    if (result.success && result.data?.token) {
-      setCookie(context, "admin_token", result.data.token, {
-        httpOnly: true,
-        secure: environment.isProduction, 
-        sameSite: environment.isProduction ? "None" : "Lax",
-        domain: environment.apiCookieDomain,
-        path: "/",
-        maxAge: 60 * 60 * 2,
-      });
-
-      delete (result.data as any).token;
-    }
-
+    // No cookies, the token is returned in the JSON body by the useCase
     return context.json(result);
   }
 
@@ -54,12 +41,7 @@ export class AdminAuthModuleController {
   }
 
   async logout(context: Context) {
-    deleteCookie(context, "admin_token", {
-      path: "/",
-      secure: environment.isProduction,
-      sameSite: environment.isProduction ? "None" : "Lax",
-      domain: environment.apiCookieDomain,
-    });
+    // No action needed on server for token-based logout (handled by client)
     return context.json({ success: true });
   }
 }
