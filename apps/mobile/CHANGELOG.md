@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.1] - 2026-04-13
+
+### Added
+- **Streak Reminder Service**: Backend-driven automated daily notifications at 10 PM to help users maintain their activity streaks.
+
+### Fixed
+- **Ranking Scroll Stability**: Eliminated glitchy animations and item overlapping in the Global Ranking list by optimizing `FlashList` recycling logic.
+
+### Changed
+- **Brand Identity**: Full transition to the new **Devvo** name across the Splash, Welcome, and Signup screens.
+- **Project Structure**: Updated internal slug and identifiers to reflect the new brand for consistency.
+
 ## [2.1.0] - 2026-04-12
 
 ### Added

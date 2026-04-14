@@ -89,8 +89,8 @@ export default function Welcome() {
         <Animated.View style={[styles.headerSection, logoAnimatedStyle]}>
           <LogoComponent />
           <View style={styles.appNameRow}>
-            <Text style={[styles.title, { color: colors.text }]}>Code</Text>
-            <Text style={[styles.titleHighlight, { color: colors.primary }]}>Rocket</Text>
+            <Text style={[styles.title, { color: colors.text }]}>Dev</Text>
+            <Text style={[styles.titleHighlight, { color: colors.primary }]}>vo</Text>
           </View>
           <Text style={[styles.tagline, { color: colors.text }]}>
             Domine a programação de forma leve e interativa.

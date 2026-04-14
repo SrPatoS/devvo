@@ -156,7 +156,7 @@ const RankingItem = ({ item, isCurrentUser, promotionCutoff, demotionCutoff, onP
   const isDemoting = demotionCutoff && item.rank > demotionCutoff;
 
   return (
-    <Animated.View entering={FadeInRight.delay((item.rank % 10) * 50).duration(400)} layout={Layout.springify()}>
+    <View>
       <TouchableOpacity
         onPress={() => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -173,7 +173,7 @@ const RankingItem = ({ item, isCurrentUser, promotionCutoff, demotionCutoff, onP
         </View>
         {item.rank <= 3 && <Trophy size={20} color={item.rank === 1 ? "#FFD700" : item.rank === 2 ? "#C0C0C0" : "#CD7F32"} />}
       </TouchableOpacity>
-    </Animated.View>
+    </View>
   );
 };
 
@@ -253,7 +253,7 @@ export default function RankingScreen() {
             } else {
               const globalItem = item as GlobalLeaderboardEntry;
               return (
-                <Animated.View entering={FadeInRight.delay((globalItem.rank % 10) * 50).duration(400)} layout={Layout.springify()}>
+                <View>
                   <TouchableOpacity
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -271,7 +271,7 @@ export default function RankingScreen() {
                     </View>
                     {globalItem.rank <= 3 && <Trophy size={20} color={globalItem.rank === 1 ? "#FFD700" : globalItem.rank === 2 ? "#C0C0C0" : "#CD7F32"} />}
                   </TouchableOpacity>
-                </Animated.View>
+                </View>
               );
             }
           }}

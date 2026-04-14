@@ -91,7 +91,7 @@ export default function SignupScreen() {
         <View style={{ width: "95%" }}>
           <View style={styles.logoContainer}>
             <LogoComponent />
-            <Text style={styles.title}>Junte-se ao CodeRocket!</Text>
+            <Text style={styles.title}>Junte-se ao Devvo!</Text>
             <Text style={styles.subtitle}>
               Inicie sua aventura de programação
             </Text>
