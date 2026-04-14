@@ -1,10 +1,12 @@
-# Devvo
+<div align="center">
+  <h1>Devvo</h1>
+  <p>Repositório principal de apresentação do projeto <strong>Devvo</strong>, desenvolvido como Trabalho de Conclusão de Curso (TCC) para a <strong>Universidade Federal Rural da Amazônia (UFRA)</strong>.</p>
 
-Repositório principal de apresentação do projeto **Devvo**, desenvolvido como Trabalho de Conclusão de Curso (TCC) para a **Universidade Federal Rural da Amazônia (UFRA)**.
-
-<a href="https://play.google.com/store/apps/details?id=com.avizdev.devvo" target="_blank">
-  <img alt="Disponível no Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/pt-br_badge_web_generic.png" height="60">
-</a>
+  <a href="https://play.google.com/store/apps/details?id=com.avizdev.devvo" target="_blank">
+    <img alt="Disponível no Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/pt-br_badge_web_generic.png" height="60">
+  </a>
+  <br/>
+</div>
 
 ## Sobre o Projeto
 
@@ -19,6 +21,16 @@ O projeto é dividido em uma aplicação móvel focada no usuário final (estuda
 * **Mecânicas de Retenção (Streaks e Vidas):** Sistema de ofensiva diária para incentivar a prática constante e sistema de vidas durante as sessões de exercícios (quizzes).
 * **Ligas Competitivas:** Divisões sazonais onde os usuários competem entre si com base na quantidade de XP adquirido.
 * **Personalização de Avatar:** Sistema dinâmico de avatares gamificados, onde os usuários podem customizar suas identidades na plataforma de acordo com as conquistas desbloqueadas.
+
+## Tecnologias Utilizadas
+
+Abaixo está o quadro principal do stack tecnológico adotado para construir todo o ecossistema robusto do projeto:
+
+| Componente | Tecnologias / Ferramentas |
+| :--- | :--- |
+| **Mobile (Estudantes)** | React Native, Expo, Firebase Analytics |
+| **Backend & Infraestrutura** | Hono, Bun, Dragonfly, Nginx, Docker |
+| **Banco de Dados** | MongoDB |
 
 ## Demonstração Visual
 
