@@ -19,30 +19,27 @@ export class UserAchievementsGetByUserUseCase {
       return cachedData;
     }
 
-    // Join earned achievements with their global definitions
-    const achievements = await UserAchievementsModuleModel.aggregate([
-      { $match: { userId } },
-      {
-        $lookup: {
-          from: "achievement",
-          localField: "achievementId",
-          foreignField: "_id",
-          as: "details",
-        },
-      },
-      { $unwind: "$details" },
-      { $sort: { date: -1 } },
-    ]).exec();
+    // Get all active achievements
+    const allAchievements = await AchievementModuleModel.find({ isActive: true }).sort({ tier: 1 }).lean();
+    
+    // Get user's earned achievements
+    const earnedAchievements = await UserAchievementsModuleModel.find({ userId }).lean();
+    const earnedIds = new Set(earnedAchievements.map(ea => ea.achievementId.toString()));
+    const earnedMap = new Map(earnedAchievements.map(ea => [ea.achievementId.toString(), ea.date]));
 
-    const result = achievements.map((a) => ({
-      id: a._id.toString(),
-      name: a.details.title,
-      icon: a.details.icon,
-      tier: a.details.tier,
-      category: a.details.category,
-      date: a.date,
-      unlocked: true,
-    }));
+    const result = allAchievements.map((a) => {
+      const isUnlocked = earnedIds.has(a._id.toString());
+      return {
+        id: a._id.toString(),
+        name: a.title,
+        description: a.description,
+        icon: a.icon,
+        tier: a.tier,
+        category: a.category,
+        date: isUnlocked ? earnedMap.get(a._id.toString()) : null,
+        unlocked: isUnlocked,
+      };
+    });
 
     // Store in cache
     await this.userAchievementsModuleCache.set(cacheKey, result, CacheTTL.MEDIUM);
