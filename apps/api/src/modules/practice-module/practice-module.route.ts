@@ -1,7 +1,8 @@
 import { Hono } from "hono";
-import { PracticeModuleController } from "./practice-module.controller.ts";
+import { UnitModuleController } from "../unit-module/unit-module.controller.ts";
 
 export const practiceModuleRoute = new Hono();
-const controller = new PracticeModuleController();
+const controller = new UnitModuleController();
 
-practiceModuleRoute.get("/by-lesson/:id", controller.byLesson.bind(controller));
+// Proxy: serves practice data from the unified unit document
+practiceModuleRoute.get("/by-lesson/:id", controller.getPracticeByUnit.bind(controller));

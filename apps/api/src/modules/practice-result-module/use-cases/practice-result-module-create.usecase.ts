@@ -23,9 +23,7 @@ export class PracticeResultModuleCreateUseCase {
 
     const exist = await PracticeResultModuleModel.findOne({
       userId: userId,
-      practiceId: data.practiceId,
       unitId: data.unitId,
-      lessonId: data.lessonId,
     }).lean();
 
     const alreadyCompleted = exist && exist.isCompleted;
@@ -36,9 +34,7 @@ export class PracticeResultModuleCreateUseCase {
     await PracticeResultModuleModel.updateOne(
       {
         userId: userId,
-        practiceId: data.practiceId,
         unitId: data.unitId,
-        lessonId: data.lessonId,
       },
       {
         $set: {
