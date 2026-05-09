@@ -14,10 +14,15 @@ export class UserProgressionService {
     const totalUnits = await UnitModuleModel.countDocuments({
       isActive: true,
       difficultyLevel: currentDifficulty,
-      language: { $in: interestedLanguages },
+      languageId: { $in: interestedLanguages },
     });
 
-    if (totalUnits === 0) return;
+    console.log(`Checking progression for user ${userId}. Total units in ${currentDifficulty}: ${totalUnits}`);
+
+    if (totalUnits === 0) {
+      console.log("No units found for this level/language.");
+      return;
+    }
 
     // Find all completed units for this user
     const completedUnits = await PracticeResultModuleModel.distinct("unitId", {
@@ -30,13 +35,15 @@ export class UserProgressionService {
     const levelUnits = await UnitModuleModel.find({
       isActive: true,
       difficultyLevel: currentDifficulty,
-      language: { $in: interestedLanguages },
+      languageId: { $in: interestedLanguages },
     }).select("_id");
 
     const levelUnitIds = levelUnits.map((u) => u._id.toString());
     const completedLevelUnitsCount = levelUnitIds.filter((id) =>
       completedUnits.includes(id)
     ).length;
+
+    console.log(`User completed ${completedLevelUnitsCount}/${totalUnits} units in ${currentDifficulty}`);
 
     if (completedLevelUnitsCount >= totalUnits) {
       // Upgrade level

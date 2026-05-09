@@ -1,11 +1,16 @@
 import { NotFoundError } from "../../../application/error/application.error.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { UnitModuleModel } from "../unit-module.schema.ts";
+import { UserProgressionService } from "../../user-module/services/user-progression.service.ts";
 
 export class UnitModuleReadUseCase {
+  private progressionService = new UserProgressionService();
   constructor() {}
 
   async handle(userId: string, languageId?: string) {
+    // Auto-check progression to keep level in sync
+    await this.progressionService.checkAndUpgradeLevel(userId);
+
     // Fetch user to get preferences
     const user = await UserModuleModel.findById(userId).lean();
     if (!user) {
@@ -14,7 +19,7 @@ export class UnitModuleReadUseCase {
 
     const matchQuery: any = {
       isActive: true,
-      difficultyLevel: user.difficultyLevel,
+      // difficultyLevel: user.difficultyLevel, // Removed to allow continuous progression across levels
     };
 
     if (languageId) {

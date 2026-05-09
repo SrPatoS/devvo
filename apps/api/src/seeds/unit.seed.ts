@@ -3,9 +3,14 @@ import { v7 as uuidv7 } from "uuid";
 import { environment } from "../environment.ts";
 import { LanguageModuleModel } from "../modules/language-module/language-module.schema.ts";
 import {
-  type ContentBlock,
   LessonModuleModel,
 } from "../modules/lesson-module/lesson-module.schema.ts";
+
+export type ContentBlock = {
+  type: "heading" | "paragraph" | "code" | "list";
+  content: string | string[];
+  level?: number;
+};
 import { PracticeModuleModel } from "../modules/practice-module/practice-module.schema.ts";
 import { UnitModuleModel } from "../modules/unit-module/unit-module.schema.ts";
 import { languageSeed } from "./language.seed.ts";
