@@ -14,9 +14,9 @@ const AnswerSchema = new Schema(
 
 const practiceResultModuleSchema: SchemaDefinition = {
   userId: { type: String, required: true, index: true },
-  unitId: { type: String, required: true },
-  lessonId: { type: String, required: true },
-  practiceId: { type: String, required: true },
+  unitId: { type: String, required: true, index: true },
+  lessonId: { type: String, required: false },
+  practiceId: { type: String, required: false },
   score: { type: Number, required: true },
   stars: { type: Number, required: true },
   xpEarned: { type: Number, required: true },

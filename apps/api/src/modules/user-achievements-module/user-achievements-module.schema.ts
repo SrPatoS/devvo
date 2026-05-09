@@ -2,18 +2,16 @@ import type { SchemaDefinition } from "mongoose";
 import { applicationModel } from "../../application/model/application.model.ts";
 
 const userAchievementsModuleSchema: SchemaDefinition = {
-  name: { type: String, required: true },
-  userId: { type: String, required: true },
-  practiceId: { type: String, required: true },
-  icon: { type: String, required: true },
-  date: { type: Date, required: true },
+  achievementId: { type: String, required: true, index: true },
+  userId: { type: String, required: true, index: true },
+  date: { type: Date, default: Date.now },
+  hash: { type: String, required: true, unique: true }, // md5(userId + achievementId)
 };
 
 export type UserAchievementsModule = {
-  name: string;
+  _id: string;
+  achievementId: string;
   userId: string;
-  practiceId: string;
-  icon: string;
   date: Date;
   hash: string;
 };

@@ -1,6 +1,7 @@
 import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
 import { UserAchievementsModuleCache } from "../user-achievements-module.cache.ts";
 import { UserAchievementsModuleModel } from "../user-achievements-module.schema.ts";
+import { AchievementModuleModel } from "../../achievement-module/achievement-module.schema.ts";
 
 export class UserAchievementsGetByUserUseCase {
   private readonly userAchievementsModuleCache: UserAchievementsModuleCache;
@@ -10,7 +11,7 @@ export class UserAchievementsGetByUserUseCase {
   }
 
   async handle(userId: string) {
-    const cacheKey = userId;
+    const cacheKey = `user_earned_${userId}`;
 
     // Try to get from cache first
     const cachedData = await this.userAchievementsModuleCache.get(cacheKey);
@@ -18,20 +19,29 @@ export class UserAchievementsGetByUserUseCase {
       return cachedData;
     }
 
-    // If not in cache, fetch from database
-    const achievements = await UserAchievementsModuleModel.find({
-      userId,
-    }).sort({ date: -1 });
+    // Get all active achievements
+    const allAchievements = await AchievementModuleModel.find({ isActive: true }).sort({ tier: 1 }).lean();
+    
+    // Get user's earned achievements
+    const earnedAchievements = await UserAchievementsModuleModel.find({ userId }).lean();
+    const earnedIds = new Set(earnedAchievements.map(ea => ea.achievementId.toString()));
+    const earnedMap = new Map(earnedAchievements.map(ea => [ea.achievementId.toString(), ea.date]));
 
-    const result = achievements.map((achievement) => ({
-      id: achievement._id.toString(),
-      name: achievement.name,
-      icon: achievement.icon,
-      date: achievement.date,
-      unlocked: true,
-    }));
+    const result = allAchievements.map((a) => {
+      const isUnlocked = earnedIds.has(a._id.toString());
+      return {
+        id: a._id.toString(),
+        name: a.title,
+        description: a.description,
+        icon: a.icon,
+        tier: a.tier,
+        category: a.category,
+        date: isUnlocked ? earnedMap.get(a._id.toString()) : null,
+        unlocked: isUnlocked,
+      };
+    });
 
-    // Store in cache with MEDIUM TTL (5 minutes) - new achievements added occasionally
+    // Store in cache
     await this.userAchievementsModuleCache.set(cacheKey, result, CacheTTL.MEDIUM);
 
     return result;

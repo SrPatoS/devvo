@@ -19,7 +19,7 @@ export class UnitModuleReadUseCase {
 
     const matchQuery: any = {
       isActive: true,
-      // difficultyLevel: user.difficultyLevel, // Removed to allow continuous progression across levels
+      difficultyLevel: user.difficultyLevel,
     };
 
     if (languageId) {
@@ -83,6 +83,9 @@ export class UnitModuleReadUseCase {
           difficultyLevel: 1,
           language: 1,
           languageId: 1,
+          // Include lesson/practice metadata for the detail view
+          lesson: 1,
+          practice: 1,
           progress: { $ifNull: [{ $first: "$result.score" }, 0] },
         },
       },
