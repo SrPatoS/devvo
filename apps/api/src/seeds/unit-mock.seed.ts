@@ -16,11 +16,11 @@ export async function seedMockModules() {
     throw new Error("JavaScript language not found");
   }
 
-  console.log("Cleaning existing units...");
-  await UnitModuleModel.deleteMany({});
+  console.log("Seeding units (upsert mode)...");
 
   const mockData = [
     {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d01",
       title: "Introdução ao JavaScript",
       icon: "FileCode",
       description: "Fundamentos básicos da linguagem",
@@ -54,6 +54,7 @@ export async function seedMockModules() {
       },
     },
     {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d02",
       title: "Estruturas de Controle",
       icon: "GitBranch",
       description: "Tomada de decisão e loops",
@@ -88,6 +89,7 @@ export async function seedMockModules() {
       },
     },
     {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d03",
       title: "Funções e Escopo",
       icon: "FunctionSquare",
       description: "Organizando lógica em blocos",
@@ -113,6 +115,7 @@ export async function seedMockModules() {
       },
     },
     {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d04",
       title: "Assincronismo",
       icon: "Clock",
       description: "Trabalhando com Promises e Async/Await",
@@ -138,6 +141,7 @@ export async function seedMockModules() {
       },
     },
     {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d05",
       title: "Arquitetura e Performance",
       icon: "Zap",
       description: "Otimização profunda e padrões",
@@ -173,13 +177,11 @@ export async function seedMockModules() {
   for (let i = 0; i < mockData.length; i++) {
     const data = mockData[i];
 
-    const unitId = uuidv7();
     const unit = {
-      _id: unitId,
       title: data.title,
       icon: data.icon,
       description: data.description,
-      difficultyLevel: data.difficultyLevel,
+      difficultyLevel: data.difficultyLevel as any,
       color: colorPalette[i % colorPalette.length],
       prerequisiteUnitId: previousUnitIdPerDifficulty[data.difficultyLevel],
       order: i + 1,
@@ -190,10 +192,10 @@ export async function seedMockModules() {
       practice: data.practice,
     };
 
-    await UnitModuleModel.create(unit);
+    await UnitModuleModel.updateOne({ _id: data._id }, { $set: unit }, { upsert: true });
 
-    previousUnitIdPerDifficulty[data.difficultyLevel] = unitId;
-    console.log(`✅ Mock Unit "${unit.title}" created (${unit.difficultyLevel}).`);
+    previousUnitIdPerDifficulty[data.difficultyLevel] = data._id;
+    console.log(`✅ Mock Unit "${unit.title}" updated/created (${unit.difficultyLevel}).`);
   }
 
   console.log("🏁 Mock seeding completed successfully!");
