@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', sans-serif;
-  --font-heading: 'Plus Jakarta Sans', sans-serif;
+  --font-sans: 'Nunito', sans-serif;
+  --font-heading: 'Fredoka', sans-serif;
 }
 
 @layer utilities {
@@ -15,25 +15,42 @@
   .isometric-rotate {
     transform: rotateX(25deg) rotateY(-25deg) rotateZ(10deg);
   }
+  
+  /* Gamified Elements */
+  .btn-game {
+    @apply relative inline-flex items-center justify-center font-heading font-bold text-lg px-8 py-4 rounded-2xl transition-all active:translate-y-2 active:shadow-none;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+  }
+  .btn-game:active {
+    box-shadow: 0 0px 0 rgba(0,0,0,0.2);
+    transform: translateY(8px);
+  }
+  .btn-game-primary {
+    @apply bg-green-500 text-white border-b-8 border-green-700 hover:bg-green-400;
+  }
+  .card-game {
+    @apply bg-white/10 backdrop-blur-md rounded-3xl border-4 border-white/20 p-8 shadow-[0_8px_0_rgba(0,0,0,0.1)];
+  }
 }
 
 body {
-  background-color: #050510;
+  background-color: #0f172a; /* deep slate */
   color: #fff;
   overflow-x: hidden;
 }
 
 /* Custom smooth scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 12px;
 }
 ::-webkit-scrollbar-track {
-  background: #000;
+  background: #1e293b;
 }
 ::-webkit-scrollbar-thumb {
-  background: #333;
-  border-radius: 4px;
+  background: #475569;
+  border-radius: 6px;
+  border: 3px solid #1e293b;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: #64748b;
 }

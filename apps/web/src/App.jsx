@@ -19,31 +19,24 @@ const floatingAnimation = `
 `;
 
 function BackgroundGridEffect() {
-  const codeLines = [
-    'let dev = "Devvo";', 'if (learning) { levelUp(); }', 'const goal = "Code";', 
-    'while (alive) { build(); }', 'import { Skill } from "World"', 'function play() {}',
-    'hero.xp += 100;', 'game.start();', 'console.log("Win");'
-  ];
-  
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-      {/* Subtle Grid Base */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+      {/* Playful Game Grid Base */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_2px,transparent_2px),linear-gradient(to_bottom,#ffffff0a_2px,transparent_2px)] bg-[size:64px_64px]"></div>
       
-      {/* Subtle Static Code Particles */}
-      <div className="absolute inset-0 opacity-[0.05]">
-        {[...Array(20)].map((_, i) => (
+      {/* Floating Game Particles (XP, Coins, Stars) */}
+      <div className="absolute inset-0 opacity-30">
+        {[...Array(15)].map((_, i) => (
           <div 
             key={i}
-            className="absolute text-[10px] font-mono text-zinc-500 whitespace-nowrap"
+            className={`absolute ${i % 3 === 0 ? 'bg-yellow-400 rounded-full w-3 h-3' : i % 3 === 1 ? 'bg-green-400 w-3 h-3 rotate-45' : 'bg-purple-400 rounded-full w-4 h-4'}`}
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
-              transform: `rotate(${Math.random() * 10 - 5}deg)`,
+              animation: `phone-float ${5 + Math.random() * 5}s ease-in-out infinite`,
+              animationDelay: `${Math.random() * 2}s`
             }}
-          >
-            {codeLines[Math.floor(Math.random() * codeLines.length)]}
-          </div>
+          ></div>
         ))}
       </div>
     </div>
@@ -77,13 +70,13 @@ function PrivacyPolicy() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 overflow-hidden relative">
+    <div className="min-h-screen bg-slate-900 text-white font-sans selection:bg-green-500/30 overflow-hidden relative">
       <BackgroundGridEffect />
       <InteractiveGlow />
       
       {/* Background Gradients */}
-      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-900/10 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
-      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-900/10 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-600/10 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-green-500/10 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
 
       <main className="relative mx-auto pt-20 md:pt-28 pb-40 min-h-screen flex flex-col items-start text-left z-10 w-full max-w-4xl px-6">
         <Link to="/" className="text-zinc-500 hover:text-white transition-all mb-12 flex items-center font-medium group">
@@ -139,30 +132,30 @@ function InteractiveGlow() {
 
 function Landing() {
   return (
-    <div className="min-h-screen bg-black text-white overflow-hidden font-sans relative selection:bg-purple-500/30">
+    <div className="min-h-screen bg-slate-900 text-white overflow-hidden font-sans relative selection:bg-green-500/30">
       <style>{floatingAnimation}</style>
       <BackgroundGridEffect />
       <InteractiveGlow />
       
-      {/* Background Gradients */}
-      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-900/20 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
-      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-900/20 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
+      {/* Playful Background Gradients */}
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-600/20 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-green-500/20 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
 
       <main className="relative mx-auto pt-16 md:pt-20 pb-40 min-h-screen flex flex-col items-center justify-start text-center z-10 w-full overflow-hidden">
         
         {/* Top Typography Center */}
         <div className="flex flex-col items-center z-20 w-full max-w-4xl px-6">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-xs font-semibold uppercase tracking-widest mb-8">
-            Perfeito para Iniciantes
+          <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-yellow-400/20 border-2 border-yellow-400/50 text-yellow-300 text-sm font-bold uppercase tracking-widest mb-8 shadow-[0_0_15px_rgba(250,204,21,0.3)]">
+            <span className="animate-bounce">⭐</span> Nível 1: Iniciante
           </div>
           
-          <h1 className="font-heading text-6xl md:text-8xl lg:text-[7rem] font-bold tracking-tighter leading-[0.95] mb-8 bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent">
-            Programar é<br />
-            <span className="text-zinc-600">Jogar.</span>
+          <h1 className="font-heading text-6xl md:text-8xl lg:text-[6.5rem] font-bold tracking-tighter leading-[1.1] mb-8 bg-gradient-to-b from-yellow-300 via-orange-400 to-red-500 bg-clip-text text-transparent drop-shadow-sm" style={{ WebkitTextStroke: '2px rgba(0,0,0,0.1)' }}>
+            Aprenda Código.<br />
+            <span className="text-white drop-shadow-md" style={{ WebkitTextStroke: '0px' }}>Suba de Nível.</span>
           </h1>
           
-          <p className="text-zinc-400 text-lg md:text-2xl max-w-2xl mb-12 leading-relaxed font-light">
-            O Devvo transforma a lógica de programação em uma aventura. Comece totalmente do zero e evolua no seu próprio ritmo.
+          <p className="text-slate-300 text-lg md:text-2xl max-w-2xl mb-12 leading-relaxed font-semibold">
+            O Devvo transforma a lógica de programação em uma aventura épica. Ganhe XP, conquiste badges e evolua do zero!
           </p>
 
           <div className="flex justify-center mb-16">
@@ -170,12 +163,12 @@ function Landing() {
               href="https://play.google.com/store/apps/details?id=com.avizdev.devvo"
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-3 bg-white text-black px-8 py-3.5 rounded-full transition-all hover:bg-zinc-200 hover:-translate-y-1"
+              className="btn-game btn-game-primary group gap-3"
             >
-              <svg viewBox="0 0 24 24" className="w-6 h-6 fill-black group-hover:scale-110 transition-transform">
+              <svg viewBox="0 0 24 24" className="w-8 h-8 fill-white group-hover:scale-110 transition-transform">
                 <path d="M5 3.5l14.2 8.5-14.2 8.5v-17z" />
               </svg>
-              <span className="font-bold tracking-tight text-lg">Baixar no Google Play</span>
+              <span className="tracking-tight text-xl">Start Game</span>
             </a>
           </div>
         </div>
@@ -222,38 +215,38 @@ function Landing() {
           </div>
         </div>
 
-        {/* Minimalist Features Section - Modern & Clean */}
-        <div className="w-full max-w-6xl px-6 py-32 grid grid-cols-1 md:grid-cols-4 gap-12 text-zinc-400 relative z-20">
-          <div className="flex flex-col items-center gap-4 text-center group">
-            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-white/10 group-hover:scale-110">
-              <Zap className="w-6 h-6 text-purple-400" />
+        {/* Gamified Features Section */}
+        <div className="w-full max-w-6xl px-6 py-32 grid grid-cols-1 md:grid-cols-4 gap-8 text-slate-300 relative z-20">
+          <div className="card-game flex flex-col items-center gap-4 text-center group">
+            <div className="w-16 h-16 rounded-3xl bg-purple-500/20 border-2 border-purple-400/50 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-purple-500/40 group-hover:scale-110 group-hover:rotate-12">
+              <Zap className="w-8 h-8 text-purple-400 fill-purple-400/50" />
             </div>
-            <h3 className="font-bold text-white text-lg tracking-tight">Do Zero ao Código</h3>
-            <p className="text-sm font-medium leading-relaxed opacity-70">Aprenda os fundamentos da programação sem complicação.</p>
+            <h3 className="font-heading font-bold text-white text-xl tracking-tight">Do Zero ao Código</h3>
+            <p className="text-sm font-medium leading-relaxed opacity-90">Aprenda os fundamentos da programação sem complicação.</p>
           </div>
 
-          <div className="flex flex-col items-center gap-4 text-center group">
-            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-white/10 group-hover:scale-110">
-              <Layers className="w-6 h-6 text-orange-400" />
+          <div className="card-game flex flex-col items-center gap-4 text-center group">
+            <div className="w-16 h-16 rounded-3xl bg-orange-500/20 border-2 border-orange-400/50 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-orange-500/40 group-hover:scale-110 group-hover:-rotate-12">
+              <Layers className="w-8 h-8 text-orange-400 fill-orange-400/50" />
             </div>
-            <h3 className="font-bold text-white text-lg tracking-tight">Gamificação Pura</h3>
-            <p className="text-sm font-medium leading-relaxed opacity-70">Evolua seu personagem conforme domina novas linguagens.</p>
+            <h3 className="font-heading font-bold text-white text-xl tracking-tight">Evolução RPG</h3>
+            <p className="text-sm font-medium leading-relaxed opacity-90">Evolua seu personagem conforme domina novas linguagens.</p>
           </div>
 
-          <div className="flex flex-col items-center gap-4 text-center group">
-            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-white/10 group-hover:scale-110">
-              <Code className="w-6 h-6 text-emerald-400" />
+          <div className="card-game flex flex-col items-center gap-4 text-center group">
+            <div className="w-16 h-16 rounded-3xl bg-emerald-500/20 border-2 border-emerald-400/50 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-emerald-500/40 group-hover:scale-110 group-hover:rotate-12">
+              <Code className="w-8 h-8 text-emerald-400 fill-emerald-400/50" />
             </div>
-            <h3 className="font-bold text-white text-lg tracking-tight">Desafios Reais</h3>
-            <p className="text-sm font-medium leading-relaxed opacity-70">Resolva problemas lógicos como se estivesse jogando RPG.</p>
+            <h3 className="font-heading font-bold text-white text-xl tracking-tight">Boss Battles</h3>
+            <p className="text-sm font-medium leading-relaxed opacity-90">Resolva problemas lógicos complexos como se estivesse jogando.</p>
           </div>
 
-          <div className="flex flex-col items-center gap-4 text-center group">
-            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-white/10 group-hover:scale-110">
-              <Database className="w-6 h-6 text-sky-400" />
+          <div className="card-game flex flex-col items-center gap-4 text-center group">
+            <div className="w-16 h-16 rounded-3xl bg-sky-500/20 border-2 border-sky-400/50 flex items-center justify-center text-white mb-2 transition-all group-hover:bg-sky-500/40 group-hover:scale-110 group-hover:-rotate-12">
+              <Database className="w-8 h-8 text-sky-400 fill-sky-400/50" />
             </div>
-            <h3 className="font-bold text-white text-lg tracking-tight">100% Gratuito</h3>
-            <p className="text-sm font-medium leading-relaxed opacity-70">Sua jornada de desenvolvedor começa agora sem custos.</p>
+            <h3 className="font-heading font-bold text-white text-xl tracking-tight">100% Free 2 Play</h3>
+            <p className="text-sm font-medium leading-relaxed opacity-90">Sua jornada de desenvolvedor começa agora sem custos.</p>
           </div>
         </div>
       </main>
@@ -291,13 +284,13 @@ function Help() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 overflow-hidden relative">
+    <div className="min-h-screen bg-slate-900 text-white font-sans selection:bg-green-500/30 overflow-hidden relative">
       <BackgroundGridEffect />
       <InteractiveGlow />
       
       {/* Background Gradients */}
-      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-900/10 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
-      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-900/10 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-600/10 rounded-full blur-[120px] -z-10 pointer-events-none translate-x-1/3 -translate-y-1/3"></div>
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-green-500/10 rounded-full blur-[100px] -z-10 pointer-events-none -translate-x-1/3 translate-y-1/3"></div>
 
       <main className="relative mx-auto pt-20 md:pt-28 pb-40 min-h-screen flex flex-col items-center text-center z-10 w-full max-w-5xl px-6">
         <Link to="/" className="text-zinc-500 hover:text-white transition-all mb-12 flex items-center font-medium group">
