@@ -1,40 +1,62 @@
 import { useTheme } from "@react-navigation/native";
-import { ChevronDown, Target, ChevronLeft, Flame } from "lucide-react-native";
-import { FlashList } from "@shopify/flash-list";
-import React, { useCallback, useState, useMemo, useRef, useEffect } from "react";
 import {
+  ChevronDown,
+  ChevronLeft,
+  Flame,
+  Gift,
+  Target,
+} from "lucide-react-native";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  Alert,
+  Linking,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Animated as RNAnimated,
   RefreshControl,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  Animated as RNAnimated,
-  LayoutAnimation,
-  NativeSyntheticEvent,
-  NativeScrollEvent
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import * as Haptics from "expo-haptics";
 import Animated, { FadeInRight } from "react-native-reanimated";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+
+import { FlashList } from "@shopify/flash-list";
+import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 
-import { HeaderComponent } from "@/components/ui/header.component";
 import { IconComponent } from "@/components/icons/icon.component";
+import { HeaderComponent } from "@/components/ui/header.component";
+import { LessonNodeComponent } from "@/components/ui/lesson-node.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
 
 import { useActivityStats } from "@/hooks/use-activity-stats";
-import { useUserProfile } from "@/hooks/use-user-profile";
+import { AppBanner, useBanners, useCompleteBanner } from "@/hooks/use-banners";
+import { useImpulse } from "@/hooks/use-impulse";
 import { useReferences } from "@/hooks/use-references";
 import { Unit, useUnit } from "@/hooks/use-unit";
-import { useImpulse } from "@/hooks/use-impulse";
-import { LessonNodeComponent } from "@/components/ui/lesson-node.component";
+import { useUserProfile } from "@/hooks/use-user-profile";
 
 const DailySummary = () => {
   const { colors, dark } = useTheme();
   const { data: activityStats, isLoading: isStatsLoading } = useActivityStats();
 
   if (isStatsLoading) {
-    return <View style={{ paddingHorizontal: 40, marginBottom: 30 }}><Skeleton width="100%" height={20} borderRadius={10} /></View>;
+    return (
+      <View style={{ paddingHorizontal: 40, marginBottom: 30 }}>
+        <Skeleton width="100%" height={20} borderRadius={10} />
+      </View>
+    );
   }
 
   const completed = activityStats?.dailyChallenge?.completed ?? 0;
@@ -42,20 +64,57 @@ const DailySummary = () => {
   const progress = Math.min(100, Math.round((completed / goal) * 100));
 
   return (
-    <View style={{ paddingHorizontal: 50, marginBottom: 10, marginTop: 10, alignItems: 'center' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+    <View
+      style={{
+        paddingHorizontal: 50,
+        marginBottom: 10,
+        marginTop: 10,
+        alignItems: "center",
+      }}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
+          marginBottom: 8,
+        }}
+      >
         <Target color="#FF9500" size={16} />
-        <Text style={{ fontSize: 12, fontFamily: "SpaceGroteskBold", color: colors.text, opacity: 0.8, textTransform: 'uppercase', letterSpacing: 1 }}>
+        <Text
+          style={{
+            fontSize: 12,
+            fontFamily: "SpaceGroteskBold",
+            color: colors.text,
+            opacity: 0.8,
+            textTransform: "uppercase",
+            letterSpacing: 1,
+          }}
+        >
           Desafio Diário: {completed}/{goal}
         </Text>
       </View>
-      <View style={{ width: '100%', height: 6, backgroundColor: dark ? "#333333" : "#E5E5E5", borderRadius: 3, overflow: 'hidden' }}>
-        <View style={{ height: '100%', width: `${progress}%`, backgroundColor: '#FF9500', borderRadius: 3 }} />
+      <View
+        style={{
+          width: "100%",
+          height: 6,
+          backgroundColor: dark ? "#333333" : "#E5E5E5",
+          borderRadius: 3,
+          overflow: "hidden",
+        }}
+      >
+        <View
+          style={{
+            height: "100%",
+            width: `${progress}%`,
+            backgroundColor: "#FF9500",
+            borderRadius: 3,
+          }}
+        />
       </View>
     </View>
   );
 };
-
 
 export default function Modules() {
   const router = useRouter();
@@ -66,10 +125,17 @@ export default function Modules() {
   const { data: userProfile } = useUserProfile();
   const { data: references } = useReferences();
   const { data: allUnits, refetch: refetchUnits } = useUnit();
+  const { data: banners } = useBanners();
+  const completeBanner = useCompleteBanner();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showTrackList, setShowTrackList] = useState(false);
-  const [selectedLanguageId, setSelectedLanguageId] = useState<string | null>(null);
+  const [selectedLanguageId, setSelectedLanguageId] = useState<string | null>(
+    null,
+  );
+  const [openedBannerIds, setOpenedBannerIds] = useState<
+    Record<string, boolean>
+  >({});
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const lastOffsetY = useRef(0);
@@ -154,18 +220,23 @@ export default function Modules() {
     }
   }, [requestImpulse, fadeAnim]);
 
-  const userTracks = useMemo(() =>
-    references?.languages.filter(lang => userProfile?.interestedLanguages?.includes(lang.id)) || [],
-    [references, userProfile]
+  const userTracks = useMemo(
+    () =>
+      references?.languages.filter((lang) =>
+        userProfile?.interestedLanguages?.includes(lang.id),
+      ) || [],
+    [references, userProfile],
   );
 
   const activeLanguageId = selectedLanguageId || userTracks[0]?.id;
-  const activeLanguage = useMemo(() =>
-    userTracks.find(t => t.id === activeLanguageId),
-    [userTracks, activeLanguageId]
+  const activeLanguage = useMemo(
+    () => userTracks.find((t) => t.id === activeLanguageId),
+    [userTracks, activeLanguageId],
   );
 
-  const { data: unitList, refetch: refetchActiveUnit } = useUnit(activeLanguageId as string);
+  const { data: unitList, refetch: refetchActiveUnit } = useUnit(
+    activeLanguageId as string,
+  );
 
   useEffect(() => {
     if (!showTrackList) {
@@ -182,7 +253,9 @@ export default function Modules() {
 
   useEffect(() => {
     if (unitList && unitList.length > 0) {
-      const idx = unitList.findIndex((u) => u.status === "available" || u.status === "in-progress");
+      const idx = unitList.findIndex(
+        (u) => u.status === "available" || u.status === "in-progress",
+      );
       setActiveItemIndex(idx);
       activeItemIndexRef.current = idx;
       // Manually check once during update
@@ -211,10 +284,18 @@ export default function Modules() {
         setHasScrolledPath(true);
       }
     }
-  }, [unitList, hasScrolledPath, showTrackList, activeItemIndex, scrollToActive]);
+  }, [
+    unitList,
+    hasScrolledPath,
+    showTrackList,
+    activeItemIndex,
+    scrollToActive,
+  ]);
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
-    const indices = new Set<number>(viewableItems.map((item: any) => item.index));
+    const indices = new Set<number>(
+      viewableItems.map((item: any) => item.index),
+    );
     visibleIndicesRef.current = indices;
 
     if (activeItemIndexRef.current !== -1) {
@@ -254,9 +335,12 @@ export default function Modules() {
 
   const renderTrackItem = ({ item, index }: { item: any; index: number }) => {
     const stats = tracksProgress[item.id] || { total: 0, completed: 0 };
-    const progress = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+    const progress =
+      stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
     return (
-      <Animated.View entering={FadeInRight.delay((index % 6) * 100).duration(500)}>
+      <Animated.View
+        entering={FadeInRight.delay((index % 6) * 100).duration(500)}
+      >
         <TouchableOpacity
           style={styles.trackCard}
           onPress={() => {
@@ -266,18 +350,43 @@ export default function Modules() {
           }}
           activeOpacity={0.7}
         >
-          <View style={[styles.trackIconContainer, { backgroundColor: item.color + "15" }]}>
-            <IconComponent icon={item.icon || "Code"} size={26} color={item.color} />
+          <View
+            style={[
+              styles.trackIconContainer,
+              { backgroundColor: item.color + "15" },
+            ]}
+          >
+            <IconComponent
+              icon={item.icon || "Code"}
+              size={26}
+              color={item.color}
+            />
           </View>
           <View style={styles.trackInfo}>
             <Text style={styles.trackTitle}>{item.name}</Text>
             <View style={styles.progressBarContainer}>
-              <View style={{ flex: 1, height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: "hidden" }}>
-                <View style={{ width: `${progress}%`, height: "100%", backgroundColor: item.color }} />
+              <View
+                style={{
+                  flex: 1,
+                  height: 6,
+                  backgroundColor: colors.border,
+                  borderRadius: 3,
+                  overflow: "hidden",
+                }}
+              >
+                <View
+                  style={{
+                    width: `${progress}%`,
+                    height: "100%",
+                    backgroundColor: item.color,
+                  }}
+                />
               </View>
               <Text style={styles.trackProgressText}>{progress}%</Text>
             </View>
-            <Text style={styles.trackSubtitle}>{stats.completed}/{stats.total} módulos finalizados</Text>
+            <Text style={styles.trackSubtitle}>
+              {stats.completed}/{stats.total} módulos finalizados
+            </Text>
           </View>
         </TouchableOpacity>
       </Animated.View>
@@ -295,6 +404,121 @@ export default function Modules() {
     );
   };
 
+  const activeBanner = useMemo(
+    () => banners?.find((banner) => !banner.isCompleted) ?? null,
+    [banners],
+  );
+
+  const handleOpenBanner = async (banner: AppBanner) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const canOpen = await Linking.canOpenURL(banner.actionUrl);
+    if (!canOpen) {
+      Alert.alert("Não foi possível abrir o link.");
+      return;
+    }
+
+    await Linking.openURL(banner.actionUrl);
+    setOpenedBannerIds((current) => ({ ...current, [banner.id]: true }));
+  };
+
+  const handleCompleteBanner = async (banner: AppBanner) => {
+    try {
+      await completeBanner.mutateAsync(banner.id);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Alert.alert(
+        "Recompensa resgatada",
+        banner.rewardLabel || "Você ganhou uma nova recompensa.",
+      );
+    } catch (error: any) {
+      Alert.alert(
+        "Não foi possível resgatar",
+        error?.response?.data?.message ||
+          "Tente novamente em alguns instantes.",
+      );
+    }
+  };
+
+  const renderHomeBanner = () => {
+    if (!activeBanner) return null;
+
+    const hasCustomBackground = Boolean(activeBanner.backgroundColor);
+    const accentColor = activeBanner.accentColor || colors.primary;
+    const backgroundColor = activeBanner.backgroundColor || colors.card;
+    const bannerTextColor = hasCustomBackground ? "#FFFFFF" : colors.text;
+    const bannerBorderColor = activeBanner.accentColor
+      ? activeBanner.accentColor + "55"
+      : colors.border;
+    const canClaim = openedBannerIds[activeBanner.id];
+
+    return (
+      <View
+        style={[
+          styles.homeBanner,
+          { backgroundColor, borderColor: bannerBorderColor },
+        ]}
+      >
+        <View
+          style={[
+            styles.homeBannerIcon,
+            { backgroundColor: accentColor + "22" },
+          ]}
+        >
+          <IconComponent
+            icon={activeBanner.icon}
+            size={24}
+            color={accentColor}
+          />
+        </View>
+        <View style={styles.homeBannerContent}>
+          <Text style={[styles.homeBannerTitle, { color: bannerTextColor }]}>
+            {activeBanner.title}
+          </Text>
+          <Text
+            style={[styles.homeBannerDescription, { color: bannerTextColor }]}
+          >
+            {activeBanner.description}
+          </Text>
+          {activeBanner.rewardLabel && (
+            <View
+              style={[
+                styles.rewardPill,
+                { backgroundColor: accentColor + "18" },
+              ]}
+            >
+              <Gift color={accentColor} size={14} />
+              <Text style={[styles.rewardText, { color: accentColor }]}>
+                {activeBanner.rewardLabel}
+              </Text>
+            </View>
+          )}
+          <View style={styles.homeBannerActions}>
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => handleOpenBanner(activeBanner)}
+              style={[styles.bannerButton, { backgroundColor: accentColor }]}
+            >
+              <Text style={styles.bannerButtonText}>
+                {activeBanner.ctaLabel}
+              </Text>
+            </TouchableOpacity>
+            {canClaim && (
+              <TouchableOpacity
+                activeOpacity={0.75}
+                disabled={completeBanner.isPending}
+                onPress={() => handleCompleteBanner(activeBanner)}
+                style={[styles.claimButton, { borderColor: accentColor }]}
+              >
+                <Text style={[styles.claimButtonText, { color: accentColor }]}>
+                  {completeBanner.isPending ? "Resgatando..." : "Já respondi"}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      </View>
+    );
+  };
+
   if (showTrackList || userTracks.length === 0) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
@@ -303,21 +527,32 @@ export default function Modules() {
             data={userTracks as any}
             renderItem={renderTrackItem}
             estimatedItemSize={120}
-          keyExtractor={(item) => item.id}
-          ListHeaderComponent={
-            <>
-              <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 10, gap: 12 }}>
-                <TouchableOpacity onPress={() => setShowTrackList(false)}>
-                  <ChevronLeft color={colors.text} size={28} />
-                </TouchableOpacity>
-                <Text style={styles.sectionTitle}>Suas Trilhas</Text>
-              </View>
-              <View style={{ height: 20 }} />
-            </>
-          }
-          ListFooterComponent={<View style={{ height: 100 }} />}
-          contentContainerStyle={[styles.listContent, { paddingBottom: 130 + insets.bottom }]}
-          showsVerticalScrollIndicator={false}
+            keyExtractor={(item) => item.id}
+            ListHeaderComponent={
+              <>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    paddingHorizontal: 20,
+                    paddingTop: 10,
+                    gap: 12,
+                  }}
+                >
+                  <TouchableOpacity onPress={() => setShowTrackList(false)}>
+                    <ChevronLeft color={colors.text} size={28} />
+                  </TouchableOpacity>
+                  <Text style={styles.sectionTitle}>Suas Trilhas</Text>
+                </View>
+                <View style={{ height: 20 }} />
+              </>
+            }
+            ListFooterComponent={<View style={{ height: 100 }} />}
+            contentContainerStyle={[
+              styles.listContent,
+              { paddingBottom: 130 + insets.bottom },
+            ]}
+            showsVerticalScrollIndicator={false}
           />
         )}
       </SafeAreaView>
@@ -326,27 +561,55 @@ export default function Modules() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ backgroundColor: colors.background, zIndex: 10, paddingBottom: 10 }}>
+      <View
+        style={{
+          backgroundColor: colors.background,
+          zIndex: 10,
+          paddingBottom: 10,
+        }}
+      >
         <View style={{ paddingHorizontal: 20 }}>
           <HeaderComponent
             hideSubtitle
             leftComponent={
               <TouchableOpacity
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 }}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                  paddingVertical: 6,
+                }}
                 onPress={() => setShowTrackList(true)}
               >
-                <IconComponent icon={activeLanguage?.icon || "Code"} size={22} color={activeLanguage?.color || colors.text} />
-                <Text style={{ fontSize: 18, fontFamily: "SpaceGroteskBold", color: activeLanguage?.color || colors.text }}>{activeLanguage?.name || "Trilha"}</Text>
+                <IconComponent
+                  icon={activeLanguage?.icon || "Code"}
+                  size={22}
+                  color={activeLanguage?.color || colors.text}
+                />
+                <Text
+                  style={{
+                    fontSize: 18,
+                    fontFamily: "SpaceGroteskBold",
+                    color: activeLanguage?.color || colors.text,
+                  }}
+                >
+                  {activeLanguage?.name || "Trilha"}
+                </Text>
                 <ChevronDown color={colors.text} size={18} opacity={0.5} />
               </TouchableOpacity>
             }
           />
         </View>
-        <RNAnimated.View style={{
-          height: summaryAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }),
-          opacity: summaryAnim,
-          overflow: 'hidden'
-        }}>
+        <RNAnimated.View
+          style={{
+            height: summaryAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, 60],
+            }),
+            opacity: summaryAnim,
+            overflow: "hidden",
+          }}
+        >
           <DailySummary />
         </RNAnimated.View>
       </View>
@@ -359,22 +622,35 @@ export default function Modules() {
         keyExtractor={(item) => item.id}
         onScroll={handleScroll}
         scrollEventThrottle={16}
+        ListHeaderComponent={renderHomeBanner}
         ListFooterComponent={<View style={{ height: 120 }} />}
-        contentContainerStyle={[styles.listContent, { paddingTop: 0, paddingBottom: 120 + insets.bottom }]}
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingTop: 0, paddingBottom: 120 + insets.bottom },
+        ]}
         showsVerticalScrollIndicator={false}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         CellRendererComponent={({ index, style, ...props }: any) => (
-          <View style={[style, { zIndex: index, elevation: index }]} {...props} />
+          <View
+            style={[style, { zIndex: index, elevation: index }]}
+            {...props}
+          />
         )}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
+        }
       />
       {!isFocusVisible && activeItemIndex !== -1 && (
         <TouchableOpacity
           onPress={scrollToActive}
           activeOpacity={0.6}
           style={{
-            position: 'absolute',
+            position: "absolute",
             bottom: 100 + insets.bottom,
             right: 20,
             backgroundColor: colors.card,
@@ -383,9 +659,9 @@ export default function Modules() {
             width: 44,
             height: 44,
             borderRadius: 22,
-            justifyContent: 'center',
-            alignItems: 'center',
-            shadowColor: '#000',
+            justifyContent: "center",
+            alignItems: "center",
+            shadowColor: "#000",
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.15,
             shadowRadius: 3,
@@ -393,86 +669,223 @@ export default function Modules() {
             opacity: 0.9,
           }}
         >
-          <Target color={colors.text} opacity={0.6} size={20} strokeWidth={2.5} />
+          <Target
+            color={colors.text}
+            opacity={0.6}
+            size={20}
+            strokeWidth={2.5}
+          />
         </TouchableOpacity>
       )}
 
-      {showStreakPopup && requestImpulse?.currentStreak !== undefined && !showTrackList && (
-        <RNAnimated.View style={{
-          position: 'absolute',
-          bottom: 120 + insets.bottom,
-          alignSelf: 'center',
-          backgroundColor: colors.card,
-          paddingVertical: 12,
-          paddingHorizontal: 30,
-          borderRadius: 30,
-          borderWidth: 1,
-          borderColor: '#FF9500',
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-          opacity: fadeAnim,
-          elevation: 100,
-          zIndex: 9999,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.3,
-          shadowRadius: 4,
-        }}>
-          <Flame color="#FF9500" fill="#FF9500" size={20} />
-          <Text style={{ fontSize: 16, fontFamily: "SpaceGroteskBold", color: colors.text }}>
-            {requestImpulse.currentStreak} dias consecutivos!
-          </Text>
-        </RNAnimated.View>
-      )}
+      {showStreakPopup &&
+        requestImpulse?.currentStreak !== undefined &&
+        !showTrackList && (
+          <RNAnimated.View
+            style={{
+              position: "absolute",
+              bottom: 120 + insets.bottom,
+              alignSelf: "center",
+              backgroundColor: colors.card,
+              paddingVertical: 12,
+              paddingHorizontal: 30,
+              borderRadius: 30,
+              borderWidth: 1,
+              borderColor: "#FF9500",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+              opacity: fadeAnim,
+              elevation: 100,
+              zIndex: 9999,
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 4,
+            }}
+          >
+            <Flame color="#FF9500" fill="#FF9500" size={20} />
+            <Text
+              style={{
+                fontSize: 16,
+                fontFamily: "SpaceGroteskBold",
+                color: colors.text,
+              }}
+            >
+              {requestImpulse.currentStreak} dias consecutivos!
+            </Text>
+          </RNAnimated.View>
+        )}
     </SafeAreaView>
   );
 }
 
-const getStyles = (colors: Record<string, any>) => StyleSheet.create({
-  listContent: { paddingHorizontal: 20 },
-  sectionTitle: { color: colors.text, fontSize: 20, fontFamily: "SpaceGroteskBold" },
-  sectionHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16, marginTop: 8 },
-  seeAllText: { color: colors.primary, fontSize: 14, fontFamily: "InterMedium" },
-  trackCard: { backgroundColor: colors.card, borderRadius: 24, padding: 16, marginBottom: 12, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: colors.border },
-  trackInfo: { flex: 1 },
-  trackTitle: { color: colors.text, fontSize: 18, fontFamily: "SpaceGroteskBold", marginBottom: 6 },
-  trackSubtitle: { color: colors.text, opacity: 0.5, fontSize: 13, fontFamily: "InterMedium" },
-  trackProgressText: { color: colors.text, fontSize: 12, fontFamily: "SpaceGroteskBold", width: 35, textAlign: "right" },
-  trackIconContainer: { width: 56, height: 56, borderRadius: 18, justifyContent: "center", alignItems: "center", marginRight: 16 },
-  progressBarContainer: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
-  activeTrackHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    padding: 12,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: 12
-  },
-  trackHeaderIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
-  activeTrackTitle: {
-    flex: 1,
-    fontSize: 16,
-    fontFamily: "SpaceGroteskBold",
-    color: colors.text
-  },
-  changeTrackBadge: {
-    backgroundColor: colors.primary + "20",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8
-  },
-  changeTrackText: {
-    fontSize: 10,
-    fontFamily: "SpaceGroteskBold",
-    color: colors.primary
-  },
-});
+const getStyles = (colors: Record<string, any>) =>
+  StyleSheet.create({
+    listContent: { paddingHorizontal: 20 },
+    sectionTitle: {
+      color: colors.text,
+      fontSize: 20,
+      fontFamily: "SpaceGroteskBold",
+    },
+    sectionHeaderRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 16,
+      marginTop: 8,
+    },
+    seeAllText: {
+      color: colors.primary,
+      fontSize: 14,
+      fontFamily: "InterMedium",
+    },
+    trackCard: {
+      backgroundColor: colors.card,
+      borderRadius: 24,
+      padding: 16,
+      marginBottom: 12,
+      flexDirection: "row",
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    trackInfo: { flex: 1 },
+    trackTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontFamily: "SpaceGroteskBold",
+      marginBottom: 6,
+    },
+    trackSubtitle: {
+      color: colors.text,
+      opacity: 0.5,
+      fontSize: 13,
+      fontFamily: "InterMedium",
+    },
+    trackProgressText: {
+      color: colors.text,
+      fontSize: 12,
+      fontFamily: "SpaceGroteskBold",
+      width: 35,
+      textAlign: "right",
+    },
+    trackIconContainer: {
+      width: 56,
+      height: 56,
+      borderRadius: 18,
+      justifyContent: "center",
+      alignItems: "center",
+      marginRight: 16,
+    },
+    progressBarContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 4,
+    },
+    activeTrackHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.card,
+      padding: 12,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: 12,
+    },
+    trackHeaderIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 10,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    activeTrackTitle: {
+      flex: 1,
+      fontSize: 16,
+      fontFamily: "SpaceGroteskBold",
+      color: colors.text,
+    },
+    changeTrackBadge: {
+      backgroundColor: colors.primary + "20",
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 8,
+    },
+    changeTrackText: {
+      fontSize: 10,
+      fontFamily: "SpaceGroteskBold",
+      color: colors.primary,
+    },
+    homeBanner: {
+      borderRadius: 18,
+      borderWidth: 1,
+      padding: 16,
+      marginTop: 8,
+      marginBottom: 18,
+      flexDirection: "row",
+      gap: 12,
+    },
+    homeBannerIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    homeBannerContent: {
+      flex: 1,
+    },
+    homeBannerTitle: {
+      fontSize: 16,
+      fontFamily: "SpaceGroteskBold",
+      marginBottom: 4,
+    },
+    homeBannerDescription: {
+      opacity: 0.78,
+      fontSize: 13,
+      fontFamily: "InterMedium",
+      lineHeight: 18,
+    },
+    rewardPill: {
+      alignSelf: "flex-start",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      borderRadius: 999,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      marginTop: 10,
+    },
+    rewardText: {
+      fontSize: 12,
+      fontFamily: "SpaceGroteskBold",
+    },
+    homeBannerActions: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+      marginTop: 12,
+    },
+    bannerButton: {
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+    },
+    bannerButtonText: {
+      color: "#FFFFFF",
+      fontSize: 13,
+      fontFamily: "SpaceGroteskBold",
+    },
+    claimButton: {
+      borderRadius: 12,
+      borderWidth: 1,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+    },
+    claimButtonText: {
+      fontSize: 13,
+      fontFamily: "SpaceGroteskBold",
+    },
+  });
