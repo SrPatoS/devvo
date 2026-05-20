@@ -35,6 +35,7 @@
     "seed:units-mock": "bun run --env-file=.env.develop src/scripts/seed-units-mock.ts",
     "seed:store": "bun run --env-file=.env.develop src/scripts/seed-store.ts",
     "seed:achievements": "bun run --env-file=.env.develop src/scripts/seed-achievements.ts",
+    "seed:banners": "bun run --env-file=.env.develop src/scripts/seed-banners.ts",
     "seed:daily-messages": "bun run --env-file=.env.develop src/scripts/seed-daily-messages.ts",
     "build": "bun --env-file=.env.prod build src/main.ts --compile --outfile build/api",
     "benchmark": "locust -f locustfile.py",

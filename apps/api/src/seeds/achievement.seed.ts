@@ -1,4 +1,8 @@
-import { AchievementModuleModel, AchievementCategory, AchievementTier } from "../modules/achievement-module/achievement-module.schema.ts";
+import {
+  AchievementModuleModel,
+  AchievementCategory,
+  AchievementTier,
+} from "../modules/achievement-module/achievement-module.schema.ts";
 
 export async function achievementSeed() {
   console.log("🏆 Starting achievement seed...");
@@ -75,10 +79,21 @@ export async function achievementSeed() {
       xpReward: 150,
       coinReward: 30,
     },
+    {
+      title: "Voz da Comunidade",
+      description: "Contribuiu respondendo uma pesquisa sobre o Devvo.",
+      icon: "MessageCircleHeart",
+      category: AchievementCategory.SPECIAL,
+      tier: AchievementTier.BRONZE,
+      requirementCode: "BANNER_COMPLETED:TCC_SURVEY_2026",
+      requirementValue: 1,
+      xpReward: 100,
+      coinReward: 0,
+    },
   ];
 
   await AchievementModuleModel.deleteMany({});
-  
+
   for (const data of achievements) {
     await AchievementModuleModel.create(data);
     console.log(`✅ Achievement "${data.title}" created.`);

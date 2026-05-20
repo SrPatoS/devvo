@@ -1,7 +1,8 @@
 import { Hono } from "hono";
-import { achievementModuleRoute } from "./modules/achievement-module/achievement-module.route.ts";
 import { authMiddleware } from "./application/middlewares/auth.middleware.ts";
+import { achievementModuleRoute } from "./modules/achievement-module/achievement-module.route.ts";
 import { authModuleRoute } from "./modules/auth-module/auth-module.route.ts";
+import { bannerModuleRoute } from "./modules/banner-module/banner-module.route.ts";
 import { betaTestModuleRoute } from "./modules/beta-test-module/beta-test-module.route.ts";
 import { errorReportModuleRoute } from "./modules/error-report-module/error-report-module.route.ts";
 import { friendshipModuleRoute } from "./modules/friendship-module/friendship-module.route.ts";
@@ -43,3 +44,4 @@ route.route("/sandbox", sandboxModuleRoute);
 route.route("/transaction", transactionModuleRoute);
 route.route("/store", storeModuleRoute);
 route.route("/achievement", achievementModuleRoute);
+route.route("/banner", bannerModuleRoute);
