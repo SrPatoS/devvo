@@ -1,8 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Linking, Platform } from "react-native";
+
+import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
-import Constants from "expo-constants";
-import { Platform } from "react-native";
+
 import { useUpdatePushToken } from "./use-user-profile";
 
 Notifications.setNotificationHandler({
@@ -15,16 +17,34 @@ Notifications.setNotificationHandler({
   }),
 });
 
+async function handleNotificationResponse(
+  response: Notifications.NotificationResponse,
+) {
+  const data = response.notification.request.content.data;
+  const url = typeof data?.url === "string" ? data.url : null;
+
+  if (url) {
+    const canOpen = await Linking.canOpenURL(url);
+    if (canOpen) {
+      await Linking.openURL(url);
+    }
+  }
+}
+
 export function usePushNotifications(isAuthenticated: boolean = false) {
   const [expoPushToken, setExpoPushToken] = useState<string | undefined>(
-    undefined
+    undefined,
   );
   const [notification, setNotification] = useState<
     Notifications.Notification | undefined
   >(undefined);
-  const notificationListener = useRef<Notifications.EventSubscription | undefined>(undefined);
-  const responseListener = useRef<Notifications.EventSubscription | undefined>(undefined);
-  
+  const notificationListener = useRef<
+    Notifications.EventSubscription | undefined
+  >(undefined);
+  const responseListener = useRef<Notifications.EventSubscription | undefined>(
+    undefined,
+  );
+
   const { mutate: updatePushToken } = useUpdatePushToken();
 
   useEffect(() => {
@@ -47,7 +67,9 @@ export function usePushNotifications(isAuthenticated: boolean = false) {
 
     responseListener.current =
       Notifications.addNotificationResponseReceivedListener((response) => {
-        console.log(response);
+        handleNotificationResponse(response).catch((error) => {
+          console.log("Error handling notification response:", error);
+        });
       });
 
     return () => {
@@ -77,22 +99,23 @@ export async function requestNotificationPermissionsEarly() {
   }
 
   if (Device.isDevice) {
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
-    
+
     if (existingStatus !== "granted") {
       const { status } = await Notifications.requestPermissionsAsync();
       finalStatus = status;
     }
-    
+
     if (finalStatus !== "granted") {
       console.log("Notification permissions not granted");
       return false;
     }
-    
+
     return true;
   }
-  
+
   console.log("Must use physical device for Push Notifications");
   return false;
 }
@@ -122,7 +145,7 @@ export async function registerForPushNotificationsAsync() {
       console.log("Failed to get push token for push notification!");
       return;
     }
-    
+
     // Learn more about projectId:
     // https://docs.expo.dev/push-notifications/push-notifications-setup/#configure-projectid
     // EAS projectId is used here.
@@ -130,9 +153,9 @@ export async function registerForPushNotificationsAsync() {
       const projectId =
         Constants?.expoConfig?.extra?.eas?.projectId ??
         Constants?.easConfig?.projectId;
-        
+
       if (!projectId) {
-         console.log("Project ID not found");
+        console.log("Project ID not found");
       }
 
       token = (
