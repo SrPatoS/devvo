@@ -88,9 +88,11 @@ export class PracticeResultModuleCreateUseCase {
 
         const earnedToday = todayTransactions.reduce((acc, t) => acc + (t.amount || 0), 0);
         
-        if (earnedToday < 20) {
+        const dailyCoinCap = 50;
+
+        if (earnedToday < dailyCoinCap) {
           const potentialCoins = Math.max(1, Math.round((data.score / 100) * 10));
-          const coinsToAward = Math.min(potentialCoins, 20 - earnedToday);
+          const coinsToAward = Math.min(potentialCoins, dailyCoinCap - earnedToday);
 
           if (coinsToAward > 0) {
             const transactionUseCase = new CreateTransactionUseCase();
