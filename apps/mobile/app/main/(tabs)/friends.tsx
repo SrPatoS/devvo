@@ -28,6 +28,7 @@ import * as Haptics from "expo-haptics";
 import Animated, { FadeInRight, Layout } from "react-native-reanimated";
 import { FlashList } from "@shopify/flash-list";
 import { GamifiedAvatar, getAvatarUrl } from "@/components/ui/gamified-avatar.component";
+import { AppBackground } from "@/components/ui/app-background.component";
 
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -50,7 +51,8 @@ import {
 type TabType = "friends" | "add" | "requests" | "ranking";
 
 export default function FriendsScreen() {
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const styles = getStyles(colors);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabType>("friends");
@@ -330,6 +332,7 @@ export default function FriendsScreen() {
   ] as any;
 
   return (
+    <AppBackground>
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Social</Text>
@@ -496,6 +499,7 @@ export default function FriendsScreen() {
 
       <AlertComponent />
     </SafeAreaView>
+    </AppBackground>
   );
 }
 
@@ -503,7 +507,7 @@ const getStyles = (colors: any) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: "transparent",
     },
     loadingContainer: {
       flex: 1,
@@ -530,25 +534,25 @@ const getStyles = (colors: any) =>
     },
     tabsContainer: {
       flexDirection: "row",
-      backgroundColor: colors.background,
+      backgroundColor: colors.surface || colors.card,
       marginHorizontal: 16,
       marginTop: 10,
-      borderRadius: 20,
+      borderRadius: 8,
       padding: 6,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
     },
     tabButton: {
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 8,
     },
     activeTabButton: {
       backgroundColor: colors.card,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.primary,
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.15,
@@ -592,12 +596,12 @@ const getStyles = (colors: any) =>
     friendCard: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       padding: 16,
-      borderRadius: 20,
+      borderRadius: 8,
       marginBottom: 12,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
     },
     avatar: {
       width: 50,
@@ -629,13 +633,13 @@ const getStyles = (colors: any) =>
     searchContainer: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.background,
+      backgroundColor: colors.surface || colors.card,
       margin: 16,
       paddingHorizontal: 16,
-      borderRadius: 16,
+      borderRadius: 8,
       height: 56,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
     },
     searchIcon: {
       marginRight: 10,
@@ -650,7 +654,7 @@ const getStyles = (colors: any) =>
       backgroundColor: colors.primary,
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: 8,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -658,7 +662,7 @@ const getStyles = (colors: any) =>
       paddingHorizontal: 10,
       paddingVertical: 4,
       backgroundColor: "#FFC107",
-      borderRadius: 12,
+      borderRadius: 8,
     },
     statusText: {
       fontSize: 12,
@@ -666,12 +670,12 @@ const getStyles = (colors: any) =>
       fontFamily: "InterMedium",
     },
     requestCard: {
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       padding: 16,
-      borderRadius: 20,
+      borderRadius: 8,
       marginBottom: 12,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
     },
     requestHeader: {
       flexDirection: "row",
@@ -695,7 +699,7 @@ const getStyles = (colors: any) =>
       backgroundColor: "#4CAF50",
     },
     rejectButton: {
-      backgroundColor: colors.background,
+      backgroundColor: colors.surface || colors.card,
       borderWidth: 1,
       borderColor: "#FF5252",
     },
@@ -710,17 +714,17 @@ const getStyles = (colors: any) =>
     rankingCard: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       padding: 16,
-      borderRadius: 20,
+      borderRadius: 8,
       marginBottom: 12,
       borderLeftWidth: 4,
       borderLeftColor: "transparent",
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
     },
     currentUserCard: {
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       borderLeftColor: colors.primary,
       borderColor: colors.primary,
     },
@@ -753,7 +757,7 @@ const getStyles = (colors: any) =>
       borderRadius: 40,
       backgroundColor: colors.card,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
       alignItems: "center",
       justifyContent: "center",
       marginBottom: 20,
@@ -774,7 +778,7 @@ const getStyles = (colors: any) =>
       backgroundColor: colors.primary,
       paddingHorizontal: 24,
       paddingVertical: 14,
-      borderRadius: 30,
+      borderRadius: 8,
       borderWidth: 1,
       borderColor: "rgba(255,255,255,0.2)"
     },

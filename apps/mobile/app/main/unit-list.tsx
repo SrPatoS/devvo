@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
 
+import { AppBackground } from "@/components/ui/app-background.component";
 import { LessonNodeComponent } from "@/components/ui/lesson-node.component";
 import { Unit, useUnit } from "@/hooks/use-unit";
 
@@ -21,7 +22,8 @@ export default function UnitListScreen() {
   const { data: unitList, refetch } = useUnit(language as string);
   const router = useRouter();
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const styles = getStyles(colors);
   const insets = useSafeAreaInsets();
   
@@ -81,7 +83,8 @@ export default function UnitListScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <AppBackground>
+    <View style={{ flex: 1, backgroundColor: "transparent" }}>
       <StatusBar style="auto" />
       
       {/* Premium Sticky Header */}
@@ -125,6 +128,7 @@ export default function UnitListScreen() {
         )}
       />
     </View>
+    </AppBackground>
   );
 }
 
@@ -136,9 +140,9 @@ const getStyles = (colors: Record<string, any>) =>
         paddingTop: 20,
     },
     headerWrapper: {
-        backgroundColor: colors.background,
+        backgroundColor: String(colors.background) + "F2",
         borderBottomWidth: 1,
-        borderBottomColor: colors.border,
+        borderBottomColor: colors.grid || colors.border,
         elevation: 2,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
@@ -156,10 +160,13 @@ const getStyles = (colors: Record<string, any>) =>
     backIconButton: {
         width: 40,
         height: 40,
-        borderRadius: 20,
+        borderRadius: 8,
         justifyContent: "center",
         alignItems: "center",
         marginLeft: -8,
+        backgroundColor: colors.surface || colors.card,
+        borderWidth: 1,
+        borderColor: colors.grid || colors.border,
     },
     titleContainer: {
         flex: 1,
@@ -185,12 +192,12 @@ const getStyles = (colors: Record<string, any>) =>
         alignItems: "flex-end",
     },
     progressBadge: {
-        backgroundColor: String(colors.primary) + "15",
+        backgroundColor: String(colors.primary) + "24",
         paddingHorizontal: 10,
         paddingVertical: 5,
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: String(colors.primary) + "30",
+        borderColor: String(colors.primary) + "55",
     },
     progressBadgeText: {
         fontSize: 13,
@@ -199,7 +206,7 @@ const getStyles = (colors: Record<string, any>) =>
     },
     trackProgressOuter: {
         height: 4,
-        backgroundColor: colors.border,
+        backgroundColor: colors.grid || colors.border,
         width: "100%",
     },
     trackProgressInner: {

@@ -30,15 +30,18 @@ export const LessonNodeComponent: React.FC<LessonNodeProps> = ({
   index,
   isLast,
 }) => {
-  const { dark } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const isCompleted = unit.status === "completed";
   const isLocked = unit.status === "locked";
   const isInProgress = unit.status === "in-progress";
   const isCurrent = unit.status === "available" || isInProgress;
 
-  const nodeColor = isLocked ? (dark ? "#333333" : "#E5E5E5") : unit.color || "#3b82f6";
-  const shadowColor = isLocked ? (dark ? "#1A1A1A" : "#BDBDBD") : ColorHelper.darken(nodeColor, -0.2);
-  const lineColor = dark ? "#333333" : "#E5E5E5";
+  const nodeColor = isLocked ? colors.surface || colors.card : unit.color || colors.primary;
+  const shadowColor = isLocked
+    ? colors.grid || colors.border
+    : ColorHelper.darken(nodeColor, -0.2);
+  const lineColor = colors.grid || colors.border;
   const lipHeight = 8;
   const xOffset = getXOffset(index);
 
@@ -92,9 +95,9 @@ export const LessonNodeComponent: React.FC<LessonNodeProps> = ({
         {/* Placeholder or Bubble ensures the node is always perfectly locked at the same Y pos */}
         <View style={{ height: 45, marginBottom: 5, justifyContent: 'flex-end', alignItems: 'center' }}>
             {isCurrent && !isCompleted && (
-              <View style={[styles.bubble, { backgroundColor: "#ef4444" }]}>
+              <View style={[styles.bubble, { backgroundColor: colors.danger || colors.notification }]}>
                 <Text style={styles.bubbleText}>COMEÇAR</Text>
-                <View style={[styles.bubbleArrow, { borderTopColor: "#ef4444" }]} />
+                <View style={[styles.bubbleArrow, { borderTopColor: colors.danger || colors.notification }]} />
               </View>
             )}
         </View>
@@ -119,7 +122,7 @@ export const LessonNodeComponent: React.FC<LessonNodeProps> = ({
               ]}
             >
               {isLocked ? (
-                <Lock size={32} color="#9E9E9E" fill="#BDBDBD" />
+                <Lock size={32} color={colors.mutedText || colors.text} />
               ) : isCompleted ? (
                 <Check size={36} color="white" strokeWidth={4} />
               ) : (
@@ -135,8 +138,8 @@ export const LessonNodeComponent: React.FC<LessonNodeProps> = ({
             style={[
               styles.nodeTitle,
               {
-                color: dark ? "#FFFFFF" : "#2d3748",
-                textShadowColor: dark ? "rgba(0, 0, 0, 0.8)" : "rgba(255, 255, 255, 0.8)",
+                color: colors.text,
+                textShadowColor: "rgba(0, 0, 0, 0.75)",
               },
               isLocked && styles.lockedText,
             ]}

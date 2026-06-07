@@ -24,6 +24,7 @@ import Animated, { FadeInRight } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Skeleton } from "@/components/ui/skeleton.component";
+import { AppBackground } from "@/components/ui/app-background.component";
 import {
   AlertButton,
   CustomAlert,
@@ -48,7 +49,8 @@ const StoreItemCard = ({
   ownedCount: number;
   isPurchasing: boolean;
 }) => {
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const styles = getStyles(colors);
 
   const getIcon = () => {
@@ -261,6 +263,7 @@ export default function StoreScreen() {
   };
 
   return (
+    <AppBackground>
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
@@ -360,13 +363,14 @@ export default function StoreScreen() {
         onClose={hideAlert}
       />
     </SafeAreaView>
+    </AppBackground>
   );
 }
 
 const getStyles = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: "transparent",
   },
   header: {
     flexDirection: "row",
@@ -389,7 +393,7 @@ const getStyles = (colors: any) => StyleSheet.create({
     backgroundColor: "rgba(255, 165, 0, 0.1)",
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: 8,
     gap: 6,
   },
   bitsBalanceText: {
@@ -411,20 +415,20 @@ const getStyles = (colors: any) => StyleSheet.create({
     marginBottom: 16,
   },
   itemCard: {
-    backgroundColor: colors.card,
-    borderRadius: 16,
+    backgroundColor: colors.surface || colors.card,
+    borderRadius: 8,
     padding: 16,
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.grid || colors.border,
   },
   itemIconContainer: {
     width: 48,
     height: 48,
-    borderRadius: 12,
-    backgroundColor: colors.background,
+    borderRadius: 8,
+    backgroundColor: colors.card,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 16,
@@ -455,7 +459,7 @@ const getStyles = (colors: any) => StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 8,
     gap: 4,
   },
   priceText: {
@@ -468,7 +472,7 @@ const getStyles = (colors: any) => StyleSheet.create({
     borderColor: colors.primary,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 8,
   },
   actionButtonActive: {
     backgroundColor: colors.primary,

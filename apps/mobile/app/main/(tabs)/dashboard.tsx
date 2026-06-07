@@ -36,6 +36,7 @@ import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 
 import { IconComponent } from "@/components/icons/icon.component";
+import { AppBackground } from "@/components/ui/app-background.component";
 import { HeaderComponent } from "@/components/ui/header.component";
 import { LessonNodeComponent } from "@/components/ui/lesson-node.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
@@ -118,7 +119,8 @@ const DailySummary = () => {
 
 export default function Modules() {
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const insets = useSafeAreaInsets();
   const styles = getStyles(colors);
 
@@ -443,11 +445,11 @@ export default function Modules() {
 
     const hasCustomBackground = Boolean(activeBanner.backgroundColor);
     const accentColor = String(activeBanner.accentColor || colors.primary);
-    const backgroundColor = activeBanner.backgroundColor || colors.card;
+    const backgroundColor = activeBanner.backgroundColor || colors.surface || colors.card;
     const bannerTextColor = hasCustomBackground ? "#FFFFFF" : String(colors.text);
     const bannerBorderColor = activeBanner.accentColor
       ? String(activeBanner.accentColor) + "55"
-      : colors.border;
+      : colors.grid || colors.border;
     const canClaim = openedBannerIds[activeBanner.id];
 
     return (
@@ -521,7 +523,8 @@ export default function Modules() {
 
   if (showTrackList || userTracks.length === 0) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <AppBackground>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "transparent" }}>
         {(FlashList as any) && (
           <FlashList
             data={userTracks as any}
@@ -555,16 +558,20 @@ export default function Modules() {
           />
         )}
       </SafeAreaView>
+      </AppBackground>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+    <AppBackground>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "transparent" }}>
       <View
         style={{
-          backgroundColor: colors.background,
+          backgroundColor: String(colors.background) + "F2",
           zIndex: 10,
           paddingBottom: 10,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.grid || colors.border,
         }}
       >
         <View style={{ paddingHorizontal: 20 }}>
@@ -651,9 +658,9 @@ export default function Modules() {
             position: "absolute",
             bottom: 100 + insets.bottom,
             right: 20,
-            backgroundColor: colors.card,
+            backgroundColor: colors.surface || colors.card,
             borderWidth: 1,
-            borderColor: colors.border,
+            borderColor: colors.grid || colors.border,
             width: 44,
             height: 44,
             borderRadius: 22,
@@ -684,12 +691,12 @@ export default function Modules() {
               position: "absolute",
               bottom: 120 + insets.bottom,
               alignSelf: "center",
-              backgroundColor: colors.card,
+              backgroundColor: colors.surface || colors.card,
               paddingVertical: 12,
               paddingHorizontal: 30,
               borderRadius: 30,
               borderWidth: 1,
-              borderColor: "#FF9500",
+              borderColor: colors.warning || colors.accent,
               flexDirection: "row",
               alignItems: "center",
               gap: 8,
@@ -702,7 +709,7 @@ export default function Modules() {
               shadowRadius: 4,
             }}
           >
-            <Flame color="#FF9500" fill="#FF9500" size={20} />
+            <Flame color={colors.warning || colors.accent} fill={colors.warning || colors.accent} size={20} />
             <Text
               style={{
                 fontSize: 16,
@@ -715,6 +722,7 @@ export default function Modules() {
           </RNAnimated.View>
         )}
     </SafeAreaView>
+    </AppBackground>
   );
 }
 
@@ -739,14 +747,14 @@ const getStyles = (colors: Record<string, any>) =>
       fontFamily: "InterMedium",
     },
     trackCard: {
-      backgroundColor: colors.card,
-      borderRadius: 24,
+      backgroundColor: colors.surface || colors.card,
+      borderRadius: 8,
       padding: 16,
       marginBottom: 12,
       flexDirection: "row",
       alignItems: "center",
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
     },
     trackInfo: { flex: 1 },
     trackTitle: {
@@ -757,7 +765,7 @@ const getStyles = (colors: Record<string, any>) =>
     },
     trackSubtitle: {
       color: colors.text,
-      opacity: 0.5,
+      opacity: 0.62,
       fontSize: 13,
       fontFamily: "InterMedium",
     },
@@ -785,11 +793,11 @@ const getStyles = (colors: Record<string, any>) =>
     activeTrackHeader: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       padding: 12,
-      borderRadius: 20,
+      borderRadius: 8,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
       gap: 12,
     },
     trackHeaderIcon: {
@@ -817,7 +825,7 @@ const getStyles = (colors: Record<string, any>) =>
       color: colors.primary,
     },
     homeBanner: {
-      borderRadius: 18,
+      borderRadius: 8,
       borderWidth: 1,
       padding: 16,
       marginTop: 8,
@@ -828,7 +836,7 @@ const getStyles = (colors: Record<string, any>) =>
     homeBannerIcon: {
       width: 44,
       height: 44,
-      borderRadius: 14,
+      borderRadius: 8,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -867,7 +875,7 @@ const getStyles = (colors: Record<string, any>) =>
       marginTop: 12,
     },
     bannerButton: {
-      borderRadius: 12,
+      borderRadius: 8,
       paddingHorizontal: 14,
       paddingVertical: 10,
     },
@@ -877,7 +885,7 @@ const getStyles = (colors: Record<string, any>) =>
       fontFamily: "SpaceGroteskBold",
     },
     claimButton: {
-      borderRadius: 12,
+      borderRadius: 8,
       borderWidth: 1,
       paddingHorizontal: 14,
       paddingVertical: 10,

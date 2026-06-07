@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AltButtonComponent } from "@/components/ui/alt-button.component";
+import { AppBackground } from "@/components/ui/app-background.component";
 import { Skeleton } from "@/components/ui/skeleton.component";
 import { useColorScheme } from "@/components/useColorScheme";
 
@@ -27,7 +28,8 @@ export default function LessonPage() {
   const unitData = JSON.parse(searchParams.unitData as string) as Unit;
   const router = useRouter();
   const { data: lesson } = useLessonByUnit(unitData.id);
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const colorScheme = useColorScheme();
   const styles = getStyles(colors, unitData.color);
   const { AlertComponent } = useCustomAlert();
@@ -49,7 +51,8 @@ export default function LessonPage() {
 
   if (!lesson) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: 20 }}>
+      <AppBackground>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "transparent", padding: 20 }}>
         <Skeleton width="100%" height={200} borderRadius={20} />
         <View style={{ marginTop: 40, alignItems: 'center' }}>
           <Skeleton width={160} height={160} borderRadius={80} />
@@ -61,11 +64,13 @@ export default function LessonPage() {
           <Skeleton width="95%" height={60} borderRadius={16} />
         </View>
       </SafeAreaView>
+      </AppBackground>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+    <AppBackground>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "transparent" }}>
       <StatusBar
         barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
         backgroundColor={colors.card}
@@ -124,6 +129,7 @@ export default function LessonPage() {
       </ScrollView>
       <AlertComponent />
     </SafeAreaView>
+    </AppBackground>
   );
 }
 
@@ -136,7 +142,7 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     },
     headerContainer: {
       backgroundColor: unitColor,
-      borderRadius: 20,
+      borderRadius: 8,
       paddingBottom: 10,
       width: "95%",
     },
@@ -157,8 +163,8 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
     lessonTitleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
     lessonIconBox: {
       padding: 12,
-      borderRadius: 16,
-      backgroundColor: colors.card,
+      borderRadius: 8,
+      backgroundColor: colors.surface || colors.card,
     },
 
     lessonTitle: {
@@ -186,12 +192,12 @@ const getStyles = (colors: Record<string, any>, unitColor: string) =>
       elevation: 8,
     },
     speechBubble: {
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       padding: 20,
-      borderRadius: 20,
+      borderRadius: 8,
       width: "85%",
       borderWidth: 2,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
       position: "relative",
     },
     speechText: {

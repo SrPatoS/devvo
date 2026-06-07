@@ -13,7 +13,8 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
   const { data: userLevel } = useUserLevel();
   const { data: userProfile } = useUserProfile();
   const { data: impulse } = useImpulse();
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const styles = getStyles(colors);
 
   const isImpulseActive = impulse?.isStreakActiveToday;
@@ -23,7 +24,7 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
       <View style={styles.header}>
         {leftComponent ? leftComponent : (
           <View style={styles.titleContainer}>
-            <Text style={styles.title}>Devvo</Text>
+            <Text style={styles.title}>Dev<Text style={styles.titleAccent}>vo</Text></Text>
           </View>
         )}
 
@@ -32,13 +33,13 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
           <View style={styles.statItem}>
             <Flame 
               size={18} 
-              color={isImpulseActive ? "#FF9500" : colors.text} 
-              fill={isImpulseActive ? "#FF9500" : "transparent"}
+              color={isImpulseActive ? colors.warning : colors.mutedText || colors.text} 
+              fill={isImpulseActive ? colors.warning : "transparent"}
               style={{ opacity: isImpulseActive ? 1 : 0.3 }}
             />
             <Text style={[
               styles.statText, 
-              { color: isImpulseActive ? "#FF9500" : colors.text, opacity: isImpulseActive ? 1 : 0.5 }
+              { color: isImpulseActive ? colors.warning : colors.mutedText || colors.text, opacity: isImpulseActive ? 1 : 0.75 }
             ]}>
               {impulse?.currentStreak || 0}
             </Text>
@@ -46,8 +47,8 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
 
           {/* Stars */}
           <View style={styles.statItem}>
-            <Star size={18} color="#FFD700" fill="#FFD700" />
-            <Text style={[styles.statText, { color: "#FFD700" }]}>
+            <Star size={18} color={colors.accent} fill={colors.accent} />
+            <Text style={[styles.statText, { color: colors.accent }]}>
               {userLevel?.stars || 0}
             </Text>
           </View>
@@ -59,12 +60,12 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
             activeOpacity={0.7}
           >
             <View style={styles.iconBadgeContainer}>
-              <Heart size={18} color="#FF6B6B" fill="#FF6B6B" />
-              <View style={[styles.plusBadge, { backgroundColor: "#FF6B6B", borderColor: colors.background }]}>
+              <Heart size={18} color={colors.danger || colors.notification} fill={colors.danger || colors.notification} />
+              <View style={[styles.plusBadge, { backgroundColor: colors.danger || colors.notification, borderColor: colors.background }]}>
                 <Plus size={8} color="white" strokeWidth={5} />
               </View>
             </View>
-            <Text style={[styles.statText, { color: "#FF6B6B" }]}>
+            <Text style={[styles.statText, { color: colors.danger || colors.notification }]}>
               {userProfile?.hearts || 0}
             </Text>
           </TouchableOpacity>
@@ -76,12 +77,12 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
             activeOpacity={0.7}
           >
             <View style={styles.iconBadgeContainer}>
-              <Coins size={18} color="#FFA500" />
-              <View style={[styles.plusBadge, { backgroundColor: "#FFA500", borderColor: colors.background }]}>
+              <Coins size={18} color={colors.warning || colors.accent} />
+              <View style={[styles.plusBadge, { backgroundColor: colors.warning || colors.accent, borderColor: colors.background }]}>
                 <Plus size={8} color="white" strokeWidth={5} />
               </View>
             </View>
-            <Text style={[styles.statText, { color: "#FFA500" }]}>
+            <Text style={[styles.statText, { color: colors.warning || colors.accent }]}>
               {userProfile?.points || 0}
             </Text>
           </TouchableOpacity>
@@ -100,8 +101,8 @@ const getStyles = (colors: Record<string, any>) =>
   StyleSheet.create({
     container: {
       backgroundColor: colors.background,
-      paddingTop: 20,
-      paddingBottom: 10,
+      paddingTop: 18,
+      paddingBottom: 8,
     },
     header: {
       flexDirection: "row",
@@ -119,9 +120,12 @@ const getStyles = (colors: Record<string, any>) =>
       fontSize: 24,
       fontFamily: "SpaceGroteskBold",
     },
+    titleAccent: {
+      color: colors.accent || colors.primary,
+    },
     subtitle: {
       color: colors.text,
-      opacity: 0.7,
+      opacity: 0.72,
       fontSize: 16,
       fontFamily: "InterMedium",
     },

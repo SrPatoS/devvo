@@ -20,21 +20,22 @@ const customSpring = {
 };
 
 function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: any) {
+  const themeColors = colors as any;
   return (
     <View style={{
       position: "absolute",
       bottom: insets.bottom > 0 ? insets.bottom : 20,
-      left: 20,
-      right: 20,
-      backgroundColor: colors.card,
-      borderRadius: 32,
+      left: 16,
+      right: 16,
+      backgroundColor: themeColors.surface || colors.card,
+      borderRadius: 8,
       height: 64,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 12,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: themeColors.grid || colors.border,
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 10 },
       shadowOpacity: 0.25,
@@ -59,7 +60,7 @@ function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: 
         };
 
         const Icon = options.tabBarIcon;
-        const activeBg = dark ? String(colors.primary) + "30" : String(colors.primary) + "15";
+        const activeBg = dark ? String(colors.primary) + "30" : String(colors.primary) + "24";
 
         return (
           <TouchableOpacity
@@ -75,7 +76,7 @@ function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: 
                backgroundColor: isFocused ? activeBg : 'transparent',
                paddingVertical: 10,
                paddingHorizontal: isFocused ? 20 : 16,
-               borderRadius: 24,
+               borderRadius: 8,
             }}
           >
             {Icon && Icon({ color: isFocused ? colors.primary : colors.text, size: 22 })}

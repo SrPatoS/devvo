@@ -15,6 +15,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useRouter } from "expo-router";
 
 import { IconComponent } from "@/components/icons/icon.component";
+import { AppBackground } from "@/components/ui/app-background.component";
 import { ProfileSkeleton } from "@/components/ui/profile-skeleton.component";
 import { ProgressComponent } from "@/components/ui/progress.component";
 
@@ -40,7 +41,8 @@ const StatCard = ({
   value: string | number;
   color: string;
 }) => {
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const styles = getStyles(colors);
 
   return (
@@ -199,6 +201,7 @@ export default function ProfileScreen() {
 
   if (isLoading || !profile) {
     return (
+      <AppBackground>
       <SafeAreaView style={styles.container}>
         <ScrollView
           style={styles.scrollView}
@@ -210,6 +213,7 @@ export default function ProfileScreen() {
             </View>
         </ScrollView>
       </SafeAreaView>
+      </AppBackground>
     );
   }
 
@@ -217,6 +221,7 @@ export default function ProfileScreen() {
   const progressPercent = Math.min(100, (profile.xp / nextLevelXp) * 100);
 
   return (
+    <AppBackground>
     <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.scrollView}
@@ -388,6 +393,7 @@ export default function ProfileScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
+    </AppBackground>
   );
 }
 
@@ -395,7 +401,7 @@ const getStyles = (colors: any) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: "transparent",
     },
     scrollView: {
       flex: 1,
@@ -476,8 +482,8 @@ const getStyles = (colors: any) =>
     },
     statCard: {
       flex: 1,
-      backgroundColor: colors.card,
-      borderRadius: 16,
+      backgroundColor: colors.surface || colors.card,
+      borderRadius: 8,
       padding: 16,
       alignItems: "center",
       gap: 8,
@@ -485,7 +491,7 @@ const getStyles = (colors: any) =>
     statIconContainer: {
       width: 40,
       height: 40,
-      borderRadius: 20,
+      borderRadius: 8,
       justifyContent: "center",
       alignItems: "center",
     },
@@ -501,8 +507,8 @@ const getStyles = (colors: any) =>
       color: colors.text,
     },
     section: {
-      backgroundColor: colors.card,
-      borderRadius: 16,
+      backgroundColor: colors.surface || colors.card,
+      borderRadius: 8,
       padding: 16,
       marginBottom: 16,
     },
@@ -559,10 +565,10 @@ const getStyles = (colors: any) =>
     achievementCard: {
       width: "31%",
       aspectRatio: 1,
-      backgroundColor: colors.background,
-      borderRadius: 16,
+      backgroundColor: colors.surface || colors.card,
+      borderRadius: 8,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
       justifyContent: "center",
       alignItems: "center",
       padding: 10,
@@ -571,14 +577,14 @@ const getStyles = (colors: any) =>
     achievementIconContainer: {
       width: 46,
       height: 46,
-      borderRadius: 16,
+      borderRadius: 8,
       backgroundColor: "#FFD70015",
       justifyContent: "center",
       alignItems: "center",
       marginBottom: 10,
     },
     achievementLocked: {
-      borderColor: colors.border,
+      borderColor: colors.grid || colors.border,
       opacity: 0.5,
     },
     achievementLabel: {
@@ -602,10 +608,10 @@ const getStyles = (colors: any) =>
       gap: 8,
     },
     languageBadge: {
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       borderWidth: 1,
       borderColor: colors.primary,
-      borderRadius: 20,
+      borderRadius: 8,
       paddingHorizontal: 12,
       paddingVertical: 6,
     },
@@ -617,9 +623,9 @@ const getStyles = (colors: any) =>
     historyButton: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       padding: 16,
-      borderRadius: 16,
+      borderRadius: 8,
       marginBottom: 20,
       gap: 12,
     },
@@ -632,10 +638,10 @@ const getStyles = (colors: any) =>
       flexDirection: "row",
       alignItems: "center",
       gap: 4,
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       paddingHorizontal: 12,
       paddingVertical: 6,
-      borderRadius: 20,
+      borderRadius: 8,
       marginTop: 8,
       borderWidth: 1,
       borderColor: "#FFD700",
@@ -646,8 +652,8 @@ const getStyles = (colors: any) =>
       color: colors.text,
     },
     levelContainer: {
-        backgroundColor: colors.card,
-        borderRadius: 16,
+        backgroundColor: colors.surface || colors.card,
+        borderRadius: 8,
         padding: 16,
         marginBottom: 20,
     },

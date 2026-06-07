@@ -283,7 +283,6 @@ function RootLayoutNav() {
             }}
           />
           <Stack.Screen name="main/store" options={{ headerShown: false }} />
-          <Stack.Screen name="main/sandbox" options={{ headerShown: false }} />
         </Stack>
       </ThemeProvider>
     </ErrorProvider>

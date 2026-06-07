@@ -24,6 +24,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 
 import { RankingSkeleton } from "@/components/ui/ranking-skeleton.component";
+import { AppBackground } from "@/components/ui/app-background.component";
 
 import {
   LeaderboardEntry,
@@ -35,7 +36,8 @@ import { useGlobalRanking, GlobalLeaderboardEntry } from "@/hooks/use-global-ran
 import { useSounds } from "@/contexts/sound.context";
 
 const RankingStatusBanner = ({ data }: { data: LeaderboardResponse }) => {
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const styles = getStyles(colors);
 
   const user = data.ranking.find((r) => r.rank === data.userRank);
@@ -214,6 +216,7 @@ export default function RankingScreen() {
   const currentData = (rankingMode === "league" ? leagueData?.ranking : globalData) || [];
 
   return (
+    <AppBackground>
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
         <FlashList
@@ -323,33 +326,34 @@ export default function RankingScreen() {
         />
       </View>
     </SafeAreaView>
+    </AppBackground>
   );
 }
 
 const getStyles = (colors: any) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: "transparent" },
   content: { flex: 1, marginTop: 20 },
   headerContainer: { marginBottom: 20, gap: 16 },
   titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   title: { fontSize: 24, fontFamily: "SpaceGroteskBold", color: colors.text },
-  modeToggle: { flexDirection: "row", backgroundColor: colors.card, padding: 4, borderRadius: 12, borderWidth: 1, borderColor: colors.border },
+  modeToggle: { flexDirection: "row", backgroundColor: colors.surface || colors.card, padding: 4, borderRadius: 8, borderWidth: 1, borderColor: colors.grid || colors.border },
   toggleBtn: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 8 },
   toggleBtnActive: { backgroundColor: colors.primary },
   toggleText: { fontSize: 12, fontFamily: "SpaceGroteskBold", color: colors.text, opacity: 0.6 },
   toggleTextActive: { color: "white", opacity: 1 },
-  leagueBanner: { padding: 20, borderRadius: 16, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  leagueBanner: { padding: 20, borderRadius: 8, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   leagueInfo: { flexDirection: "row", alignItems: "center", gap: 12 },
   leagueLabel: { color: "rgba(255, 255, 255, 0.8)", fontSize: 12, fontWeight: "600" },
   leagueName: { color: "white", fontSize: 20, fontFamily: "SpaceGroteskBold" },
   seasonInfo: { alignItems: "flex-end", gap: 4 },
   seasonText: { color: "white", fontSize: 12, fontWeight: "600" },
-  statusBanner: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: 12, borderWidth: 1, gap: 12 },
+  statusBanner: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: 8, borderWidth: 1, gap: 12 },
   statusIconContainer: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
   statusTitle: { fontSize: 14, fontFamily: "SpaceGroteskBold", marginBottom: 2 },
   statusSubtitle: { fontSize: 12, color: colors.text, opacity: 0.8, fontFamily: "InterRegular" },
   listContent: { paddingHorizontal: 20 },
-  rankingItem: { flexDirection: "row", alignItems: "center", padding: 16, backgroundColor: colors.card, borderRadius: 12, marginBottom: 8, gap: 12 },
-  rankingItemCurrentUser: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.background },
+  rankingItem: { flexDirection: "row", alignItems: "center", padding: 16, backgroundColor: colors.surface || colors.card, borderRadius: 8, marginBottom: 8, gap: 12, borderWidth: 1, borderColor: colors.grid || colors.border },
+  rankingItemCurrentUser: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.card },
   rankNumber: { fontSize: 18, fontFamily: "SpaceGroteskBold", color: colors.text, width: 30, textAlign: "center" },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.border },
   userInfo: { flex: 1 },
