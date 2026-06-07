@@ -1,6 +1,5 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { Code, Terminal } from "lucide-react-native";
-import React from "react";
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -56,7 +55,7 @@ export default function PracticeHubScreen() {
                 params: { languageId: item.id, languageName: item.name }
             })}
           >
-            <View style={[styles.iconContainer, { backgroundColor: colors.primary + "20" }]}>
+            <View style={[styles.iconContainer, { backgroundColor: String(colors.primary) + "20" }]}>
                 <Code color={colors.primary} size={32} />
             </View>
             <View style={styles.cardInfo}>

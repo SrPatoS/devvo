@@ -1,6 +1,5 @@
-import React from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 
 export function AvatarComponent({
   src,
@@ -23,7 +22,7 @@ export function AvatarComponent({
   );
 }
 
-const getStyles = (colors, size) =>
+const getStyles = (colors: any, size: number) =>
   StyleSheet.create({
     avatar: {
       backgroundColor: colors.border,

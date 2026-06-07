@@ -1,4 +1,5 @@
-import { useTheme } from "@react-navigation/native";
+import React from "react";
+import { useTheme } from "expo-router";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { Flame, Star, Coins, Heart, Plus } from "lucide-react-native";
 import { useRouter } from "expo-router";

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { Skeleton } from "@/components/ui/skeleton.component";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { useReferences } from "@/hooks/use-references";
 import { Code2, Brain, Trophy, ChevronRight } from "lucide-react-native";
 

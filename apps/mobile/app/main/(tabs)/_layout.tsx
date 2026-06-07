@@ -1,5 +1,4 @@
-import { useTheme } from "@react-navigation/native";
-import React from "react";
+import { useTheme } from "expo-router";
 import { View, Text, TouchableOpacity, LayoutAnimation, UIManager, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -7,7 +6,7 @@ import { Map, Trophy, Users, UserCircle } from "lucide-react-native";
 import { Tabs } from "expo-router";
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-  const isFabric = (global as any).nativeFabricUIManager || (global as any).__turboModuleProxy;
+  const isFabric = (globalThis as any).nativeFabricUIManager || (globalThis as any).__turboModuleProxy;
   if (!isFabric) {
     UIManager.setLayoutAnimationEnabledExperimental(true);
   }
@@ -60,7 +59,7 @@ function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: 
         };
 
         const Icon = options.tabBarIcon;
-        const activeBg = dark ? colors.primary + "30" : colors.primary + "15";
+        const activeBg = dark ? String(colors.primary) + "30" : String(colors.primary) + "15";
 
         return (
           <TouchableOpacity
@@ -99,7 +98,6 @@ function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: 
 
 export default function MainLayout() {
   const theme = useTheme();
-  const { colors } = theme;
   const insets = useSafeAreaInsets();
 
   return (

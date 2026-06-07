@@ -1,7 +1,6 @@
-import { useTheme } from "@react-navigation/native";
-import { Image } from "expo-image";
-import { LogOut, Star, Target, TrendingUp, Trophy, Code, History, ChevronRight, Coins } from "lucide-react-native";
 import React from "react";
+import { useTheme } from "expo-router";
+import { LogOut, Star, Target, TrendingUp, Trophy, Code, History, ChevronRight, Coins } from "lucide-react-native";
 import {
     RefreshControl,
     ScrollView,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { useRouter } from "expo-router";
 import { 
   ChevronLeft, 
@@ -266,7 +266,7 @@ const getStyles = (colors: any) => StyleSheet.create({
   editorCard: { flex: 1, backgroundColor: colors.card, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, borderWidth: 1, borderColor: colors.border },
   typeSelector: { flexDirection: "row", gap: 12, marginBottom: 20 },
   typeButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, borderRadius: 16, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
-  activeTypeButton: { borderColor: colors.primary, backgroundColor: colors.primary + "10" },
+  activeTypeButton: { borderColor: colors.primary, backgroundColor: String(colors.primary) + "10" },
   typeText: { fontSize: 14, fontFamily: "InterMedium", color: colors.text },
   activeTypeText: { color: colors.primary, fontFamily: "InterBold" },
   categoriesWrapper: { marginBottom: 16 },
@@ -279,7 +279,7 @@ const getStyles = (colors: any) => StyleSheet.create({
   optionsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingBottom: 20 },
   optionItem: { width: "31%", aspectRatio: 1, borderRadius: 16, backgroundColor: colors.background, borderWidth: 2, borderColor: "transparent", justifyContent: "center", alignItems: "center", padding: 4 },
   colorOptionItem: { width: "17%", aspectRatio: 1, borderRadius: 30 },
-  activeOptionItem: { borderColor: colors.primary, backgroundColor: colors.primary + "05" },
+  activeOptionItem: { borderColor: colors.primary, backgroundColor: String(colors.primary) + "05" },
   optionImage: { width: "100%", height: "100%" },
   colorCircle: { width: "80%", height: "80%", borderRadius: 40, borderWidth: 2, borderColor: "rgba(255,255,255,0.2)" },
   checkBadge: { position: "absolute", top: -4, right: -4, backgroundColor: colors.primary, width: 22, height: 22, borderRadius: 11, justifyContent: "center", alignItems: "center", borderWidth: 3, borderColor: "white", zIndex: 10 },

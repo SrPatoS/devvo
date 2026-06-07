@@ -1,7 +1,6 @@
-import React from "react";
 import { View, StyleSheet } from "react-native";
 import { Skeleton } from "./skeleton.component";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 
 export function RankingSkeleton() {
   const { colors } = useTheme();

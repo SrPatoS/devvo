@@ -1,7 +1,6 @@
-import React from "react";
 import { View, StyleSheet, ViewStyle } from "react-native";
 import { Image } from "expo-image";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 
 interface GamifiedAvatarProps {
   uri?: string;

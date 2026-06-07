@@ -1,5 +1,6 @@
+import React from "react";
 import { useAudioPlayer } from "expo-audio";
-import React, { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState } from "react";
 
 type SoundType = "click" | "success";
 

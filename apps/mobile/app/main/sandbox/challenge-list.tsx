@@ -1,6 +1,5 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { CheckCircle2, ChevronLeft, Zap } from "lucide-react-native";
-import React from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -13,7 +12,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { useReferences } from "@/hooks/use-references";
 import { useSandboxChallenges } from "@/hooks/use-sandbox-challenges";
 
 export default function ChallengeListScreen() {
@@ -25,14 +23,6 @@ export default function ChallengeListScreen() {
   const { data: challenges, isLoading } = useSandboxChallenges(
     (languageName as string)?.toLowerCase(),
   );
-  const { data: references } = useReferences();
-
-  const getDifficultyName = (id: string) => {
-    return (
-      references?.difficulties.find((d) => d.id === id)?.title || "Desconhecido"
-    );
-  };
-
   const handleChallengePress = (challenge: any) => {
     router.push({
       pathname: "/main/sandbox/session",
@@ -80,7 +70,7 @@ export default function ChallengeListScreen() {
               <View
                 style={[
                   styles.iconContainer,
-                  { backgroundColor: colors.primary + "20" },
+                  { backgroundColor: String(colors.primary) + "20" },
                 ]}
               >
                 <Zap color={colors.primary} size={24} />

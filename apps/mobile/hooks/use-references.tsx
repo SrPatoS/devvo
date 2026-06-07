@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "@/libs/axios";
-import { ApiResponseType } from "@/types/api-response.type";
 
 export interface Difficulty {
   id: string;

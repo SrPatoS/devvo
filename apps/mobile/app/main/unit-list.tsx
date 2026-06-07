@@ -1,8 +1,8 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
-import React, { useCallback, useState, useMemo, useRef, useEffect } from "react";
+import { useCallback, useState, useMemo, useRef, useEffect } from "react";
 import {
   RefreshControl,
   StyleSheet,
@@ -110,20 +110,9 @@ export default function UnitListScreen() {
         ref={flashListRef}
         data={unitList}
         renderItem={renderModule}
-        estimatedItemSize={180}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[styles.listContainer, { paddingTop: 10, paddingBottom: 100 }]}
         showsVerticalScrollIndicator={false}
-        onScrollToIndexFailed={(info) => {
-          // Fallback caso o index não esteja renderizado ainda
-          setTimeout(() => {
-            flashListRef.current?.scrollToIndex({
-              index: info.index,
-              animated: true,
-              viewPosition: 0.5,
-            });
-          }, 100);
-        }}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
@@ -196,12 +185,12 @@ const getStyles = (colors: Record<string, any>) =>
         alignItems: "flex-end",
     },
     progressBadge: {
-        backgroundColor: colors.primary + "15",
+        backgroundColor: String(colors.primary) + "15",
         paddingHorizontal: 10,
         paddingVertical: 5,
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: colors.primary + "30",
+        borderColor: String(colors.primary) + "30",
     },
     progressBadgeText: {
         fontSize: 13,

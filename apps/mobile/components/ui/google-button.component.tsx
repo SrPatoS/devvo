@@ -1,5 +1,4 @@
-import { useTheme } from "@react-navigation/native";
-import React from "react";
+import { useTheme } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 
 import { GoogleIconComponent } from "@/components/icons/google-icon.component";

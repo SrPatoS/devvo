@@ -1,6 +1,5 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { ChevronLeft, Shield } from "lucide-react-native";
-import React from "react";
 import {
   ScrollView,
   StyleSheet,

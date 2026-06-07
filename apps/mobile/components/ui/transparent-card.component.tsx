@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, View, ViewProps } from "react-native";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 
 interface TransparentCardProps extends ViewProps {
   children: React.ReactNode;
@@ -21,7 +21,7 @@ export function TransparentCardComponent({
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: any) =>
   StyleSheet.create({
     card: {
       width: "95%",

@@ -1,4 +1,4 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import {
   AlertTriangle,
@@ -11,7 +11,7 @@ import {
   Trash2,
   User,
 } from "lucide-react-native";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   ScrollView,
@@ -24,7 +24,6 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { z } from "zod";
 
@@ -240,7 +239,7 @@ export default function EditProfileScreen() {
                   value={value}
                   onChangeText={onChange}
                   placeholder="Seu nome completo"
-                  placeholderTextColor={colors.text + "80"}
+                  placeholderTextColor={String(colors.text) + "80"}
                 />
                 {errors.name && (
                   <Text style={styles.errorText}>{errors.name.message}</Text>
@@ -260,7 +259,7 @@ export default function EditProfileScreen() {
                   value={value}
                   onChangeText={onChange}
                   placeholder="seu_usuario"
-                  placeholderTextColor={colors.text + "80"}
+                  placeholderTextColor={String(colors.text) + "80"}
                   autoCapitalize="none"
                 />
               </View>
@@ -286,7 +285,7 @@ export default function EditProfileScreen() {
                   value={value}
                   onChangeText={onChange}
                   placeholder="Conte um pouco sobre você..."
-                  placeholderTextColor={colors.text + "80"}
+                  placeholderTextColor={String(colors.text) + "80"}
                   multiline
                   numberOfLines={3}
                 />

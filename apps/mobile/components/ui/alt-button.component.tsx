@@ -1,5 +1,6 @@
+import React from "react";
 import { ColorHelper } from "@/helpers/color.helper";
-import React, { ReactNode } from "react";
+import { ReactNode } from "react";
 import { Pressable, StyleSheet, View, ViewStyle } from "react-native";
 
 interface AltButtonProps {

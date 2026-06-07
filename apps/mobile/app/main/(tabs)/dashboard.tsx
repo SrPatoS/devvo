@@ -1,4 +1,4 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import {
   ChevronDown,
   ChevronLeft,
@@ -6,7 +6,7 @@ import {
   Gift,
   Target,
 } from "lucide-react-native";
-import React, {
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -442,11 +442,11 @@ export default function Modules() {
     if (!activeBanner) return null;
 
     const hasCustomBackground = Boolean(activeBanner.backgroundColor);
-    const accentColor = activeBanner.accentColor || colors.primary;
+    const accentColor = String(activeBanner.accentColor || colors.primary);
     const backgroundColor = activeBanner.backgroundColor || colors.card;
-    const bannerTextColor = hasCustomBackground ? "#FFFFFF" : colors.text;
+    const bannerTextColor = hasCustomBackground ? "#FFFFFF" : String(colors.text);
     const bannerBorderColor = activeBanner.accentColor
-      ? activeBanner.accentColor + "55"
+      ? String(activeBanner.accentColor) + "55"
       : colors.border;
     const canClaim = openedBannerIds[activeBanner.id];
 
@@ -526,7 +526,6 @@ export default function Modules() {
           <FlashList
             data={userTracks as any}
             renderItem={renderTrackItem}
-            estimatedItemSize={120}
             keyExtractor={(item) => item.id}
             ListHeaderComponent={
               <>
@@ -584,7 +583,7 @@ export default function Modules() {
                 <IconComponent
                   icon={activeLanguage?.icon || "Code"}
                   size={22}
-                  color={activeLanguage?.color || colors.text}
+                  color={String(activeLanguage?.color || colors.text)}
                 />
                 <Text
                   style={{
@@ -618,7 +617,6 @@ export default function Modules() {
         ref={pathListRef}
         data={unitList}
         renderItem={renderPathNode}
-        estimatedItemSize={180}
         keyExtractor={(item) => item.id}
         onScroll={handleScroll}
         scrollEventThrottle={16}
@@ -808,7 +806,7 @@ const getStyles = (colors: Record<string, any>) =>
       color: colors.text,
     },
     changeTrackBadge: {
-      backgroundColor: colors.primary + "20",
+      backgroundColor: String(colors.primary) + "20",
       paddingHorizontal: 10,
       paddingVertical: 4,
       borderRadius: 8,

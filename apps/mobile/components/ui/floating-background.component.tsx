@@ -1,5 +1,5 @@
-import { Code2, Trophy } from "lucide-react-native";
 import React from "react";
+import { Code2, Trophy } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -8,7 +8,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 
 import { ColorHelper } from "@/helpers/color.helper";
 
@@ -79,12 +79,12 @@ export function FloatingBackgroundComponent({
       <Animated.View
         style={[styles.iconFloat, { top: 80, left: 20 }, floatIcon1]}
       >
-        <Code2 size={60} color={ColorHelper.hexToRgb(colors.notification, 0.3)} />
+        <Code2 size={60} color={ColorHelper.hexToRgb(String(colors.notification), 0.3)} />
       </Animated.View>
       <Animated.View
         style={[styles.iconFloat, { bottom: 120, right: 30 }, floatIcon2]}
       >
-        <Trophy size={50} color={ColorHelper.hexToRgb(colors.primary, 0.8)} />
+        <Trophy size={50} color={ColorHelper.hexToRgb(String(colors.primary), 0.8)} />
       </Animated.View>
 
       {children}

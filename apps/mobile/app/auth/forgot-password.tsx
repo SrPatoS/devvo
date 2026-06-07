@@ -1,7 +1,7 @@
 import { ArrowLeft, Lock, Mail, ShieldCheck } from "lucide-react-native";
-import React, { useState } from "react";
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { useRouter } from "expo-router";
 
 import { Button } from "@/components/ui/button.component";

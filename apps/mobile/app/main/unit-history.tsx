@@ -11,9 +11,8 @@ import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, CheckCircle2, Code2 } from "lucide-react-native";
 import api from "@/libs/axios";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { FlashList } from "@shopify/flash-list";
-import Animated, { FadeInRight } from "react-native-reanimated";
 
 interface UnitHistoryItem {
   _id: string;
@@ -95,7 +94,6 @@ export default function UnitHistoryScreen() {
         <FlashList
           data={allUnits as any}
           renderItem={renderItem}
-          estimatedItemSize={100}
           keyExtractor={(item: any) => item._id}
           contentContainerStyle={styles.listContent}
           onEndReached={handleLoadMore}

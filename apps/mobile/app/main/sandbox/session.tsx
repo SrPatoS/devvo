@@ -1,11 +1,11 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import {
   CheckCircle2,
   ChevronLeft,
   Play,
   XCircle,
 } from "lucide-react-native";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -41,7 +41,7 @@ export default function PracticeSessionScreen() {
   const { playSound } = useSounds();
 
   const params = useLocalSearchParams();
-  const { challengeTitle, languageId, languageName, initialCode, challengeId } =
+  const { challengeTitle, languageName, initialCode, challengeId } =
     params;
 
   // Mapping our language names to Piston API language names

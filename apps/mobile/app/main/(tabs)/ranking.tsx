@@ -1,4 +1,4 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import {
   AlertTriangle,
   CheckCircle,
@@ -6,15 +6,14 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react-native";
-import React, { useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import * as Haptics from "expo-haptics";
-import Animated, { FadeInRight, Layout } from "react-native-reanimated";
 import {
   RefreshControl,
   StyleSheet,
   Text,
-  View,
   TouchableOpacity,
+  View,
 } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -152,8 +151,8 @@ const LeagueBanner = ({ league, seasonEndsAt }: { league: string; seasonEndsAt: 
 const RankingItem = ({ item, isCurrentUser, promotionCutoff, demotionCutoff, onPress }: { item: LeaderboardEntry; isCurrentUser: boolean; promotionCutoff?: number; demotionCutoff?: number; onPress: () => void; }) => {
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const isPromoting = promotionCutoff && item.rank <= promotionCutoff;
-  const isDemoting = demotionCutoff && item.rank > demotionCutoff;
+  const isPromoting = Boolean(promotionCutoff && item.rank <= promotionCutoff);
+  const isDemoting = Boolean(demotionCutoff && item.rank > demotionCutoff);
 
   return (
     <View>
@@ -219,7 +218,6 @@ export default function RankingScreen() {
       <View style={styles.content}>
         <FlashList
           data={currentData as any}
-          estimatedItemSize={80}
           keyExtractor={(item: any) => (rankingMode === "league" ? item.rank.toString() : item.userId)}
           renderItem={({ item }) => {
             if (rankingMode === "league") {
@@ -264,7 +262,7 @@ export default function RankingScreen() {
                     style={[styles.rankingItem, globalItem.isCurrentUser && styles.rankingItemCurrentUser]}
                   >
                     <Text style={[styles.rankNumber, globalItem.isCurrentUser && styles.textHighlight]}>{globalItem.rank}</Text>
-                    <GamifiedAvatar uri={globalItem.profilePicture} size={40} />
+                    <GamifiedAvatar uri={globalItem.profilePicture ?? undefined} size={40} />
                     <View style={styles.userInfo}>
                       <Text style={[styles.userName, globalItem.isCurrentUser && styles.textHighlight]}>{globalItem.name}</Text>
                       <Text style={styles.userXp}>Nível {globalItem.level} • {globalItem.xp} XP</Text>

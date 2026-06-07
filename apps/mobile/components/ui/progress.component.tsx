@@ -1,6 +1,5 @@
-import React from "react";
 import { StyleSheet, View } from "react-native";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 
 export function ProgressComponent({
   value,
@@ -20,7 +19,7 @@ export function ProgressComponent({
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: any) =>
   StyleSheet.create({
     container: {
       width: "100%",

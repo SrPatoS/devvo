@@ -1,6 +1,6 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { ChevronLeft, Lock } from "lucide-react-native";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -128,7 +128,7 @@ export default function ChangePasswordScreen() {
                   value={currentPassword}
                   onChangeText={setCurrentPassword}
                   placeholder="Digite sua senha atual"
-                  placeholderTextColor={colors.text + "80"}
+                  placeholderTextColor={String(colors.text) + "80"}
                   secureTextEntry
                   autoCapitalize="none"
                 />
@@ -141,7 +141,7 @@ export default function ChangePasswordScreen() {
                   value={newPassword}
                   onChangeText={setNewPassword}
                   placeholder="Digite sua nova senha"
-                  placeholderTextColor={colors.text + "80"}
+                  placeholderTextColor={String(colors.text) + "80"}
                   secureTextEntry
                   autoCapitalize="none"
                 />
@@ -154,7 +154,7 @@ export default function ChangePasswordScreen() {
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   placeholder="Confirme sua nova senha"
-                  placeholderTextColor={colors.text + "80"}
+                  placeholderTextColor={String(colors.text) + "80"}
                   secureTextEntry
                   autoCapitalize="none"
                 />
@@ -269,7 +269,7 @@ const getStyles = (colors: any) =>
       width: 80,
       height: 80,
       borderRadius: 40,
-      backgroundColor: colors.primary + "20",
+      backgroundColor: String(colors.primary) + "20",
       justifyContent: "center",
       alignItems: "center",
       marginBottom: 16,
@@ -325,7 +325,7 @@ const getStyles = (colors: any) =>
       borderColor: colors.border,
     },
     infoBox: {
-      backgroundColor: colors.primary + "20",
+      backgroundColor: String(colors.primary) + "20",
       borderRadius: 12,
       padding: 12,
       marginTop: 8,

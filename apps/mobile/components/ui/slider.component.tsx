@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { View, StyleSheet } from "react-native";
 import { GestureDetector, Gesture } from "react-native-gesture-handler";
 import Animated, {
@@ -7,8 +7,7 @@ import Animated, {
   runOnJS,
   withSpring,
 } from "react-native-reanimated";
-import { useTheme } from "@react-navigation/native";
-import * as Haptics from "expo-haptics";
+import { useTheme } from "expo-router";
 
 interface SliderProps {
   min: number;
@@ -31,15 +30,6 @@ export const CustomSlider = ({ min, max, step = 1, value, onChange }: SliderProp
       knobPosX.value = withSpring(pos, { damping: 20, stiffness: 150 });
     }
   }, [value, containerWidth, min, max]);
-
-  const onUpdate = (x: number) => {
-    "worklet";
-    const rawValue = (x / containerWidth) * (max - min) + min;
-    const steppedValue = Math.round(rawValue / step) * step;
-    const clampedValue = Math.max(min, Math.min(max, steppedValue));
-    
-    runOnJS(handleValueChange)(clampedValue);
-  };
 
   const handleValueChange = (newVal: number) => {
     if (newVal !== value) {
@@ -84,7 +74,7 @@ export const CustomSlider = ({ min, max, step = 1, value, onChange }: SliderProp
       style={styles.container} 
       onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
     >
-      <View style={[styles.track, { backgroundColor: colors.border + "40" }]}>
+      <View style={[styles.track, { backgroundColor: String(colors.border) + "40" }]}>
         <Animated.View style={[styles.progress, { backgroundColor: colors.primary }, animatedProgressStyle]} />
       </View>
       <GestureDetector gesture={panGesture}>

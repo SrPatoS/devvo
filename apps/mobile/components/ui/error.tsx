@@ -1,6 +1,5 @@
-import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 
 export function ErrorComponent({ message }: { message?: string }) {
   const { colors } = useTheme();
@@ -15,7 +14,7 @@ export function ErrorComponent({ message }: { message?: string }) {
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: any) =>
   StyleSheet.create({
     serverErrorContainer: {
       backgroundColor: "rgba(239, 68, 68, 0.2)",

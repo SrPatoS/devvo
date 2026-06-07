@@ -1,5 +1,5 @@
 import { AlertButton, CustomAlert } from "@/components/ui/custom-alert.component";
-import React, { useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 
 interface ShowAlertOptions {
   title: string;

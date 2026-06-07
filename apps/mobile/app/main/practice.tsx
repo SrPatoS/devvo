@@ -1,18 +1,17 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import {
   Bot,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Heart,
-  Sparkles,
   Star,
   Trophy,
   X,
   XCircle,
   Zap,
 } from "lucide-react-native";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -411,7 +410,7 @@ export default function PracticePage() {
                   ? (nextUnit ? () => navigateToNextLesson(nextUnit) : navigateToModules) 
                   : handleRestart
               }
-              colors={colors.primary}
+              colors={String(colors.primary)}
               style={{ width: "100%", marginTop: 12 }}
             >
               {isPassed ? (
@@ -440,7 +439,7 @@ export default function PracticePage() {
                 </Text>
                 <AltButtonComponent
                   onPress={executeSave}
-                  colors={colors.primary}
+                  colors={String(colors.primary)}
                   style={{ marginTop: 12, minWidth: 200 }}
                 >
                   <Text style={[styles.btnText, { color: "white" }]}>
@@ -558,7 +557,7 @@ export default function PracticePage() {
                         : styles.inputIncorrect),
                   ]}
                   placeholder="Digite sua resposta aqui..."
-                  placeholderTextColor={colors.text + "80"}
+                  placeholderTextColor={String(colors.text) + "80"}
                   value={textAnswer}
                   onChangeText={setTextAnswer}
                   editable={!showFeedback}
@@ -594,7 +593,7 @@ export default function PracticePage() {
                       ? "#d50000" // Dark Red
                       : colors.border // Default Shadow
                   : isSelected
-                    ? ColorHelper.darken(colors.primary, -0.2) // Dark Blue
+                    ? ColorHelper.darken(String(colors.primary), -0.2) // Dark Blue
                     : colors.border; // Default Shadow
 
                 // Text color logic
@@ -671,8 +670,8 @@ export default function PracticePage() {
                 (question.type === QuestionType.FILL_IN_THE_BLANK &&
                   textAnswer) ||
                 selectedAnswer !== null
-                  ? colors.primary
-                  : colors.border
+                  ? String(colors.primary)
+                  : String(colors.border)
               }
               disabled={
                 question.type === QuestionType.FILL_IN_THE_BLANK

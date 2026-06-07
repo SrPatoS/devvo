@@ -1,4 +1,5 @@
-import { useTheme } from "@react-navigation/native";
+import React from "react";
+import { useTheme } from "expo-router";
 import { useRouter } from "expo-router";
 import { 
   ArrowLeft, 
@@ -9,7 +10,7 @@ import {
   BadgeHelp 
 } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import {
   StyleSheet,
   Text,

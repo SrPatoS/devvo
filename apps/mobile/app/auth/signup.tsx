@@ -1,9 +1,8 @@
 import * as Device from "expo-device";
 import { Lock, Mail, Rocket, User, Check } from "lucide-react-native";
-import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, View, TouchableOpacity } from "react-native";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";

@@ -1,6 +1,7 @@
-import { useTheme } from "@react-navigation/native";
+import React from "react";
+import { useTheme } from "expo-router";
 import { Eye, EyeOff } from "lucide-react-native";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   StyleSheet,
   TextInput,
@@ -32,7 +33,7 @@ export const Input: React.FC<InputProps> = ({
         <TextInput
           {...props}
           style={[styles.input, style]}
-          placeholderTextColor={colors.text + "60"}
+          placeholderTextColor={String(colors.text) + "60"}
           secureTextEntry={isSecure}
         />
         {secureTextEntry && (

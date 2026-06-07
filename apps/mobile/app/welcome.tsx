@@ -1,6 +1,6 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { Rocket, Trophy, GraduationCap, Zap } from "lucide-react-native";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { ScrollView, StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import Animated, { 
@@ -34,7 +34,7 @@ const FeatureHighlight = ({ icon: Icon, title, subtitle, index }: { icon: any, t
 
   return (
     <Animated.View style={[styles.featureCard, animatedStyle, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <View style={[styles.featureIconBox, { backgroundColor: colors.primary + "15" }]}>
+      <View style={[styles.featureIconBox, { backgroundColor: String(colors.primary) + "15" }]}>
         <Icon size={22} color={colors.primary} />
       </View>
       <View style={{ flex: 1 }}>

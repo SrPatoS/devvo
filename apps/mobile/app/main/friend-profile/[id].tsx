@@ -1,4 +1,3 @@
-import React from "react";
 import {
   View,
   Text,
@@ -9,7 +8,7 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { 
   ArrowLeft, 
   Trophy, 

@@ -1,9 +1,9 @@
+import React from "react";
 import { IconComponent } from "@/components/icons/icon.component";
 import { ColorHelper } from "@/helpers/color.helper";
 import { Unit } from "@/hooks/use-unit";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { Check, Lock } from "lucide-react-native";
-import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
@@ -23,8 +23,6 @@ const getXOffset = (idx: number) => {
 };
 
 const ITEM_HEIGHT = 180; // Total height between node centers
-
-import Animated, { FadeInRight } from "react-native-reanimated";
 
 export const LessonNodeComponent: React.FC<LessonNodeProps> = ({
   unit,

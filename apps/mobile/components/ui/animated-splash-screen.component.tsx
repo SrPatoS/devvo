@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Animated, StyleSheet } from "react-native";
 
 import { Image } from "expo-image";
@@ -35,7 +35,7 @@ export function AnimatedSplashScreen({
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "#0F0F0F", // Matches app.json background
     alignItems: "center",
     justifyContent: "center",

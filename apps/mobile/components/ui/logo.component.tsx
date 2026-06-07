@@ -1,7 +1,6 @@
 import { Rocket } from "lucide-react-native";
-import React from "react";
 import { StyleSheet, View } from "react-native";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 
 export function LogoComponent({ size = 48 }: { size?: number }) {
   const { colors } = useTheme();
@@ -14,7 +13,7 @@ export function LogoComponent({ size = 48 }: { size?: number }) {
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = (colors: any) =>
   StyleSheet.create({
     logoCircle: {
       borderRadius: 16,

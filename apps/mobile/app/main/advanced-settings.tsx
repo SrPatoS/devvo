@@ -1,7 +1,6 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, Database } from "lucide-react-native";
-import React from "react";
 import {
   ScrollView,
   StyleSheet,

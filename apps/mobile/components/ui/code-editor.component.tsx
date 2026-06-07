@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { StyleSheet, Text, TextInput, View, TextInputProps, Platform } from 'react-native';
+import { useMemo } from 'react';
+import { StyleSheet, Text, TextInput, View, TextInputProps } from 'react-native';
 
 interface CodeEditorProps extends TextInputProps {
   language?: string;
@@ -68,7 +68,7 @@ export const CodeEditor = ({ value = '', onChangeText, language = 'javascript', 
   }, [value, language]);
 
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, style as any]}>
       {/* Transparent Input Layer (Bottom) */}
       <TextInput
         {...props}

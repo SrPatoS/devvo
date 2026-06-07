@@ -1,4 +1,5 @@
-import { useTheme } from "@react-navigation/native";
+import React from "react";
+import { useTheme } from "expo-router";
 import {
   Bell,
   Check,
@@ -9,7 +10,7 @@ import {
   Users,
   X,
 } from "lucide-react-native";
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -375,7 +376,6 @@ export default function FriendsScreen() {
           <FlashList
             data={friends as any}
             renderItem={renderFriendItem}
-            estimatedItemSize={82}
             keyExtractor={(item: any) => item.id}
             contentContainerStyle={contentContainerStyle}
             refreshControl={
@@ -412,7 +412,7 @@ export default function FriendsScreen() {
                 placeholder="Buscar por nome ou usuário..."
                 value={searchQuery}
                 onChangeText={setSearchQuery}
-                placeholderTextColor={colors.text + "80"}
+                placeholderTextColor={String(colors.text) + "80"}
               />
             </View>
             {isLoadingSearch ? (
@@ -423,7 +423,6 @@ export default function FriendsScreen() {
               <FlashList
                 data={searchResults as any}
                 renderItem={renderSearchItem}
-                estimatedItemSize={82}
                 keyExtractor={(item: any) => item.id}
                 contentContainerStyle={contentContainerStyle}
                 ListEmptyComponent={
@@ -456,7 +455,6 @@ export default function FriendsScreen() {
           <FlashList
             data={pendingRequests as any}
             renderItem={renderRequestItem}
-            estimatedItemSize={140}
             keyExtractor={(item: any) => item.id}
             contentContainerStyle={contentContainerStyle}
             refreshControl={
@@ -483,7 +481,6 @@ export default function FriendsScreen() {
           <FlashList
             data={ranking as any}
             renderItem={renderRankingItem}
-            estimatedItemSize={82}
             keyExtractor={(item: any) => item.id}
             contentContainerStyle={contentContainerStyle}
             refreshControl={

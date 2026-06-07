@@ -1,6 +1,5 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
-import React from "react";
 import {
   Dimensions,
   StyleSheet,
@@ -19,6 +18,11 @@ import { useUserAchievements } from "@/hooks/use-user-achievements";
 
 const { width } = Dimensions.get("window");
 
+type AchievementItem = {
+  icon: string;
+  name: string;
+};
+
 export default function AchievementsScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
@@ -36,9 +40,8 @@ export default function AchievementsScreen() {
       </View>
 
       <FlashList
-        data={achievements as any}
+        data={(achievements || []) as AchievementItem[]}
         numColumns={3}
-        estimatedItemSize={120}
         contentContainerStyle={styles.listContent}
         keyExtractor={(_, index) => index.toString()}
         ListEmptyComponent={

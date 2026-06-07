@@ -1,6 +1,5 @@
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { Bot, ChevronLeft, Code2, Play } from "lucide-react-native";
-import React from "react";
 import {
   ScrollView,
   StatusBar,
@@ -114,7 +113,7 @@ export default function LessonPage() {
 
         <AltButtonComponent
           style={{ width: "95%", height: 60 }}
-          colors={colors.primary}
+          colors={String(colors.primary)}
           onPress={navigateToPractice}
         >
           <Play size={20} color="white" />

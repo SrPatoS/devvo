@@ -1,4 +1,5 @@
-import React, { Component, ReactNode, createContext, useContext } from "react";
+import React from "react";
+import { Component, ReactNode, createContext, useContext } from "react";
 import { CustomAlert } from "@/components/ui/custom-alert.component";
 import { reportError } from "@/hooks/use-error-reporting";
 
@@ -46,6 +47,9 @@ export class ErrorProvider extends Component<Props, State> {
       error,
       showAlert: true,
     });
+    if (route) {
+      console.error("Error route:", route);
+    }
   };
 
   handleReport = async () => {
@@ -66,7 +70,7 @@ export class ErrorProvider extends Component<Props, State> {
   };
 
   render() {
-    const { hasError, error, showAlert } = this.state;
+    const { error, showAlert } = this.state;
     const { children } = this.props;
 
     return (

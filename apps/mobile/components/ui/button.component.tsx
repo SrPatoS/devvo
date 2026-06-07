@@ -5,7 +5,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { ColorHelper } from "@/helpers/color.helper";
 
 interface ButtonProps extends PressableProps {
@@ -30,7 +30,7 @@ export const Button: React.FC<ButtonProps> = ({
   // Note: The original generic 'Button' didn't implement actual gradient, just primary color.
   const baseColor = gradient ? colors.primary : colors.card;
   const shadowColor = gradient 
-    ? ColorHelper.darken(colors.primary, -0.2) 
+    ? ColorHelper.darken(String(colors.primary), -0.2) 
     : colors.border; // For outline, maybe just border color as shadow?
 
   const lipHeight = 4;

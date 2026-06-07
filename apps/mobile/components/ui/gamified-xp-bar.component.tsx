@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import Animated, {
   useSharedValue,
@@ -7,9 +7,8 @@ import Animated, {
   Easing,
   withSequence,
   withDelay,
-  useAnimatedProps,
 } from "react-native-reanimated";
-import { useTheme } from "@react-navigation/native";
+import { useTheme } from "expo-router";
 import { Sparkles } from "lucide-react-native";
 
 interface GamifiedXPBarProps {
@@ -103,7 +102,7 @@ export function GamifiedXPBar({
         </Text>
       </View>
 
-      <Animated.View style={[styles.container, { backgroundColor: colors.border + "40" }, animatedContainerStyle]}>
+      <Animated.View style={[styles.container, { backgroundColor: String(colors.border) + "40" }, animatedContainerStyle]}>
         <Animated.View 
           style={[
             styles.barFill, 
