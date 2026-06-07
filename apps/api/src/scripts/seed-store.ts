@@ -1,35 +1,9 @@
 import { StoreModuleModel, StoreItemType } from "../modules/store-module/store-module.schema.ts";
 import { MongodbProvider } from "../providers/mongodb/mongodb.provider.ts";
+import { storeThemeItems } from "../seeds/store-theme-metadata.seed.ts";
 
 const items = [
-  {
-    _id: "67cedb9409893d56d95368a5",
-    title: "Tema Dracula",
-    description: "O tema clássico para os amantes do dark mode e cores vibrantes.",
-    price: 500,
-    type: StoreItemType.THEME,
-    icon: "palette",
-    metadata: {
-      primary: "#BD93F9",
-      background: "#282A36",
-      card: "#44475A",
-      text: "#F8F8F2",
-    },
-  },
-  {
-    _id: "67cedb9409893d56d95368a6",
-    title: "Tema Monokai",
-    description: "Um clássico das IDEs, focado em contraste e legibilidade.",
-    price: 500,
-    type: StoreItemType.THEME,
-    icon: "palette",
-    metadata: {
-      primary: "#A6E22E",
-      background: "#272822",
-      card: "#3E3D32",
-      text: "#F8F8F2",
-    },
-  },
+  ...storeThemeItems,
   {
     title: "Recarga de Vida",
     description: "Recupere instantaneamente todos os seus corações.",
@@ -58,9 +32,14 @@ async function seed() {
   console.log("Conectado ao MongoDB para seed da loja...");
 
   for (const item of items) {
+    const { _id, ...itemData } = item as any;
+
     await StoreModuleModel.findOneAndUpdate(
       { title: item.title },
-      { $set: item },
+      {
+        $set: itemData,
+        ...(_id ? { $setOnInsert: { _id } } : {}),
+      },
       { upsert: true, new: true }
     );
     console.log(`✅ Item seeded: ${item.title}`);
