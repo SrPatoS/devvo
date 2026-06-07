@@ -1,5 +1,5 @@
 import * as Device from "expo-device";
-import { Lock, Mail, Rocket, User, Check } from "lucide-react-native";
+import { Check, Lock, Mail, Rocket, Star, User } from "lucide-react-native";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { useTheme } from "expo-router";
@@ -9,11 +9,10 @@ import { Link, useRouter } from "expo-router";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button.component";
+import { AuthLandingBackground } from "@/components/ui/auth-landing-background.component";
 import { ErrorComponent } from "@/components/ui/error";
-import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { GoogleButtonComponent } from "@/components/ui/google-button.component";
 import { Input } from "@/components/ui/input.component";
-import { LogoComponent } from "@/components/ui/logo.component";
 
 import { useSignup } from "@/hooks/use-signup";
 import { Analytics } from "@/libs/analytics";
@@ -77,115 +76,118 @@ export default function SignupScreen() {
   };
 
   return (
-    <FloatingBackgroundComponent>
+    <AuthLandingBackground>
       <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          padding: 16,
-        }}
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ width: "95%" }}>
-          <View style={styles.logoContainer}>
-            <LogoComponent />
-            <Text style={styles.title}>Junte-se ao Devvo!</Text>
-            <Text style={styles.subtitle}>
-              Inicie sua aventura de programação
+        <View style={styles.container}>
+          <View style={styles.heroSection}>
+            <View style={styles.levelPill}>
+              <Star color="#FACC15" fill="#FACC15" size={14} />
+              <Text style={styles.levelText}>Novo player</Text>
+            </View>
+
+            <Text style={styles.brandTitle}>Devvo</Text>
+            <Text style={styles.heroTitle}>Comece sua aventura.</Text>
+            <Text style={styles.heroSubtitle}>
+              Crie sua conta, escolha seu nível e ganhe XP praticando código.
             </Text>
           </View>
 
-          <Controller
-            control={control}
-            name="name"
-            render={({ field: { onChange, value } }) => (
-              <View style={styles.fieldContainer}>
-                <Text style={styles.label}>Nome Completo</Text>
-                <Input
-                  placeholder="Seu nome"
-                  value={value}
-                  onChangeText={onChange}
-                  icon={<User color={colors.text} size={20} />}
-                />
-                {errors.name && (
-                  <Text style={styles.errorText}>{errors.name.message}</Text>
-                )}
-              </View>
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="email"
-            render={({ field: { onChange, value } }) => (
-              <View style={styles.fieldContainer}>
-                <Text style={styles.label}>E-mail</Text>
-                <Input
-                  placeholder="seu@email.com"
-                  value={value}
-                  onChangeText={onChange}
-                  icon={<Mail color={colors.text} size={20} />}
-                />
-                {errors.email && (
-                  <Text style={styles.errorText}>{errors.email.message}</Text>
-                )}
-              </View>
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="password"
-            render={({ field: { onChange, value } }) => (
-              <View style={styles.fieldContainer}>
-                <Text style={styles.label}>Senha</Text>
-                <Input
-                  placeholder="••••••••"
-                  secureTextEntry
-                  value={value}
-                  onChangeText={onChange}
-                  icon={<Lock color={colors.text} size={20} />}
-                />
-                {errors.password && (
-                  <Text style={styles.errorText}>
-                    {errors.password.message}
-                  </Text>
-                )}
-              </View>
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="acceptTerms"
-            render={({ field: { onChange, value } }) => (
-              <View style={{ marginBottom: 16 }}>
-                <View style={styles.termsContainer}>
-                  <TouchableOpacity
-                    style={[styles.checkbox, value && styles.checkboxChecked]}
-                    onPress={() => onChange(!value)}
-                    activeOpacity={0.7}
-                  >
-                    {value && <Check size={14} color="white" />}
-                  </TouchableOpacity>
-                  <Text style={styles.termsText}>
-                    Li e concordo com os{" "}
-                    <Link href="/main/privacy" asChild>
-                      <Text style={styles.termsLink}>Termos de Uso e Privacidade</Text>
-                    </Link>
-                  </Text>
+          <View style={styles.formPanel}>
+            <Controller
+              control={control}
+              name="name"
+              render={({ field: { onChange, value } }) => (
+                <View style={styles.fieldContainer}>
+                  <Text style={styles.label}>Nome Completo</Text>
+                  <Input
+                    placeholder="Seu nome"
+                    value={value}
+                    onChangeText={onChange}
+                    icon={<User color={colors.primary} size={20} />}
+                  />
+                  {errors.name && (
+                    <Text style={styles.errorText}>{errors.name.message}</Text>
+                  )}
                 </View>
-                {errors.acceptTerms && (
-                  <Text style={[styles.errorText, { marginLeft: 0 }]}>
-                    {errors.acceptTerms.message}
-                  </Text>
-                )}
-              </View>
-            )}
-          />
+              )}
+            />
 
-          {error && <ErrorComponent message={error.response?.data.message} />}
+            <Controller
+              control={control}
+              name="email"
+              render={({ field: { onChange, value } }) => (
+                <View style={styles.fieldContainer}>
+                  <Text style={styles.label}>E-mail</Text>
+                  <Input
+                    placeholder="seu@email.com"
+                    value={value}
+                    onChangeText={onChange}
+                    icon={<Mail color={colors.primary} size={20} />}
+                  />
+                  {errors.email && (
+                    <Text style={styles.errorText}>{errors.email.message}</Text>
+                  )}
+                </View>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="password"
+              render={({ field: { onChange, value } }) => (
+                <View style={styles.fieldContainer}>
+                  <Text style={styles.label}>Senha</Text>
+                  <Input
+                    placeholder="••••••••"
+                    secureTextEntry
+                    value={value}
+                    onChangeText={onChange}
+                    icon={<Lock color={colors.primary} size={20} />}
+                  />
+                  {errors.password && (
+                    <Text style={styles.errorText}>
+                      {errors.password.message}
+                    </Text>
+                  )}
+                </View>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="acceptTerms"
+              render={({ field: { onChange, value } }) => (
+                <View style={{ marginBottom: 16 }}>
+                  <View style={styles.termsContainer}>
+                    <TouchableOpacity
+                      style={[styles.checkbox, value && styles.checkboxChecked]}
+                      onPress={() => onChange(!value)}
+                      activeOpacity={0.7}
+                    >
+                      {value && <Check size={14} color="white" />}
+                    </TouchableOpacity>
+                    <Text style={styles.termsText}>
+                      Li e concordo com os{" "}
+                      <Link href="/main/privacy" asChild>
+                        <Text style={styles.termsLink}>Termos de Uso e Privacidade</Text>
+                      </Link>
+                    </Text>
+                  </View>
+                  {errors.acceptTerms && (
+                    <Text style={[styles.errorText, { marginLeft: 0 }]}>
+                      {errors.acceptTerms.message}
+                    </Text>
+                  )}
+                </View>
+              )}
+            />
+
+            {error && <ErrorComponent message={error.response?.data.message} />}
+          </View>
 
           <Button
             onPress={handleSubmit(onSubmit)}
@@ -203,6 +205,7 @@ export default function SignupScreen() {
           </View>
 
           <GoogleButtonComponent
+            variant="dark"
             onSuccess={onSuccessLogin}
             onBeforeSignIn={() => {
               const accepted = getValues("acceptTerms");
@@ -225,29 +228,77 @@ export default function SignupScreen() {
           </Text>
         </View>
       </ScrollView>
-    </FloatingBackgroundComponent>
+    </AuthLandingBackground>
   );
 }
 
 const getStyles = (colors: any) =>
   StyleSheet.create({
-    logoContainer: { alignItems: "center", marginBottom: 24 },
-    title: {
-      fontSize: 28,
+    scroll: { flex: 1, width: "100%" },
+    scrollContent: {
+      flexGrow: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      paddingHorizontal: 22,
+      paddingVertical: 34,
+    },
+    container: { width: "100%", maxWidth: 420 },
+    heroSection: {
+      alignItems: "center",
+      marginBottom: 22,
+    },
+    levelPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 7,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 999,
+      backgroundColor: String(colors.primary) + "18",
+      borderWidth: 1,
+      borderColor: String(colors.primary) + "55",
+      marginBottom: 16,
+    },
+    levelText: {
+      color: colors.primary,
+      fontSize: 12,
+      fontFamily: "SpaceGroteskBold",
+      textTransform: "uppercase",
+      letterSpacing: 0,
+    },
+    brandTitle: {
+      fontSize: 24,
+      color: colors.text,
+      fontFamily: "SpaceGroteskBold",
+      marginBottom: 8,
+    },
+    heroTitle: {
+      fontSize: 38,
+      lineHeight: 44,
       color: colors.text,
       fontFamily: "SpaceGroteskBold",
       textAlign: "center",
     },
-    subtitle: {
-      fontSize: 14,
+    heroSubtitle: {
+      fontSize: 16,
+      lineHeight: 23,
       color: colors.text,
-      opacity: 0.7,
+      opacity: 0.72,
       textAlign: "center",
-      marginBottom: 16,
+      marginTop: 10,
       fontFamily: "InterRegular",
     },
+    formPanel: {
+      width: "100%",
+      padding: 16,
+      borderRadius: 8,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginBottom: 16,
+    },
     fieldContainer: { width: "100%", marginBottom: 12 },
-    label: { color: colors.text, marginBottom: 4, fontFamily: "InterMedium" },
+    label: { color: colors.text, marginBottom: 6, fontFamily: "InterMedium" },
     errorText: {
       color: colors.notification,
       fontSize: 12,

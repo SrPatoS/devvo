@@ -1,23 +1,43 @@
-const tintColorLight = "#2f95dc";
-const tintColorDark = "#6C5CE7";
+const landingPrimary = "#00D26A";
+const landingAccent = "#FACC15";
+const landingBackground = "#101829";
+const landingCard = "#1B2538";
+const landingBorder = "#24314A";
+const landingText = "#FFFFFF";
 
 export default {
   light: {
-    text: "#000",
-    background: "#fff",
-    tint: tintColorLight,
-    tabIconDefault: "#ccc",
-    tabIconSelected: tintColorLight,
-    card: "#f0f0f0",
-    border: "#dcdcdc",
+    text: landingText,
+    background: landingBackground,
+    tint: landingPrimary,
+    tabIconDefault: "#7B87A0",
+    tabIconSelected: landingPrimary,
+    card: landingCard,
+    border: landingBorder,
+    accent: landingAccent,
+    success: landingPrimary,
+    warning: landingAccent,
+    danger: "#FF6B6B",
+    mutedText: "#C9D4EA",
+    surface: "#131D30",
+    grid: "#24314A",
+    glow: "#27346A",
   },
   dark: {
-    text: "#FFFFFF",
-    background: "#0F0F0F",
-    tint: tintColorDark,
-    tabIconDefault: "#666666",
-    tabIconSelected: tintColorDark,
-    card: "#1E1E1E",
-    border: "#333333",
+    text: landingText,
+    background: landingBackground,
+    tint: landingPrimary,
+    tabIconDefault: "#7B87A0",
+    tabIconSelected: landingPrimary,
+    card: landingCard,
+    border: landingBorder,
+    accent: landingAccent,
+    success: landingPrimary,
+    warning: landingAccent,
+    danger: "#FF6B6B",
+    mutedText: "#C9D4EA",
+    surface: "#131D30",
+    grid: "#24314A",
+    glow: "#27346A",
   },
 };

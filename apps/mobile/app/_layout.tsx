@@ -1,7 +1,6 @@
 import { queryClient } from "@/libs/react-query";
 import {
   DarkTheme,
-  DefaultTheme,
   ThemeProvider,
 } from "expo-router";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -137,15 +136,23 @@ function RootLayoutNav() {
   if (loading) return null;
 
   const CustomLightTheme = {
-    ...DefaultTheme,
+    ...DarkTheme,
     colors: {
-      ...DefaultTheme.colors,
+      ...DarkTheme.colors,
       background: Colors.light.background,
       text: Colors.light.text,
       primary: Colors.light.tint,
       card: Colors.light.card,
       border: Colors.light.border,
-      notification: "#ff6b6b",
+      notification: Colors.light.danger,
+      accent: Colors.light.accent,
+      success: Colors.light.success,
+      warning: Colors.light.warning,
+      danger: Colors.light.danger,
+      mutedText: Colors.light.mutedText,
+      surface: Colors.light.surface,
+      grid: Colors.light.grid,
+      glow: Colors.light.glow,
     },
   };
 
@@ -158,7 +165,15 @@ function RootLayoutNav() {
       primary: Colors.dark.tint,
       card: Colors.dark.card,
       border: Colors.dark.border,
-      notification: "#ffc700",
+      notification: Colors.dark.danger,
+      accent: Colors.dark.accent,
+      success: Colors.dark.success,
+      warning: Colors.dark.warning,
+      danger: Colors.dark.danger,
+      mutedText: Colors.dark.mutedText,
+      surface: Colors.dark.surface,
+      grid: Colors.dark.grid,
+      glow: Colors.dark.glow,
     },
   };
 
@@ -172,6 +187,14 @@ function RootLayoutNav() {
       text: "#F8F8F2",
       border: "#6272A4",
       notification: "#FF79C6",
+      accent: "#F1FA8C",
+      success: "#50FA7B",
+      warning: "#F1FA8C",
+      danger: "#FF5555",
+      mutedText: "#C8C8BE",
+      surface: "#343746",
+      grid: "#44475A",
+      glow: "#BD93F9",
     },
   };
 
@@ -185,6 +208,14 @@ function RootLayoutNav() {
       text: "#F8F8F2",
       border: "#75715E",
       notification: "#F92672",
+      accent: "#E6DB74",
+      success: "#A6E22E",
+      warning: "#E6DB74",
+      danger: "#F92672",
+      mutedText: "#CFCFC2",
+      surface: "#34352D",
+      grid: "#3E3D32",
+      glow: "#66D9EF",
     },
   };
 
@@ -209,7 +240,15 @@ function RootLayoutNav() {
                   card: metadata.card || Colors.dark.card,
                   text: metadata.text || Colors.dark.text,
                   border: metadata.border || Colors.dark.border,
-                  notification: metadata.primary || "#ffc700"
+                  notification: metadata.danger || metadata.primary || Colors.dark.danger,
+                  accent: metadata.accent || Colors.dark.accent,
+                  success: metadata.success || metadata.primary || Colors.dark.success,
+                  warning: metadata.warning || metadata.accent || Colors.dark.warning,
+                  danger: metadata.danger || Colors.dark.danger,
+                  mutedText: metadata.mutedText || Colors.dark.mutedText,
+                  surface: metadata.surface || metadata.card || Colors.dark.surface,
+                  grid: metadata.grid || metadata.border || Colors.dark.grid,
+                  glow: metadata.glow || metadata.primary || Colors.dark.glow,
               }
           };
       } else if (draculaIds.includes(currentThemeId)) {

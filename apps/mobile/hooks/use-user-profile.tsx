@@ -26,6 +26,14 @@ export interface UserProfile {
     card?: string;
     text?: string;
     border?: string;
+    accent?: string;
+    success?: string;
+    warning?: string;
+    danger?: string;
+    mutedText?: string;
+    surface?: string;
+    grid?: string;
+    glow?: string;
   } | null;
   hearts: number;
   maxHearts: number;

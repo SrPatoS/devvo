@@ -1,5 +1,5 @@
 import * as Device from "expo-device";
-import { Lock, Mail, Rocket } from "lucide-react-native";
+import { Lock, Mail, Rocket, Star } from "lucide-react-native";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTheme } from "expo-router";
@@ -9,11 +9,10 @@ import { Link, useRouter } from "expo-router";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button.component";
+import { AuthLandingBackground } from "@/components/ui/auth-landing-background.component";
 import { ErrorComponent } from "@/components/ui/error";
-import { FloatingBackgroundComponent } from "@/components/ui/floating-background.component";
 import { GoogleButtonComponent } from "@/components/ui/google-button.component";
 import { Input } from "@/components/ui/input.component";
-import { LogoComponent } from "@/components/ui/logo.component";
 import { useLogin } from "@/hooks/use-login";
 import { registerForPushNotificationsAsync } from "@/hooks/use-push-notifications";
 import { useUpdatePushToken } from "@/hooks/use-user-profile";
@@ -73,37 +72,38 @@ export default function LoginScreen() {
   };
 
   return (
-    <FloatingBackgroundComponent>
+    <AuthLandingBackground>
       <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          padding: 16,
-        }}
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ width: "95%" }}>
-          <View style={styles.logoContainer}>
-            <LogoComponent />
-            <Text style={styles.title}>Bem-vindo de volta!</Text>
-            <Text style={styles.subtitle}>
-              Continue sua jornada de aprendizado
+        <View style={styles.container}>
+          <View style={styles.heroSection}>
+            <View style={styles.levelPill}>
+              <Star color="#FACC15" fill="#FACC15" size={14} />
+              <Text style={styles.levelText}>Checkpoint</Text>
+            </View>
+
+            <Text style={styles.brandTitle}>Devvo</Text>
+            <Text style={styles.heroTitle}>Continue sua jornada.</Text>
+            <Text style={styles.heroSubtitle}>
+              Entre para manter seu streak, ganhar XP e seguir evoluindo.
             </Text>
           </View>
 
-          <View style={{ width: "100%", marginBottom: 16 }}>
+          <View style={styles.formPanel}>
             <Controller
               control={control}
               name="email"
               render={({ field: { onChange, value } }) => (
-                <View style={{ marginBottom: 12 }}>
+                <View style={styles.fieldContainer}>
                   <Text style={styles.label}>E-mail</Text>
                   <Input
                     placeholder="seu@email.com"
                     value={value}
                     onChangeText={onChange}
-                    icon={<Mail color={colors.text} size={20} />}
+                    icon={<Mail color={colors.primary} size={20} />}
                     style={{ marginLeft: 8 }}
                   />
                   {errors.email && (
@@ -117,14 +117,14 @@ export default function LoginScreen() {
               control={control}
               name="password"
               render={({ field: { onChange, value } }) => (
-                <View style={{ marginBottom: 12 }}>
+                <View style={styles.fieldContainer}>
                   <Text style={styles.label}>Senha</Text>
                   <Input
                     placeholder="••••••••"
                     secureTextEntry
                     value={value}
                     onChangeText={onChange}
-                    icon={<Lock color={colors.text} size={20} />}
+                    icon={<Lock color={colors.primary} size={20} />}
                     style={{ marginLeft: 8 }}
                   />
                   {errors.password && (
@@ -162,7 +162,7 @@ export default function LoginScreen() {
             <View style={styles.divider} />
           </View>
 
-          <GoogleButtonComponent onSuccess={onSuccessLogin} />
+          <GoogleButtonComponent variant="dark" onSuccess={onSuccessLogin} />
 
           <Text style={styles.loginText}>
             Não tem uma conta?{" "}
@@ -172,7 +172,7 @@ export default function LoginScreen() {
           </Text>
         </View>
       </ScrollView>
-    </FloatingBackgroundComponent>
+    </AuthLandingBackground>
   );
 }
 
@@ -184,23 +184,71 @@ const getStyles = (colors: any) =>
       marginTop: 4,
       marginLeft: 8,
     },
-    logoContainer: { alignItems: "center", marginBottom: 24 },
-    title: {
-      fontSize: 28,
+    scroll: { flex: 1, width: "100%" },
+    scrollContent: {
+      flexGrow: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      paddingHorizontal: 22,
+      paddingVertical: 42,
+    },
+    container: { width: "100%", maxWidth: 420 },
+    heroSection: {
+      alignItems: "center",
+      marginBottom: 26,
+    },
+    levelPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 7,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 999,
+      backgroundColor: String(colors.primary) + "18",
+      borderWidth: 1,
+      borderColor: String(colors.primary) + "55",
+      marginBottom: 18,
+    },
+    levelText: {
+      color: colors.primary,
+      fontSize: 12,
+      fontFamily: "SpaceGroteskBold",
+      textTransform: "uppercase",
+      letterSpacing: 0,
+    },
+    brandTitle: {
+      fontSize: 24,
+      color: colors.text,
+      fontFamily: "SpaceGroteskBold",
+      marginBottom: 8,
+    },
+    heroTitle: {
+      fontSize: 40,
+      lineHeight: 46,
       color: colors.text,
       fontFamily: "SpaceGroteskBold",
       textAlign: "center",
-      marginBottom: 4,
     },
-    subtitle: {
-      fontSize: 14,
+    heroSubtitle: {
+      fontSize: 16,
+      lineHeight: 23,
       color: colors.text,
-      opacity: 0.7,
+      opacity: 0.72,
       textAlign: "center",
-      marginBottom: 16,
+      marginTop: 12,
       fontFamily: "InterRegular",
     },
-    label: { color: colors.text, marginBottom: 4, fontFamily: "InterMedium" },
+    formPanel: {
+      width: "100%",
+      padding: 16,
+      borderRadius: 8,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginBottom: 16,
+    },
+    fieldContainer: { marginBottom: 12 },
+    label: { color: colors.text, marginBottom: 6, fontFamily: "InterMedium" },
     loginButtonText: { color: "white", fontFamily: "SpaceGroteskBold", fontSize: 16 },
     dividerContainer: {
       flexDirection: "row",

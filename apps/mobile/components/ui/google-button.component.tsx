@@ -11,12 +11,13 @@ interface ButtonProps {
   onPress?: () => void;
   onSuccess?: () => void;
   onBeforeSignIn?: () => boolean | Promise<boolean>;
+  variant?: "default" | "dark";
 }
 
 export function GoogleButtonComponent(props: ButtonProps) {
   const { handlerSingIn, isPending } = useGoogleAuth();
   const { colors } = useTheme();
-  const styles = getStyles(colors);
+  const styles = getStyles(colors, props.variant);
   const { showAlert, AlertComponent } = useCustomAlert();
 
   const onGoogleSignIn = async () => {
@@ -57,22 +58,25 @@ export function GoogleButtonComponent(props: ButtonProps) {
   );
 }
 
-const getStyles = (colors: any) =>
-  StyleSheet.create({
+const getStyles = (colors: any, variant: ButtonProps["variant"] = "default") => {
+  const isDark = variant === "dark";
+
+  return StyleSheet.create({
     googleText: {
       color: colors.text,
       fontSize: 16,
     },
     googleButton: {
       backgroundColor: colors.card,
-      borderRadius: 12,
+      borderRadius: isDark ? 8 : 12,
       height: 48,
       justifyContent: "center",
       alignItems: "center",
       flexDirection: "row",
       gap: 8,
       borderWidth: 1,
-      elevation: 1,
+      elevation: isDark ? 0 : 1,
       borderColor: colors.border,
     },
   });
+};
