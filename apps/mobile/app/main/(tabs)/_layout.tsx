@@ -2,7 +2,7 @@ import { useTheme } from "expo-router";
 import { View, Text, TouchableOpacity, LayoutAnimation, UIManager, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Map, Trophy, Users, UserCircle } from "lucide-react-native";
+import { Map, Trophy, UserCircle } from "lucide-react-native";
 import { Tabs } from "expo-router";
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -21,6 +21,10 @@ const customSpring = {
 
 function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: any) {
   const themeColors = colors as any;
+  const visibleRoutes = state.routes.filter(
+    (route: any) => descriptors[route.key]?.options?.href !== null,
+  );
+
   return (
     <View style={{
       position: "absolute",
@@ -32,8 +36,8 @@ function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: 
       height: 64,
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingHorizontal: 12,
+      justifyContent: 'center',
+      paddingHorizontal: 8,
       borderWidth: 1,
       borderColor: themeColors.grid || colors.border,
       shadowColor: "#000",
@@ -42,9 +46,10 @@ function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: 
       shadowRadius: 12,
       elevation: 15,
     }}>
-      {state.routes.map((route: any, index: number) => {
+      {visibleRoutes.map((route: any) => {
         const { options } = descriptors[route.key];
-        const isFocused = state.index === index;
+        const routeIndex = state.routes.findIndex((item: any) => item.key === route.key);
+        const isFocused = state.index === routeIndex;
 
         const onPress = () => {
           LayoutAnimation.configureNext(customSpring);
@@ -64,7 +69,7 @@ function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: 
 
         return (
           <TouchableOpacity
-            key={index}
+            key={route.key}
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
             onPress={onPress}
@@ -73,9 +78,10 @@ function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: 
                flexDirection: 'row',
                alignItems: 'center',
                justifyContent: 'center',
+               flex: 1,
+               height: 46,
                backgroundColor: isFocused ? activeBg : 'transparent',
-               paddingVertical: 10,
-               paddingHorizontal: isFocused ? 20 : 16,
+               paddingHorizontal: 8,
                borderRadius: 8,
             }}
           >
@@ -85,7 +91,7 @@ function CustomTabBar({ state, descriptors, navigation, insets, colors, dark }: 
                 color: colors.primary,
                 marginLeft: 10,
                 fontFamily: 'SpaceGroteskBold',
-                fontSize: 14,
+                fontSize: 13,
               }}>
                 {options.title !== undefined ? options.title : route.name}
               </Text>
@@ -124,15 +130,6 @@ export default function MainLayout() {
             title: "Ranking",
             tabBarIcon: ({ color, size }) => (
               <Trophy color={color} size={size} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="friends"
-          options={{
-            title: "Clã",
-            tabBarIcon: ({ color, size }) => (
-              <Users color={color} size={size} />
             ),
           }}
         />

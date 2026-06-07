@@ -1,6 +1,6 @@
 import React from "react";
 import { useTheme } from "expo-router";
-import { LogOut, Star, Target, TrendingUp, Trophy, Code, History, ChevronRight, Coins } from "lucide-react-native";
+import { Bell, Code, Coins, History, LogOut, Search, Star, Target, TrendingUp, Trophy, Users, ChevronRight } from "lucide-react-native";
 import {
     RefreshControl,
     ScrollView,
@@ -27,6 +27,11 @@ import { useUserProfile } from "@/hooks/use-user-profile";
 import { useReferences } from "@/hooks/use-references";
 import { useImpulse } from "@/hooks/use-impulse";
 import { Flame } from "lucide-react-native";
+import {
+  useFriends,
+  useFriendsRanking,
+  usePendingRequests,
+} from "@/hooks/use-friendship";
 
 // unused width removed
 
@@ -185,6 +190,9 @@ export default function ProfileScreen() {
   const { refetch: refetchStats } = useActivityStats();
   const { data: achievements, refetch: refetchAchievements } = useUserAchievements();
   const { data: references } = useReferences();
+  const { data: friends, refetch: refetchFriends } = useFriends();
+  const { data: pendingRequests, refetch: refetchPendingRequests } = usePendingRequests();
+  const { data: friendsRanking, refetch: refetchFriendsRanking } = useFriendsRanking();
   const { signOut } = useAuth();
 
   const [refreshing, setRefreshing] = React.useState(false);
@@ -195,9 +203,19 @@ export default function ProfileScreen() {
       refetchProfile(),
       refetchStats(),
       refetchAchievements(),
+      refetchFriends(),
+      refetchPendingRequests(),
+      refetchFriendsRanking(),
     ]);
     setRefreshing(false);
-  }, [refetchProfile, refetchStats, refetchAchievements]);
+  }, [
+    refetchProfile,
+    refetchStats,
+    refetchAchievements,
+    refetchFriends,
+    refetchPendingRequests,
+    refetchFriendsRanking,
+  ]);
 
   if (isLoading || !profile) {
     return (
@@ -219,6 +237,7 @@ export default function ProfileScreen() {
 
   const nextLevelXp = profile.nextLevelXp || LEVEL_THRESHOLDS[profile.level] || 100;
   const progressPercent = Math.min(100, (profile.xp / nextLevelXp) * 100);
+  const currentFriendRank = friendsRanking?.find((item) => item.isCurrentUser);
 
   return (
     <AppBackground>
@@ -234,30 +253,32 @@ export default function ProfileScreen() {
         <View style={styles.profileHeader}>
           <GamifiedAvatar
             uri={profile.profilePicture}
-            size={100}
+            size={82}
           />
-          <Text style={styles.name}>{profile.name}</Text>
-          {profile.username && (
-            <Text style={styles.username}>@{profile.username}</Text>
-          )}
+          <View style={styles.profileInfo}>
+            <Text style={styles.name}>{profile.name}</Text>
+            {profile.username && (
+              <Text style={styles.username}>@{profile.username}</Text>
+            )}
 
-          {profile.leagueTitle && (
-            <View style={styles.leagueBadge}>
-              <Trophy size={14} color="#FFD700" />
-              <Text style={styles.leagueText}>{profile.leagueTitle}</Text>
-            </View>
-          )}
+            {profile.leagueTitle && (
+              <View style={styles.leagueBadge}>
+                <Trophy size={14} color="#FFD700" />
+                <Text style={styles.leagueText}>{profile.leagueTitle}</Text>
+              </View>
+            )}
 
-          {profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
-          
+            {profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
+          </View>
           <TouchableOpacity
             style={styles.editButton}
             onPress={() => router.push("/main/edit-profile")}
           >
-            <Text style={styles.editButtonText}>Editar Perfil</Text>
+            <Text style={styles.editButtonText}>Editar</Text>
           </TouchableOpacity>
         </View>
 
+        <Text style={styles.groupTitle}>Resumo</Text>
         <View style={styles.levelContainer}>
             <View style={styles.levelHeader}>
                 <Text style={styles.levelText}>Nível {profile.level}</Text>
@@ -297,12 +318,80 @@ export default function ProfileScreen() {
           />
         </View>
 
+        <Text style={styles.groupTitle}>Social</Text>
+        <View style={styles.section}>
+          <View style={[styles.sectionHeader, { justifyContent: "space-between" }]}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Users color={colors.primary} size={20} />
+              <Text style={styles.sectionTitle}>Amigos</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() =>
+                router.push({ pathname: "/main/friends", params: { tab: "friends" } })
+              }
+            >
+              <Text style={{ color: colors.primary, fontFamily: "SpaceGroteskBold", fontSize: 14 }}>
+                Abrir
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.friendsStatsRow}>
+            <View style={styles.friendsStatBox}>
+              <Text style={styles.friendsStatValue}>{friends?.length || 0}</Text>
+              <Text style={styles.friendsStatLabel}>amigos</Text>
+            </View>
+            <View style={styles.friendsStatBox}>
+              <Text style={styles.friendsStatValue}>{pendingRequests?.length || 0}</Text>
+              <Text style={styles.friendsStatLabel}>convites</Text>
+            </View>
+            <View style={styles.friendsStatBox}>
+              <Text style={styles.friendsStatValue}>
+                {currentFriendRank ? `#${currentFriendRank.rank}` : "--"}
+              </Text>
+              <Text style={styles.friendsStatLabel}>ranking</Text>
+            </View>
+          </View>
+
+          <View style={styles.friendsActionsRow}>
+            <TouchableOpacity
+              style={styles.friendsAction}
+              onPress={() =>
+                router.push({ pathname: "/main/friends", params: { tab: "add" } })
+              }
+            >
+              <Search color={colors.primary} size={18} />
+              <Text style={styles.friendsActionText}>Buscar</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.friendsAction}
+              onPress={() =>
+                router.push({ pathname: "/main/friends", params: { tab: "requests" } })
+              }
+            >
+              <Bell color={colors.primary} size={18} />
+              <Text style={styles.friendsActionText}>Convites</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.friendsAction}
+              onPress={() =>
+                router.push({ pathname: "/main/friends", params: { tab: "ranking" } })
+              }
+            >
+              <Trophy color={colors.primary} size={18} />
+              <Text style={styles.friendsActionText}>Ranking</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <Text style={styles.groupTitle}>Progresso</Text>
         <DailyStreak />
 
         <DailyGoal />
 
         <WeeklyActivity />
 
+        <Text style={styles.groupTitle}>Aprendizado</Text>
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Code color={colors.primary} size={20} />
@@ -337,6 +426,7 @@ export default function ProfileScreen() {
           <ChevronRight color={colors.text} size={20} style={{ marginLeft: "auto" }} />
         </TouchableOpacity>
 
+        <Text style={styles.groupTitle}>Coleção</Text>
         <View style={styles.section}>
             <View style={[styles.sectionHeader, { justifyContent: "space-between" }]}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -365,7 +455,8 @@ export default function ProfileScreen() {
                 </Text>
             )}
         </View>
-        <View style={{ flex: 1, alignItems: "center", marginBottom: 30 }}>
+        <Text style={styles.groupTitle}>Conta</Text>
+        <View style={styles.accountSection}>
           <TouchableOpacity style={styles.logoutButton} onPress={signOut}>
             <LogOut color={colors.text} size={20} style={{ opacity: 0.7 }} />
             <Text style={styles.logoutText}>Sair</Text>
@@ -421,9 +512,14 @@ const getStyles = (colors: any) =>
       fontSize: 16,
     },
     profileHeader: {
+      flexDirection: "row",
       alignItems: "center",
-      paddingVertical: 20,
-      gap: 8,
+      paddingVertical: 18,
+      gap: 14,
+    },
+    profileInfo: {
+      flex: 1,
+      minWidth: 0,
     },
     avatar: {
       width: 100,
@@ -433,6 +529,7 @@ const getStyles = (colors: any) =>
     },
     name: {
       fontSize: 24,
+      lineHeight: 28,
       fontFamily: "SpaceGroteskBold",
       color: colors.text,
     },
@@ -446,16 +543,14 @@ const getStyles = (colors: any) =>
       fontSize: 14,
       color: colors.text,
       opacity: 0.6,
-      textAlign: "center",
       marginTop: 4,
       fontFamily: "InterRegular",
     },
     editButton: {
-      marginTop: 12,
-      paddingHorizontal: 24,
-      paddingVertical: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 9,
       backgroundColor: colors.primary,
-      borderRadius: 20,
+      borderRadius: 8,
     },
     editButtonText: {
       color: "white",
@@ -478,7 +573,7 @@ const getStyles = (colors: any) =>
     statsContainer: {
       flexDirection: "row",
       gap: 12,
-      marginBottom: 20,
+      marginBottom: 16,
     },
     statCard: {
       flex: 1,
@@ -505,6 +600,62 @@ const getStyles = (colors: any) =>
       fontSize: 24,
       fontFamily: "SpaceGroteskBold",
       color: colors.text,
+    },
+    groupTitle: {
+      color: colors.accent || colors.primary,
+      fontSize: 12,
+      fontFamily: "SpaceGroteskBold",
+      textTransform: "uppercase",
+      letterSpacing: 0,
+      marginBottom: 8,
+      marginTop: 4,
+    },
+    friendsStatsRow: {
+      flexDirection: "row",
+      gap: 10,
+      marginBottom: 12,
+    },
+    friendsStatBox: {
+      flex: 1,
+      minHeight: 62,
+      borderRadius: 8,
+      backgroundColor: String(colors.background) + "99",
+      borderWidth: 1,
+      borderColor: colors.grid || colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    friendsStatValue: {
+      color: colors.accent || colors.primary,
+      fontSize: 20,
+      fontFamily: "SpaceGroteskBold",
+    },
+    friendsStatLabel: {
+      color: colors.mutedText || colors.text,
+      fontSize: 11,
+      fontFamily: "InterMedium",
+      marginTop: 2,
+    },
+    friendsActionsRow: {
+      flexDirection: "row",
+      gap: 10,
+    },
+    friendsAction: {
+      flex: 1,
+      minHeight: 48,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.grid || colors.border,
+      backgroundColor: String(colors.primary) + "12",
+      alignItems: "center",
+      justifyContent: "center",
+      flexDirection: "row",
+      gap: 6,
+    },
+    friendsActionText: {
+      color: colors.text,
+      fontSize: 12,
+      fontFamily: "SpaceGroteskBold",
     },
     section: {
       backgroundColor: colors.surface || colors.card,
@@ -645,6 +796,7 @@ const getStyles = (colors: any) =>
       marginTop: 8,
       borderWidth: 1,
       borderColor: "#FFD700",
+      alignSelf: "flex-start",
     },
     leagueText: {
       fontSize: 12,
@@ -694,9 +846,17 @@ const getStyles = (colors: any) =>
         fontFamily: "InterRegular",
     },
     creditsContainer: {
-      marginTop: 30,
+      marginTop: 16,
       alignItems: "center",
       width: "100%",
+    },
+    accountSection: {
+      flex: 1,
+      alignItems: "center",
+      marginBottom: 30,
+      backgroundColor: colors.surface || colors.card,
+      borderRadius: 8,
+      padding: 16,
     },
     creditsText: {
       fontSize: 10,

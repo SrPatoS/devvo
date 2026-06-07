@@ -1,6 +1,6 @@
 import React from "react";
 import { useTheme } from "expo-router";
-import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import { Animated, StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { Flame, Star, Coins, Heart, Plus } from "lucide-react-native";
 import { useRouter } from "expo-router";
 
@@ -16,8 +16,44 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
   const { colors: themeColors } = useTheme();
   const colors = themeColors as any;
   const styles = getStyles(colors);
+  const storePulse = React.useRef(new Animated.Value(0)).current;
 
   const isImpulseActive = impulse?.isStreakActiveToday;
+
+  React.useEffect(() => {
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(storePulse, {
+          toValue: 1,
+          duration: 780,
+          useNativeDriver: true,
+        }),
+        Animated.timing(storePulse, {
+          toValue: 0,
+          duration: 780,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+
+    animation.start();
+    return () => animation.stop();
+  }, [storePulse]);
+
+  const storePulseStyle = {
+    opacity: storePulse.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0.72, 1],
+    }),
+    transform: [
+      {
+        scale: storePulse.interpolate({
+          inputRange: [0, 1],
+          outputRange: [1, 1.12],
+        }),
+      },
+    ],
+  };
 
   return (
     <View style={styles.container}>
@@ -59,12 +95,12 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
             onPress={() => router.push("/main/store")}
             activeOpacity={0.7}
           >
-            <View style={styles.iconBadgeContainer}>
+            <Animated.View style={[styles.iconBadgeContainer, storePulseStyle]}>
               <Heart size={18} color={colors.danger || colors.notification} fill={colors.danger || colors.notification} />
               <View style={[styles.plusBadge, { backgroundColor: colors.danger || colors.notification, borderColor: colors.background }]}>
                 <Plus size={8} color="white" strokeWidth={5} />
               </View>
-            </View>
+            </Animated.View>
             <Text style={[styles.statText, { color: colors.danger || colors.notification }]}>
               {userProfile?.hearts || 0}
             </Text>
@@ -76,12 +112,12 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
             onPress={() => router.push("/main/store")}
             activeOpacity={0.7}
           >
-            <View style={styles.iconBadgeContainer}>
+            <Animated.View style={[styles.iconBadgeContainer, storePulseStyle]}>
               <Coins size={18} color={colors.warning || colors.accent} />
               <View style={[styles.plusBadge, { backgroundColor: colors.warning || colors.accent, borderColor: colors.background }]}>
                 <Plus size={8} color="white" strokeWidth={5} />
               </View>
-            </View>
+            </Animated.View>
             <Text style={[styles.statText, { color: colors.warning || colors.accent }]}>
               {userProfile?.points || 0}
             </Text>
@@ -100,7 +136,7 @@ export const HeaderComponent = ({ leftComponent, hideSubtitle }: { leftComponent
 const getStyles = (colors: Record<string, any>) =>
   StyleSheet.create({
     container: {
-      backgroundColor: colors.background,
+      backgroundColor: "transparent",
       paddingTop: 18,
       paddingBottom: 8,
     },

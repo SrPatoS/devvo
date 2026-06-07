@@ -31,7 +31,7 @@ import { GamifiedAvatar, getAvatarUrl } from "@/components/ui/gamified-avatar.co
 import { AppBackground } from "@/components/ui/app-background.component";
 
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { useCustomAlert } from "@/hooks/use-custom-alert";
 import {
@@ -55,6 +55,7 @@ export default function FriendsScreen() {
   const colors = themeColors as any;
   const styles = getStyles(colors);
   const router = useRouter();
+  const params = useLocalSearchParams<{ tab?: string }>();
   const [activeTab, setActiveTab] = useState<TabType>("friends");
   const [searchQuery, setSearchQuery] = useState("");
   const { showAlert, AlertComponent } = useCustomAlert();
@@ -85,6 +86,18 @@ export default function FriendsScreen() {
   const sendRequestMutation = useSendFriendRequest();
   const acceptRequestMutation = useAcceptRequest();
   const rejectRequestMutation = useRejectRequest();
+
+  useEffect(() => {
+    const nextTab = params.tab as TabType | undefined;
+    if (
+      nextTab === "friends" ||
+      nextTab === "add" ||
+      nextTab === "requests" ||
+      nextTab === "ranking"
+    ) {
+      setActiveTab(nextTab);
+    }
+  }, [params.tab]);
 
   useEffect(() => {
     const allData = [
@@ -178,7 +191,9 @@ export default function FriendsScreen() {
             {item.leagueTitle || "Sem Liga"}
           </Text>
         </View>
-        <ChevronRight size={20} color={colors.text} style={{ opacity: 0.5 }} />
+        <View style={styles.chevronBox}>
+          <ChevronRight size={18} color={colors.primary} />
+        </View>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -222,7 +237,7 @@ export default function FriendsScreen() {
           </View>
         )}
         {item.friendshipStatus === "friends" && (
-          <View style={[styles.statusBadge, { backgroundColor: "#4CAF50" }]}>
+          <View style={[styles.statusBadge, { backgroundColor: colors.success || colors.primary }]}>
             <Text style={styles.statusText}>Amigos</Text>
           </View>
         )}
@@ -294,7 +309,7 @@ export default function FriendsScreen() {
             <Trophy
               size={24}
               color={
-                index === 0 ? "#FFD700" : index === 1 ? "#C0C0C0" : "#CD7F32"
+                index === 0 ? colors.accent || "#FFD700" : index === 1 ? colors.mutedText || "#C0C0C0" : "#CD7F32"
               }
             />
           ) : (
@@ -335,40 +350,42 @@ export default function FriendsScreen() {
     <AppBackground>
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Social</Text>
-        <Text style={styles.headerSubtitle}>Conecte-se com outros devs</Text>
+        <Text style={styles.headerTitle}>Amigos</Text>
+        <Text style={styles.headerSubtitle}>
+          {friends?.length || 0} amigos • {pendingRequests?.length || 0} convites
+        </Text>
       </View>
 
       <View style={styles.tabsContainer}>
         {renderTabButton(
           "friends",
           <Users
-            size={20}
-            color={activeTab === "friends" ? colors.primary : colors.text}
+            size={16}
+            color={activeTab === "friends" ? "#FFFFFF" : colors.mutedText || colors.text}
           />,
           "Amigos",
         )}
         {renderTabButton(
           "add",
           <Search
-            size={20}
-            color={activeTab === "add" ? colors.primary : colors.text}
+            size={16}
+            color={activeTab === "add" ? "#FFFFFF" : colors.mutedText || colors.text}
           />,
           "Buscar",
         )}
         {renderTabButton(
           "requests",
           <Bell
-            size={20}
-            color={activeTab === "requests" ? colors.primary : colors.text}
+            size={16}
+            color={activeTab === "requests" ? "#FFFFFF" : colors.mutedText || colors.text}
           />,
-          "Solicitações",
+          "Convites",
         )}
         {renderTabButton(
           "ranking",
           <Trophy
-            size={20}
-            color={activeTab === "ranking" ? colors.primary : colors.text}
+            size={16}
+            color={activeTab === "ranking" ? "#FFFFFF" : colors.mutedText || colors.text}
           />,
           "Ranking",
         )}
@@ -516,20 +533,23 @@ const getStyles = (colors: any) =>
       padding: 20,
     },
     header: {
-      padding: 20,
-      paddingBottom: 10,
+      marginHorizontal: 16,
+      marginTop: 8,
+      paddingTop: 10,
+      paddingBottom: 8,
     },
     headerTitle: {
-      fontSize: 32,
+      fontSize: 34,
+      lineHeight: 38,
       fontFamily: "SpaceGroteskBold",
       color: colors.text,
-      letterSpacing: -1,
+      letterSpacing: 0,
     },
     headerSubtitle: {
       fontSize: 16,
-      color: colors.text,
-      opacity: 0.7,
-      marginTop: 4,
+      color: colors.mutedText || colors.text,
+      opacity: 0.9,
+      marginTop: 3,
       fontFamily: "InterRegular",
     },
     tabsContainer: {
@@ -538,7 +558,7 @@ const getStyles = (colors: any) =>
       marginHorizontal: 16,
       marginTop: 10,
       borderRadius: 8,
-      padding: 6,
+      padding: 4,
       borderWidth: 1,
       borderColor: colors.grid || colors.border,
     },
@@ -546,33 +566,27 @@ const getStyles = (colors: any) =>
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      paddingVertical: 12,
+      paddingVertical: 9,
       borderRadius: 8,
+      flexDirection: "row",
+      gap: 6,
     },
     activeTabButton: {
-      backgroundColor: colors.card,
-      borderWidth: 1,
-      borderColor: colors.primary,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.15,
-      shadowRadius: 6,
-      elevation: 4,
+      backgroundColor: colors.primary,
     },
     tabLabel: {
-      fontSize: 10,
-      marginTop: 4,
+      fontSize: 11,
       color: colors.text,
-      fontFamily: "InterMedium",
+      fontFamily: "SpaceGroteskBold",
     },
     activeTabLabel: {
-      color: colors.primary,
+      color: "#FFFFFF",
     },
     badge: {
       position: "absolute",
       top: 4,
       right: 12,
-      backgroundColor: "#FF5252",
+      backgroundColor: colors.danger || colors.notification,
       borderRadius: 10,
       minWidth: 18,
       height: 18,
@@ -587,21 +601,23 @@ const getStyles = (colors: any) =>
     },
     content: {
       flex: 1,
-      paddingTop: 16,
+      paddingTop: 8,
     },
     listContent: {
-      padding: 16,
+      paddingHorizontal: 16,
+      paddingTop: 8,
       paddingBottom: 100,
     },
     friendCard: {
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: colors.surface || colors.card,
-      padding: 16,
+      padding: 14,
       borderRadius: 8,
-      marginBottom: 12,
+      marginBottom: 10,
       borderWidth: 1,
       borderColor: colors.grid || colors.border,
+      minHeight: 82,
     },
     avatar: {
       width: 50,
@@ -620,13 +636,13 @@ const getStyles = (colors: any) =>
     },
     friendLevel: {
       fontSize: 14,
-      color: colors.text,
-      opacity: 0.7,
+      color: colors.mutedText || colors.text,
+      opacity: 0.9,
       fontFamily: "InterRegular",
     },
     friendLeague: {
       fontSize: 12,
-      color: colors.primary,
+      color: colors.accent || colors.primary,
       marginTop: 2,
       fontFamily: "InterMedium",
     },
@@ -634,12 +650,22 @@ const getStyles = (colors: any) =>
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: colors.surface || colors.card,
-      margin: 16,
+      marginHorizontal: 16,
+      marginTop: 8,
+      marginBottom: 8,
       paddingHorizontal: 16,
       borderRadius: 8,
       height: 56,
       borderWidth: 1,
       borderColor: colors.grid || colors.border,
+    },
+    chevronBox: {
+      width: 30,
+      height: 30,
+      borderRadius: 8,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: String(colors.primary) + "18",
     },
     searchIcon: {
       marginRight: 10,
@@ -661,7 +687,7 @@ const getStyles = (colors: any) =>
     statusBadge: {
       paddingHorizontal: 10,
       paddingVertical: 4,
-      backgroundColor: "#FFC107",
+      backgroundColor: colors.warning || colors.accent,
       borderRadius: 8,
     },
     statusText: {
@@ -696,26 +722,26 @@ const getStyles = (colors: any) =>
       gap: 6,
     },
     acceptButton: {
-      backgroundColor: "#4CAF50",
+      backgroundColor: colors.success || colors.primary,
     },
     rejectButton: {
       backgroundColor: colors.surface || colors.card,
       borderWidth: 1,
-      borderColor: "#FF5252",
+      borderColor: colors.danger || colors.notification,
     },
     acceptText: {
       color: "white",
       fontFamily: "SpaceGroteskBold",
     },
     rejectText: {
-      color: "#FF5252",
+      color: colors.danger || colors.notification,
       fontFamily: "SpaceGroteskBold",
     },
     rankingCard: {
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: colors.surface || colors.card,
-      padding: 16,
+      padding: 14,
       borderRadius: 8,
       marginBottom: 12,
       borderLeftWidth: 4,
@@ -725,7 +751,7 @@ const getStyles = (colors: any) =>
     },
     currentUserCard: {
       backgroundColor: colors.surface || colors.card,
-      borderLeftColor: colors.primary,
+      borderLeftColor: colors.accent || colors.primary,
       borderColor: colors.primary,
     },
     rankPosition: {
@@ -755,7 +781,7 @@ const getStyles = (colors: any) =>
       width: 80,
       height: 80,
       borderRadius: 40,
-      backgroundColor: colors.card,
+      backgroundColor: colors.surface || colors.card,
       borderWidth: 1,
       borderColor: colors.grid || colors.border,
       alignItems: "center",

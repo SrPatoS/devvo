@@ -1,11 +1,5 @@
 import { useTheme } from "expo-router";
-import {
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  TrendingUp,
-  Trophy,
-} from "lucide-react-native";
+import { AlertTriangle, CheckCircle, Clock, TrendingUp, Trophy, Users } from "lucide-react-native";
 import { useCallback, useState, useEffect } from "react";
 import * as Haptics from "expo-haptics";
 import {
@@ -103,10 +97,10 @@ const RankingStatusBanner = ({ data }: { data: LeaderboardResponse }) => {
 
   const getColors = () => {
     switch (type) {
-      case "success": return { bg: "#2CB67D20", border: "#2CB67D", text: "#2CB67D" };
-      case "warning": return { bg: "#ff950020", border: "#ff9500", text: "#ff9500" };
-      case "danger": return { bg: "#ff5e3a20", border: "#ff5e3a", text: "#ff5e3a" };
-      default: return { bg: colors.card, border: colors.primary, text: colors.text };
+      case "success": return { bg: String(colors.success || colors.primary) + "20", border: colors.success || colors.primary, text: colors.success || colors.primary };
+      case "warning": return { bg: String(colors.warning || colors.accent) + "20", border: colors.warning || colors.accent, text: colors.warning || colors.accent };
+      case "danger": return { bg: String(colors.danger || colors.notification) + "20", border: colors.danger || colors.notification, text: colors.danger || colors.notification };
+      default: return { bg: colors.surface || colors.card, border: colors.primary, text: colors.text };
     }
   };
 
@@ -126,7 +120,8 @@ const RankingStatusBanner = ({ data }: { data: LeaderboardResponse }) => {
 };
 
 const LeagueBanner = ({ league, seasonEndsAt }: { league: string; seasonEndsAt: string; }) => {
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const styles = getStyles(colors);
   const endDate = new Date(seasonEndsAt);
   const now = new Date();
@@ -134,7 +129,7 @@ const LeagueBanner = ({ league, seasonEndsAt }: { league: string; seasonEndsAt: 
   const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
   return (
-    <LinearGradient colors={["#7F5AF0", "#2CB67D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.leagueBanner}>
+    <LinearGradient colors={[String(colors.glow || colors.primary), String(colors.success || colors.primary)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.leagueBanner}>
       <View style={styles.leagueInfo}>
         <Trophy color="white" size={32} />
         <View>
@@ -151,7 +146,8 @@ const LeagueBanner = ({ league, seasonEndsAt }: { league: string; seasonEndsAt: 
 };
 
 const RankingItem = ({ item, isCurrentUser, promotionCutoff, demotionCutoff, onPress }: { item: LeaderboardEntry; isCurrentUser: boolean; promotionCutoff?: number; demotionCutoff?: number; onPress: () => void; }) => {
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const styles = getStyles(colors);
   const isPromoting = Boolean(promotionCutoff && item.rank <= promotionCutoff);
   const isDemoting = Boolean(demotionCutoff && item.rank > demotionCutoff);
@@ -166,20 +162,25 @@ const RankingItem = ({ item, isCurrentUser, promotionCutoff, demotionCutoff, onP
         activeOpacity={0.7}
         style={[styles.rankingItem, isCurrentUser && styles.rankingItemCurrentUser, isPromoting && styles.rankingItemPromoting, isDemoting && styles.rankingItemDemoting]}
       >
-        <Text style={[styles.rankNumber, isCurrentUser && styles.textHighlight]}>{item.rank}</Text>
+        <View style={[styles.rankBadge, isCurrentUser && styles.rankBadgeActive]}>
+          <Text style={[styles.rankNumber, isCurrentUser && styles.textHighlight]}>
+            #{item.rank}
+          </Text>
+        </View>
         <GamifiedAvatar uri={item.profilePicture} size={40} />
         <View style={styles.userInfo}>
           <Text style={[styles.userName, isCurrentUser && styles.textHighlight]}>{item.name}</Text>
           <Text style={styles.userXp}>{item.xp} XP</Text>
         </View>
-        {item.rank <= 3 && <Trophy size={20} color={item.rank === 1 ? "#FFD700" : item.rank === 2 ? "#C0C0C0" : "#CD7F32"} />}
+        {item.rank <= 3 && <Trophy size={20} color={item.rank === 1 ? colors.accent || "#FFD700" : item.rank === 2 ? colors.mutedText || "#C0C0C0" : "#CD7F32"} />}
       </TouchableOpacity>
     </View>
   );
 };
 
 export default function RankingScreen() {
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = themeColors as any;
   const styles = getStyles(colors);
   const router = useRouter();
   const { data: leagueData, refetch: refetchLeague, isLoading: isLoadingLeague } = useLeaderboard();
@@ -214,13 +215,22 @@ export default function RankingScreen() {
 
   const isLoading = rankingMode === "league" ? isLoadingLeague : isLoadingGlobal;
   const currentData = (rankingMode === "league" ? leagueData?.ranking : globalData) || [];
+  const podiumData = currentData.slice(0, 3);
+  const listData = currentData.slice(3);
+
+  const openProfile = (item: any) => {
+    const userId = rankingMode === "league" ? item.userId : item.userId;
+    if (!userId) return;
+    playSound("click");
+    router.push(`/main/friend-profile/${userId}`);
+  };
 
   return (
     <AppBackground>
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
         <FlashList
-          data={currentData as any}
+          data={listData as any}
           keyExtractor={(item: any) => (rankingMode === "league" ? item.rank.toString() : item.userId)}
           renderItem={({ item }) => {
             if (rankingMode === "league") {
@@ -245,8 +255,7 @@ export default function RankingScreen() {
                     promotionCutoff={leagueData?.promotionCutoff}
                     demotionCutoff={leagueData?.demotionCutoff}
                     onPress={() => {
-                        playSound("click");
-                        router.push(`/main/friend-profile/${leagueItem.userId}`);
+                        openProfile(leagueItem);
                     }}
                   />
                 </View>
@@ -258,13 +267,16 @@ export default function RankingScreen() {
                   <TouchableOpacity
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      playSound("click");
-                      router.push(`/main/friend-profile/${globalItem.userId}`);
+                      openProfile(globalItem);
                     }}
                     activeOpacity={0.7}
                     style={[styles.rankingItem, globalItem.isCurrentUser && styles.rankingItemCurrentUser]}
                   >
-                    <Text style={[styles.rankNumber, globalItem.isCurrentUser && styles.textHighlight]}>{globalItem.rank}</Text>
+                    <View style={[styles.rankBadge, globalItem.isCurrentUser && styles.rankBadgeActive]}>
+                      <Text style={[styles.rankNumber, globalItem.isCurrentUser && styles.textHighlight]}>
+                        #{globalItem.rank}
+                      </Text>
+                    </View>
                     <GamifiedAvatar uri={globalItem.profilePicture ?? undefined} size={40} />
                     <View style={styles.userInfo}>
                       <Text style={[styles.userName, globalItem.isCurrentUser && styles.textHighlight]}>{globalItem.name}</Text>
@@ -278,8 +290,11 @@ export default function RankingScreen() {
           }}
           ListHeaderComponent={
             <View style={styles.headerContainer}>
-              <View style={styles.titleRow}>
-                <Text style={styles.title}>Ranking</Text>
+              <View style={styles.topBar}>
+                <View>
+                  <Text style={styles.kicker}>Arena</Text>
+                  <Text style={styles.title}>Ranking</Text>
+                </View>
                 <View style={styles.modeToggle}>
                   <TouchableOpacity 
                     style={[styles.toggleBtn, rankingMode === "league" && styles.toggleBtnActive]}
@@ -289,6 +304,7 @@ export default function RankingScreen() {
                       setRankingMode("league");
                     }}
                   >
+                    <Trophy size={16} color={rankingMode === "league" ? "#FFFFFF" : colors.mutedText || colors.text} />
                     <Text style={[styles.toggleText, rankingMode === "league" && styles.toggleTextActive]}>Liga</Text>
                   </TouchableOpacity>
                   <TouchableOpacity 
@@ -299,10 +315,41 @@ export default function RankingScreen() {
                       setRankingMode("global");
                     }}
                   >
+                    <Users size={16} color={rankingMode === "global" ? "#FFFFFF" : colors.mutedText || colors.text} />
                     <Text style={[styles.toggleText, rankingMode === "global" && styles.toggleTextActive]}>Global</Text>
                   </TouchableOpacity>
                 </View>
               </View>
+              {podiumData.length > 0 && (
+                <View style={styles.podiumRow}>
+                  {podiumData.map((item: any, index) => {
+                    const rank = item.rank ?? index + 1;
+                    const isCurrentUser = Boolean(item.isCurrentUser || rank === leagueData?.userRank);
+                    return (
+                      <TouchableOpacity
+                        key={`${rank}-${item.userId || item.name}`}
+                        activeOpacity={0.75}
+                        onPress={() => openProfile(item)}
+                        style={[
+                          styles.podiumCard,
+                          podiumData.length === 1 && styles.podiumCardSingle,
+                          index === 0 && styles.podiumCardFirst,
+                          isCurrentUser && styles.podiumCardActive,
+                        ]}
+                      >
+                        <Trophy
+                          color={index === 0 ? colors.accent || "#FFD700" : colors.mutedText || colors.text}
+                          size={20}
+                        />
+                        <GamifiedAvatar uri={item.profilePicture ?? undefined} size={index === 0 ? 58 : 48} />
+                        <Text style={styles.podiumRank}>#{rank}</Text>
+                        <Text style={styles.podiumName} numberOfLines={1}>{item.name}</Text>
+                        <Text style={styles.podiumXp}>{item.xp} XP</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
               {rankingMode === "league" && leagueData && (
                 <>
                   <LeagueBanner league={leagueData.league} seasonEndsAt={leagueData.seasonEndsAt} />
@@ -315,13 +362,13 @@ export default function RankingScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
           ListEmptyComponent={
-            isLoading ? <RankingSkeleton /> : (
+            isLoading ? <RankingSkeleton /> : currentData.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <Trophy color={colors.text} size={48} style={{ opacity: 0.3 }} />
                 <Text style={styles.emptyTitle}>{rankingMode === "league" && leagueData?.league === "Sem Liga" ? "Bem-vindo ao Ranking!" : "Nenhum participante encontrado"}</Text>
                 <Text style={styles.emptyText}>{rankingMode === "league" && leagueData?.league === "Sem Liga" ? "Complete algumas lições para entrar em uma liga e competir com outros jogadores!" : "Aguardando sincronização de dados..."}</Text>
               </View>
-            )
+            ) : null
           }
         />
       </View>
@@ -332,39 +379,114 @@ export default function RankingScreen() {
 
 const getStyles = (colors: any) => StyleSheet.create({
   container: { flex: 1, backgroundColor: "transparent" },
-  content: { flex: 1, marginTop: 20 },
-  headerContainer: { marginBottom: 20, gap: 16 },
-  titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  title: { fontSize: 24, fontFamily: "SpaceGroteskBold", color: colors.text },
-  modeToggle: { flexDirection: "row", backgroundColor: colors.surface || colors.card, padding: 4, borderRadius: 8, borderWidth: 1, borderColor: colors.grid || colors.border },
-  toggleBtn: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 8 },
+  content: { flex: 1, marginTop: 8 },
+  headerContainer: { marginBottom: 16, gap: 12 },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingTop: 8,
+  },
+  kicker: {
+    color: colors.accent || colors.primary,
+    fontSize: 12,
+    fontFamily: "SpaceGroteskBold",
+    textTransform: "uppercase",
+    letterSpacing: 0,
+  },
+  title: { fontSize: 34, lineHeight: 38, fontFamily: "SpaceGroteskBold", color: colors.text },
+  modeToggle: { width: 156, flexDirection: "row", backgroundColor: colors.surface || colors.card, padding: 4, borderRadius: 8, borderWidth: 1, borderColor: colors.grid || colors.border },
+  toggleBtn: { flex: 1, flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, paddingVertical: 9, borderRadius: 8 },
   toggleBtnActive: { backgroundColor: colors.primary },
   toggleText: { fontSize: 12, fontFamily: "SpaceGroteskBold", color: colors.text, opacity: 0.6 },
   toggleTextActive: { color: "white", opacity: 1 },
-  leagueBanner: { padding: 20, borderRadius: 8, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  podiumRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "center",
+    gap: 8,
+    minHeight: 174,
+  },
+  podiumCard: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 142,
+    paddingHorizontal: 8,
+    paddingVertical: 12,
+    borderRadius: 8,
+    backgroundColor: colors.surface || colors.card,
+    borderWidth: 1,
+    borderColor: colors.grid || colors.border,
+  },
+  podiumCardSingle: {
+    flex: 0,
+    width: "58%",
+  },
+  podiumCardFirst: {
+    minHeight: 170,
+    borderColor: colors.accent || colors.primary,
+    backgroundColor: colors.surface || colors.card,
+  },
+  podiumCardActive: {
+    borderColor: colors.primary,
+  },
+  podiumRank: {
+    marginTop: 8,
+    color: colors.accent || colors.primary,
+    fontSize: 17,
+    fontFamily: "SpaceGroteskBold",
+  },
+  podiumName: {
+    color: colors.text,
+    fontSize: 13,
+    fontFamily: "SpaceGroteskBold",
+    maxWidth: "100%",
+  },
+  podiumXp: {
+    color: colors.mutedText || colors.text,
+    opacity: 0.8,
+    fontSize: 12,
+    fontFamily: "InterRegular",
+  },
+  leagueBanner: { padding: 12, borderRadius: 8, flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
   leagueInfo: { flexDirection: "row", alignItems: "center", gap: 12 },
   leagueLabel: { color: "rgba(255, 255, 255, 0.8)", fontSize: 12, fontWeight: "600" },
   leagueName: { color: "white", fontSize: 20, fontFamily: "SpaceGroteskBold" },
   seasonInfo: { alignItems: "flex-end", gap: 4 },
   seasonText: { color: "white", fontSize: 12, fontWeight: "600" },
-  statusBanner: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: 8, borderWidth: 1, gap: 12 },
+  statusBanner: { flexDirection: "row", alignItems: "center", padding: 10, borderRadius: 8, borderWidth: 1, gap: 10 },
   statusIconContainer: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
   statusTitle: { fontSize: 14, fontFamily: "SpaceGroteskBold", marginBottom: 2 },
   statusSubtitle: { fontSize: 12, color: colors.text, opacity: 0.8, fontFamily: "InterRegular" },
-  listContent: { paddingHorizontal: 20 },
-  rankingItem: { flexDirection: "row", alignItems: "center", padding: 16, backgroundColor: colors.surface || colors.card, borderRadius: 8, marginBottom: 8, gap: 12, borderWidth: 1, borderColor: colors.grid || colors.border },
+  listContent: { paddingHorizontal: 16 },
+  rankingItem: { flexDirection: "row", alignItems: "center", padding: 14, backgroundColor: colors.surface || colors.card, borderRadius: 8, marginBottom: 10, gap: 12, borderWidth: 1, borderColor: colors.grid || colors.border },
   rankingItemCurrentUser: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.card },
-  rankNumber: { fontSize: 18, fontFamily: "SpaceGroteskBold", color: colors.text, width: 30, textAlign: "center" },
+  rankBadge: {
+    width: 46,
+    height: 38,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: String(colors.accent || colors.primary) + "16",
+    borderWidth: 1,
+    borderColor: String(colors.accent || colors.primary) + "42",
+  },
+  rankBadgeActive: {
+    backgroundColor: String(colors.primary) + "22",
+    borderColor: colors.primary,
+  },
+  rankNumber: { fontSize: 14, fontFamily: "SpaceGroteskBold", color: colors.accent || colors.text, textAlign: "center" },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.border },
   userInfo: { flex: 1 },
   userName: { fontSize: 16, fontFamily: "InterMedium", color: colors.text },
-  userXp: { fontSize: 14, color: colors.text, opacity: 0.7, fontFamily: "InterRegular" },
+  userXp: { fontSize: 13, color: colors.mutedText || colors.text, opacity: 0.9, fontFamily: "InterRegular" },
   textHighlight: { color: colors.primary },
-  rankingItemPromoting: { borderLeftWidth: 4, borderLeftColor: "#2CB67D" },
-  rankingItemDemoting: { borderLeftWidth: 4, borderLeftColor: "#ff5e3a" },
+  rankingItemPromoting: { borderLeftWidth: 4, borderLeftColor: colors.success || colors.primary },
+  rankingItemDemoting: { borderLeftWidth: 4, borderLeftColor: colors.danger || colors.notification },
   zoneDivider: { flexDirection: "row", alignItems: "center", gap: 8, marginVertical: 8, paddingHorizontal: 4 },
-  zoneText: { fontSize: 12, fontFamily: "SpaceGroteskBold", color: "#2CB67D", textTransform: "uppercase" },
-  zoneLine: { flex: 1, height: 1, backgroundColor: "#2CB67D", opacity: 0.5 },
+  zoneText: { fontSize: 12, fontFamily: "SpaceGroteskBold", color: colors.success || colors.primary, textTransform: "uppercase" },
+  zoneLine: { flex: 1, height: 1, backgroundColor: colors.success || colors.primary, opacity: 0.5 },
   emptyContainer: { padding: 40, alignItems: "center", gap: 12 },
   emptyTitle: { color: colors.text, fontSize: 18, fontFamily: "SpaceGroteskBold", textAlign: "center", marginTop: 16 },
   emptyText: { color: colors.text, opacity: 0.5, textAlign: "center", fontSize: 14, fontFamily: "InterRegular" },

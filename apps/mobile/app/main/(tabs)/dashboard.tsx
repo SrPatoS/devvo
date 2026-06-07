@@ -240,6 +240,16 @@ export default function Modules() {
     activeLanguageId as string,
   );
 
+  const activeDifficultyId =
+    unitList?.[0]?.difficultyLevel || userProfile?.difficultyLevel;
+  const activeDifficulty = useMemo(
+    () =>
+      references?.difficulties.find(
+        (difficulty) => difficulty.id === activeDifficultyId,
+      ),
+    [references, activeDifficultyId],
+  );
+
   useEffect(() => {
     if (!showTrackList) {
       setHasScrolledPath(false);
@@ -521,6 +531,53 @@ export default function Modules() {
     );
   };
 
+  const renderDifficultyNotice = () => {
+    if (!activeDifficultyId || activeDifficultyId === "BEGINNER") return null;
+
+    const difficultyColor = activeDifficulty?.color || colors.primary;
+    const difficultyTitle = activeDifficulty?.title || "novo nível";
+
+    return (
+      <View
+        style={[
+          styles.difficultyNotice,
+          {
+            borderColor: difficultyColor + "66",
+            backgroundColor: difficultyColor + "14",
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.difficultyIcon,
+            { backgroundColor: difficultyColor + "22" },
+          ]}
+        >
+          <IconComponent
+            icon={activeDifficulty?.icon || "Trophy"}
+            size={22}
+            color={difficultyColor}
+          />
+        </View>
+        <View style={styles.difficultyContent}>
+          <Text style={styles.difficultyTitle}>
+            Módulos de {difficultyTitle}
+          </Text>
+          <Text style={styles.difficultyText}>
+            Sua trilha agora mostra os conteúdos dessa dificuldade.
+          </Text>
+        </View>
+      </View>
+    );
+  };
+
+  const renderListHeader = () => (
+    <>
+      {renderDifficultyNotice()}
+      {renderHomeBanner()}
+    </>
+  );
+
   if (showTrackList || userTracks.length === 0) {
     return (
       <AppBackground>
@@ -567,11 +624,9 @@ export default function Modules() {
     <SafeAreaView style={{ flex: 1, backgroundColor: "transparent" }}>
       <View
         style={{
-          backgroundColor: String(colors.background) + "F2",
+          backgroundColor: "transparent",
           zIndex: 10,
           paddingBottom: 10,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.grid || colors.border,
         }}
       >
         <View style={{ paddingHorizontal: 20 }}>
@@ -627,7 +682,7 @@ export default function Modules() {
         keyExtractor={(item) => item.id}
         onScroll={handleScroll}
         scrollEventThrottle={16}
-        ListHeaderComponent={renderHomeBanner}
+        ListHeaderComponent={renderListHeader}
         ListFooterComponent={<View style={{ height: 120 }} />}
         contentContainerStyle={[
           styles.listContent,
@@ -893,5 +948,38 @@ const getStyles = (colors: Record<string, any>) =>
     claimButtonText: {
       fontSize: 13,
       fontFamily: "SpaceGroteskBold",
+    },
+    difficultyNotice: {
+      borderRadius: 8,
+      borderWidth: 1,
+      padding: 14,
+      marginTop: 8,
+      marginBottom: 14,
+      flexDirection: "row",
+      gap: 12,
+      alignItems: "center",
+    },
+    difficultyIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: 8,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    difficultyContent: {
+      flex: 1,
+      minWidth: 0,
+    },
+    difficultyTitle: {
+      color: colors.text,
+      fontSize: 15,
+      fontFamily: "SpaceGroteskBold",
+      marginBottom: 3,
+    },
+    difficultyText: {
+      color: colors.mutedText || colors.text,
+      fontSize: 12,
+      lineHeight: 17,
+      fontFamily: "InterMedium",
     },
   });

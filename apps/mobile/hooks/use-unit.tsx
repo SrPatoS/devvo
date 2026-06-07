@@ -16,6 +16,7 @@ export interface Unit {
   description: string;
   language: string;
   languageId: string;
+  difficultyLevel?: string;
 }
 
 export function useUnit(language?: string) {
