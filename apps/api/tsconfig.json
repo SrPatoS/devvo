@@ -7,7 +7,6 @@
     "module": "Preserve",
     "moduleDetection": "force",
     "jsx": "react-jsx",
-    "allowJs": true,
     "noUnusedLocals": true,
     "noUnusedParameters": false,
     "moduleResolution": "bundler",
@@ -20,5 +19,23 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": false
-  }
+  },
+  "include": [
+    "global.d.ts",
+    "src/*.ts",
+    "src/application/**/*.ts",
+    "src/modules/**/*.ts",
+    "src/providers/**/*.ts",
+    "src/queues/**/*.ts",
+    "src/scheduled/**/*.ts",
+    "src/types/**/*.ts"
+  ],
+  "exclude": [
+    "build",
+    "node_modules",
+    "src/**/*.test.ts",
+    "src/scripts/**",
+    "src/seeds/**",
+    "src/test/**"
+  ]
 }
