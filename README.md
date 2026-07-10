@@ -50,7 +50,7 @@ Abaixo o acompanhamento do cronograma e avaliação acadêmica:
 | Etapa | Status | Nota |
 | :--- | :--- | :---: |
 | **Pré-Projeto** | Concluído e Aprovado | **10,0** |
-| **TCC Final** | Em Desenvolvimento | - |
+| **TCC Final** | Concluído e Aprovado | **10,0** |
 
 Do ponto de vista tecnológico, a plataforma segue em desenvolvimento ativo, focada no nível de detalhes de interface e arquitetura escalável.
 
