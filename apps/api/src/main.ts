@@ -12,7 +12,7 @@ import { rateLimitMiddleware } from "./application/middlewares/rate-limit.middle
 import { providers } from "./providers/provider.ts";
 import { route } from "./route.ts";
 
-const main = async () => {
+export const createApp = async () => {
   z.config(pt());
   const server = new Hono();
 
@@ -86,9 +86,11 @@ const main = async () => {
   return server;
 };
 
-Bun.serve({
-  port: environment.port,
-  hostname: environment.host,
-  fetch: (await main()).fetch,
-  idleTimeout: environment.bunIdleTimeout,
-});
+if (import.meta.main) {
+  Bun.serve({
+    port: environment.port,
+    hostname: environment.host,
+    fetch: (await createApp()).fetch,
+    idleTimeout: environment.bunIdleTimeout,
+  });
+}

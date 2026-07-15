@@ -19,7 +19,7 @@
   },
   "scripts": {
     "dev": "bun run --env-file=.env.develop --watch src/main.ts",
-    "test": "bun run --env-file=.env.test --watch src/main.ts",
+    "test:server": "bun run --env-file=.env.test --watch src/main.ts",
     "database": "docker compose -f docker-database.yml up -d",
     "cache": "docker compose -f docker-cache.yml up -d",
     "queue": "docker compose -f docker-queue.yml up -d",
@@ -44,7 +44,8 @@
     "benchmark": "locust -f locustfile.py",
     "deploy": "docker compose --env-file=.env.prod -f docker-compose.infra.yml up -d --build",
     "up:monitoring": "docker compose --env-file=.env.prod -f docker-compose.monitoring.yml up -d --force-recreate --build",
-    "test:integration": "bun --env-file=.env.test test",
+    "test": "bun --env-file=.env.test test src/tests",
+    "test:integration": "bun --env-file=.env.test test src/tests",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

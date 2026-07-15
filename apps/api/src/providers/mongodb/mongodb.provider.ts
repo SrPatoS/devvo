@@ -37,5 +37,6 @@ export class MongodbProvider implements IProvider {
     await mongoose.disconnect().then(() => {
       logger.info("Disconnected from MongoDB");
     });
+    await this.memoryServer?.stop();
   }
 }
