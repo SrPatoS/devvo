@@ -1,8 +1,8 @@
-import { MongodbProvider } from "../providers/mongodb/mongodb.provider.ts";
-import { LeagueSeasonModuleModel } from "../modules/league-season-module/league-season-module.schema.ts";
-import { LeagueSeasonStartUseCase } from "../modules/league-season-module/use-cases/league-season-start.usecase.ts";
-import { UserModuleModel } from "../modules/user-module/user-module.schema.ts";
-import { LeagueBucketJoinUseCase } from "../modules/league-bucket-module/use-cases/league-bucket-join.usecase.ts";
+import { LeagueBucketJoinUseCase } from "../modules/league-bucket-module/use-cases/league-bucket-join.usecase";
+import { LeagueSeasonModuleModel } from "../modules/league-season-module/league-season-module.schema";
+import { LeagueSeasonStartUseCase } from "../modules/league-season-module/use-cases/league-season-start.usecase";
+import { UserModuleModel } from "../modules/user-module/user-module.schema";
+import { MongodbProvider } from "../providers/mongodb/mongodb.provider";
 
 export async function seasonSeed() {
   console.log("Connecting to DB...");
@@ -33,7 +33,6 @@ export async function seasonSeed() {
       if (count % 100 === 0) console.log(`Processed ${count} users...`);
     }
     console.log(`Finished processing ${count} users.`);
-
   } catch (e) {
     console.error("Error running seed:", e);
   } finally {

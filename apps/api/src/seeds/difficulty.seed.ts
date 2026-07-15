@@ -1,4 +1,4 @@
-import { DifficultyModuleModel } from "../modules/difficulty-module/difficulty-module.schema.ts";
+import { DifficultyModuleModel } from "../modules/difficulty-module/difficulty-module.schema";
 
 export async function difficultySeed() {
   const difficulties = [

@@ -1,4 +1,4 @@
-import { UserLevelModuleModel } from "../modules/user-level-module/user-level-module.schema.ts";
+import { UserLevelModuleModel } from "../modules/user-level-module/user-level-module.schema";
 
 export async function userLevelSeed() {
   const levels = [

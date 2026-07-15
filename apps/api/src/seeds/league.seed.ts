@@ -1,7 +1,7 @@
 import {
   type UserLeagueModule,
   UserLeagueModuleModel,
-} from "../modules/user-league-module/user-league-module.schema.ts";
+} from "../modules/user-league-module/user-league-module.schema";
 
 export async function leagueSeed() {
   const userLeagueList: UserLeagueModule[] = [

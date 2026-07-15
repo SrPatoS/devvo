@@ -1,4 +1,4 @@
-import { LanguageModuleModel } from "../modules/language-module/language-module.schema.ts";
+import { LanguageModuleModel } from "../modules/language-module/language-module.schema";
 
 export async function languageSeed() {
   const languages = [

@@ -1,4 +1,4 @@
-import { PrivacyTermsModel } from "../modules/privacy-terms/privacy-terms.schema.ts";
+import { PrivacyTermsModel } from "../modules/privacy-terms/privacy-terms.schema";
 
 export async function privacyTermsSeed() {
   console.log("🔒 Seeding privacy terms...");
@@ -12,7 +12,7 @@ export async function privacyTermsSeed() {
 
   const content = `# Política de Privacidade
 
-**Última atualização:** ${new Date().toLocaleDateString('pt-BR')}
+**Última atualização:** ${new Date().toLocaleDateString("pt-BR")}
 
 ## 1. Coleta de Informações
 

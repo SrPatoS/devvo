@@ -1,13 +1,14 @@
 import {
   StoreItemType,
   StoreModuleModel,
-} from "../modules/store-module/store-module.schema.ts";
+} from "../modules/store-module/store-module.schema";
 
 export const storeThemeItems = [
   {
     _id: "019cdb06-dde2-704e-9a4a-a41eb734d22d",
     title: "Tema Dracula",
-    description: "O tema clássico para os amantes do dark mode e cores vibrantes.",
+    description:
+      "O tema clássico para os amantes do dark mode e cores vibrantes.",
     price: 20,
     type: StoreItemType.THEME,
     icon: "palette",
@@ -110,7 +111,7 @@ export async function storeThemeMetadataSeed() {
         $set: themeData,
         $setOnInsert: { _id },
       },
-      { upsert: true, new: true },
+      { upsert: true, new: true }
     );
     console.log(`✅ Theme seeded: ${item.title}`);
   }

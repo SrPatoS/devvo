@@ -2,7 +2,7 @@ import {
   AchievementModuleModel,
   AchievementCategory,
   AchievementTier,
-} from "../modules/achievement-module/achievement-module.schema.ts";
+} from "../modules/achievement-module/achievement-module.schema";
 
 export async function achievementSeed() {
   console.log("🏆 Starting achievement seed...");
