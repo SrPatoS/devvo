@@ -1,4 +1,4 @@
-import { Schema, type SchemaDefinition } from "mongoose";
+import type { SchemaDefinition } from "mongoose";
 import { applicationModel } from "../../application/model/application.model.ts";
 
 const errorReportModuleSchema: SchemaDefinition = {

@@ -21,7 +21,7 @@ export class LeagueBucketAddXpUseCase {
     // Update user XP in the bucket
     await LeagueBucketModuleModel.updateOne(
       {
-        seasonId: activeSeason._id,
+        seasonId: activeSeason._id.toString(),
         "users.userId": userId,
       },
       {

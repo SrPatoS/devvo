@@ -32,7 +32,7 @@ export class LeagueBucketGetLeaderboardUseCase {
     }
 
     const bucket = await LeagueBucketModuleModel.findOne({
-      seasonId: activeSeason._id,
+      seasonId: activeSeason._id.toString(),
       "users.userId": userId,
     });
 

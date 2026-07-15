@@ -1,7 +1,6 @@
 import { DragonflyDbProvider } from "./dragonflydb/dragonflydb.provider.ts";
 import { MongodbProvider } from "./mongodb/mongodb.provider.ts";
 import { RabbitmqProvider } from "./rabbitmq/rabbitmq.provider.ts";
-import { environment } from "../environment.ts";
 
 export interface IProvider {
   awake: () => Promise<void> | void;

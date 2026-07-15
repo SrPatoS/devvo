@@ -1,7 +1,6 @@
 import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
 import { UserAchievementsModuleCache } from "../user-achievements-module.cache.ts";
 import { UserAchievementsModuleModel } from "../user-achievements-module.schema.ts";
-import { AchievementModuleModel } from "../../achievement-module/achievement-module.schema.ts";
 
 export class UserAchievementsGetByUserUseCase {
   private readonly userAchievementsModuleCache: UserAchievementsModuleCache;

@@ -26,7 +26,7 @@ export class LeagueSeasonCloseUseCase {
     // 4. Process all buckets for this season
     // We can do this in batches if there are many buckets, but for now we'll iterate cursor
     const cursor = LeagueBucketModuleModel.find({
-      seasonId: activeSeason._id,
+      seasonId: activeSeason._id.toString(),
       isProcessed: false,
     }).cursor();
 

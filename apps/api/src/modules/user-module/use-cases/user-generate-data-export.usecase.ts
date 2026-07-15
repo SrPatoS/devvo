@@ -11,7 +11,7 @@ export class UserGenerateDataExportUseCase {
     }
 
     const achievementsString = achievements
-      .map((a) => `${a.name} (${a.date.toISOString().split("T")[0]})`)
+      .map((a) => `${a.achievementId} (${a.date.toISOString().split("T")[0]})`)
       .join("; ");
 
     const header =

@@ -1,6 +1,5 @@
-import { AchievementModuleModel, AchievementCategory } from "../../achievement-module/achievement-module.schema.ts";
+import { AchievementModuleModel } from "../../achievement-module/achievement-module.schema.ts";
 import { UserAchievementsModuleModel } from "../user-achievements-module.schema.ts";
-import { UnitModuleModel } from "../../unit-module/unit-module.schema.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
 import { HashHelper } from "../../../application/helper/hash.helper.ts";
 import { logger } from "../../../logger.ts";

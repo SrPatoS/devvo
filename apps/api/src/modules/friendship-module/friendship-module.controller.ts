@@ -20,7 +20,7 @@ export class FriendshipModuleController {
 
   async acceptRequest(context: Context) {
     const userId = context.get("userId") as string;
-    const friendshipId = context.req.param("id");
+    const friendshipId = context.req.param("id") ?? "";
     const useCase = new FriendshipAcceptRequestUseCase();
     const result = await useCase.handle(userId, friendshipId);
     return context.json({ success: true, message: result.message });
@@ -28,7 +28,7 @@ export class FriendshipModuleController {
 
   async rejectRequest(context: Context) {
     const userId = context.get("userId") as string;
-    const friendshipId = context.req.param("id");
+    const friendshipId = context.req.param("id") ?? "";
     const useCase = new FriendshipRejectRequestUseCase();
     const result = await useCase.handle(userId, friendshipId);
     return context.json({ success: true, message: result.message });
@@ -65,7 +65,7 @@ export class FriendshipModuleController {
 
   async getFriendProfile(context: Context) {
     const userId = context.get("userId") as string;
-    const friendId = context.req.param("friendId");
+    const friendId = context.req.param("friendId") ?? "";
     const useCase = new FriendshipGetFriendProfileUseCase();
     const result = await useCase.handle(userId, friendId);
     return context.json({ success: true, data: result });
@@ -73,7 +73,7 @@ export class FriendshipModuleController {
 
   async remove(context: Context) {
     const userId = context.get("userId") as string;
-    const friendId = context.req.param("friendId");
+    const friendId = context.req.param("friendId") ?? "";
     const useCase = new FriendshipRemoveUseCase();
     const result = await useCase.handle(userId, friendId);
     return context.json({ success: true, message: result.message });

@@ -7,21 +7,21 @@ export class UnitModuleController {
   async read(context: Context) {
     const useCase = new UnitModuleReadUseCase();
     const userId = context.get("userId") as string;
-    const language = context.req.query("language");
+    const language = context.req.query("language") ?? "";
     const result = await useCase.handle(userId, language);
     return context.json(result);
   }
 
   async getLessonByUnit(context: Context) {
     const useCase = new UnitModuleGetLessonUseCase();
-    const unitId = context.req.param("id");
+    const unitId = context.req.param("id") ?? "";
     const result = await useCase.handle(unitId);
     return context.json(result);
   }
 
   async getPracticeByUnit(context: Context) {
     const useCase = new UnitModuleGetPracticeUseCase();
-    const unitId = context.req.param("id");
+    const unitId = context.req.param("id") ?? "";
     const result = await useCase.handle(unitId);
     return context.json(result);
   }

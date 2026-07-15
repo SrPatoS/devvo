@@ -25,7 +25,7 @@ export class LeagueBucketJoinUseCase {
 
     // 2. Check if user is already in a bucket for this season
     const existingBucket = await LeagueBucketModuleModel.findOne({
-      seasonId: activeSeason._id,
+      seasonId: activeSeason._id.toString(),
       "users.userId": userId,
     });
 
@@ -69,7 +69,7 @@ export class LeagueBucketJoinUseCase {
 
     // First, try to find a bucket that has users (not empty) and has space
     let bucket = await LeagueBucketModuleModel.findOne({
-      seasonId: activeSeason._id,
+      seasonId: activeSeason._id.toString(),
       leagueId: leagueId,
       $expr: {
         $and: [
@@ -82,7 +82,7 @@ export class LeagueBucketJoinUseCase {
     // If no non-empty bucket found, try to find any bucket with space (including empty ones)
     if (!bucket) {
       bucket = await LeagueBucketModuleModel.findOne({
-        seasonId: activeSeason._id,
+        seasonId: activeSeason._id.toString(),
         leagueId: leagueId,
         $expr: { $lt: [{ $size: "$users" }, bucketSize] },
       });
@@ -91,7 +91,7 @@ export class LeagueBucketJoinUseCase {
     // Only create a new bucket if all existing buckets are full
     if (!bucket) {
       bucket = await LeagueBucketModuleModel.create({
-        seasonId: activeSeason._id,
+        seasonId: activeSeason._id.toString(),
         leagueId: leagueId,
         users: [],
         isProcessed: false,

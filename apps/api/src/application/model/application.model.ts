@@ -22,10 +22,10 @@ export const applicationModel = <T>(
     hash: { type: String, required: true, unique: true },
   };
 
-  const finalSchema = new Schema(
-    { ...baseProperties, ...schema, ...(hash ? hashProperty : {}) },
+  const finalSchema = new Schema<T>(
+    { ...baseProperties, ...schema, ...(hash ? hashProperty : {}) } as SchemaDefinition<T>,
     { timestamps: true, versionKey: false }
   );
 
-  return model<BaseProperties & T>(collection, finalSchema, collection);
+  return model<T>(collection, finalSchema, collection);
 };

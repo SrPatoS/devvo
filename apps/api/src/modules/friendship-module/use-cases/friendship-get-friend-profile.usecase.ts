@@ -1,7 +1,7 @@
 import { FriendshipModuleModel, FriendshipStatus } from "../friendship-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
-import { BadRequestError, NotFoundError } from "../../../application/error/application.error.ts";
+import { NotFoundError } from "../../../application/error/application.error.ts";
 import { QueryHelper } from "../../../application/helper/query.helper.ts";
 
 export class FriendshipGetFriendProfileUseCase {

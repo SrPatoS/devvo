@@ -79,7 +79,7 @@ export class UserUpdateProfileUseCase {
           // Update user data in their bucket
           await LeagueBucketModuleModel.updateOne(
             {
-              seasonId: activeSeason._id,
+              seasonId: activeSeason._id.toString(),
               "users.userId": userId,
             },
             {
