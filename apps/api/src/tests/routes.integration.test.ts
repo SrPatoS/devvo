@@ -52,7 +52,7 @@ describe("active API routes", () => {
     refreshToken = signupBody.data.refreshToken;
 
     const profile = await authenticatedRequest("/user/profile");
-    userId = ((await profile.json()) as any).data._id;
+    userId = ((await profile.json()) as any).data.id;
   });
 
   afterAll(async () => {
