@@ -87,7 +87,6 @@ export class RabbitmqProvider implements IProvider {
   }
 
   static async addQueue(queueName: QueueName, payload: any) {
-    if (environment.isTest) return;
     if (!RabbitmqProvider.instance) {
       logger.error("RabbitMQ instance empty.");
     }

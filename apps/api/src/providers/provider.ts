@@ -8,6 +8,8 @@ export interface IProvider {
   destroy: () => Promise<void> | void;
 }
 
-export const providers: IProvider[] = environment.isTest
-  ? [new MongodbProvider()]
-  : [new DragonflyDbProvider(), new MongodbProvider(), new RabbitmqProvider()];
+export const providers: IProvider[] = [
+  new DragonflyDbProvider(),
+  new MongodbProvider(),
+  new RabbitmqProvider(),
+];
