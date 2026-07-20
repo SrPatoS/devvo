@@ -852,14 +852,243 @@ export async function seedMockModules() {
     },
   ];
 
+  // ── EXPANSÃO DA JORNADA ────────────────────────────────────────────────
+  // Cada nível passa a ter 18 unidades. Os novos blocos fecham lacunas da
+  // sequência original e preparam explicitamente a transição para o próximo
+  // nível — uma jornada longa, mas com passos pequenos, como no Duolingo.
+  const expansionData = [
+    // ── INICIANTE: escrever e depurar pequenos programas ──
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d31",
+      title: "Console e DevTools",
+      icon: "Terminal",
+      description: "Enxergando o que seu código está fazendo",
+      difficultyLevel: "BEGINNER",
+      lesson: { title: "Seu Laboratório no Navegador", practiceXP: 20, practiceExercises: 2 },
+      practice: { title: "Investigando o Código", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual comando imprime um valor no console?", options: ["console.log()", "print()", "log.console()", "debug()"], correctAnswer: 0, explanation: "console.log() é a forma padrão de inspecionar valores no console.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d32",
+      title: "Template Literals",
+      icon: "Quote",
+      description: "Montando textos com variáveis",
+      difficultyLevel: "BEGINNER",
+      lesson: { title: "Strings Dinâmicas", practiceXP: 20, practiceExercises: 2 },
+      practice: { title: "Mensagens Dinâmicas", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual caractere delimita um template literal?", options: ["`", "'", "\"", "#"], correctAnswer: 0, explanation: "Template literals usam crases e permitem interpolar valores com ${...}.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d33",
+      title: "Métodos de String",
+      icon: "Type",
+      description: "Limpando e transformando textos",
+      difficultyLevel: "BEGINNER",
+      lesson: { title: "Texto que Trabalha", practiceXP: 20, practiceExercises: 2 },
+      practice: { title: "Tratando Texto", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual método remove espaços do começo e fim de uma string?", options: ["trim()", "clean()", "strip()", "slice()"], correctAnswer: 0, explanation: "trim() remove espaços nas extremidades da string.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d34",
+      title: "Arrays na Prática",
+      icon: "ListPlus",
+      description: "Adicionar, remover e localizar itens",
+      difficultyLevel: "BEGINNER",
+      lesson: { title: "Coleções Mutáveis", practiceXP: 25, practiceExercises: 2 },
+      practice: { title: "Manipulando Listas", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual método remove o último item de um array?", options: ["pop()", "push()", "shift()", "unshift()"], correctAnswer: 0, explanation: "pop() remove e retorna o último elemento.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d35",
+      title: "Objetos na Prática",
+      icon: "Boxes",
+      description: "Lendo e atualizando dados estruturados",
+      difficultyLevel: "BEGINNER",
+      lesson: { title: "Dados com Nome", practiceXP: 25, practiceExercises: 2 },
+      practice: { title: "Atualizando Objetos", questions: [{ type: QuestionType.TRUE_FALSE, question: "Podemos adicionar uma propriedade com objeto.novaChave = valor.", options: ["Verdadeiro", "Falso"], correctAnswer: 0, explanation: "Objetos JavaScript podem ganhar propriedades dinamicamente.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d36",
+      title: "JSON e Dados",
+      icon: "Braces",
+      description: "Convertendo dados para trocar com APIs",
+      difficultyLevel: "BEGINNER",
+      lesson: { title: "O Formato da Web", practiceXP: 25, practiceExercises: 2 },
+      practice: { title: "Convertendo JSON", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual função converte texto JSON em objeto JavaScript?", options: ["JSON.parse()", "JSON.stringify()", "JSON.object()", "parseJSON()"], correctAnswer: 0, explanation: "JSON.parse() lê uma string JSON e devolve seu valor JavaScript.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d37",
+      title: "DOM: Selecionando Elementos",
+      icon: "MousePointer2",
+      description: "Conectando JavaScript à página",
+      difficultyLevel: "BEGINNER",
+      lesson: { title: "Encontrando Elementos", practiceXP: 30, practiceExercises: 2 },
+      practice: { title: "Primeiro Contato com o DOM", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual método seleciona o primeiro elemento que corresponde a um seletor CSS?", options: ["document.querySelector()", "document.getAll()", "window.select()", "document.find()"], correctAnswer: 0, explanation: "document.querySelector() retorna o primeiro elemento correspondente.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d38",
+      title: "Projeto: Lista de Tarefas",
+      icon: "ClipboardCheck",
+      description: "Juntando lógica, listas e DOM",
+      difficultyLevel: "BEGINNER",
+      lesson: { title: "Seu Primeiro Mini Projeto", practiceXP: 40, practiceExercises: 3 },
+      practice: { title: "Revisão Iniciante", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Para alterar o texto visível de um elemento usamos, normalmente:", options: ["textContent", "textValue", "innerValue", "setText"], correctAnswer: 0, explanation: "textContent atualiza o conteúdo textual de um elemento.", order: 1 }] },
+    },
+
+    // ── INTERMEDIÁRIO: dados, browser e integração ──
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d39",
+      title: "Métodos de Array: Reduce",
+      icon: "Sigma",
+      description: "Resumindo uma coleção em um resultado",
+      difficultyLevel: "INTERMEDIATE",
+      lesson: { title: "Acumulando Valores", practiceXP: 35, practiceExercises: 2 },
+      practice: { title: "Reduzindo Listas", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "O reduce recebe um acumulador e, normalmente, um:", options: ["item atual", "novo array", "DOM node", "arquivo"], correctAnswer: 0, explanation: "O callback de reduce trabalha com o acumulador e o item atual.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d40",
+      title: "Find, Some e Every",
+      icon: "SearchCheck",
+      description: "Fazendo perguntas para suas coleções",
+      difficultyLevel: "INTERMEDIATE",
+      lesson: { title: "Encontrar e Validar", practiceXP: 35, practiceExercises: 2 },
+      practice: { title: "Consultas em Arrays", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual método retorna true se pelo menos um item atende à condição?", options: ["some()", "every()", "find()", "filter()"], correctAnswer: 0, explanation: "some() verifica se existe ao menos um item compatível.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d41",
+      title: "Eventos no DOM",
+      icon: "MousePointerClick",
+      description: "Respondendo às ações da pessoa usuária",
+      difficultyLevel: "INTERMEDIATE",
+      lesson: { title: "Interfaces que Reagem", practiceXP: 40, practiceExercises: 2 },
+      practice: { title: "Eventos", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual método registra uma função para um clique?", options: ["addEventListener()", "onClick()", "watch()", "subscribe()"], correctAnswer: 0, explanation: "addEventListener('click', callback) registra o manipulador do evento.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d42",
+      title: "Formulários e Validação",
+      icon: "ClipboardList",
+      description: "Coletando entradas com segurança",
+      difficultyLevel: "INTERMEDIATE",
+      lesson: { title: "Dados que Fazem Sentido", practiceXP: 40, practiceExercises: 2 },
+      practice: { title: "Validando Entradas", questions: [{ type: QuestionType.TRUE_FALSE, question: "preventDefault() pode impedir que um formulário recarregue a página ao enviar.", options: ["Verdadeiro", "Falso"], correctAnswer: 0, explanation: "Ele cancela o comportamento padrão do evento de submit.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d43",
+      title: "Consumindo APIs com Fetch",
+      icon: "Globe2",
+      description: "Buscando dados de serviços externos",
+      difficultyLevel: "INTERMEDIATE",
+      lesson: { title: "Dados Pela Rede", practiceXP: 45, practiceExercises: 2 },
+      practice: { title: "Primeira API", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "fetch() retorna inicialmente uma:", options: ["Promise", "String", "Array", "Resposta JSON pronta"], correctAnswer: 0, explanation: "fetch retorna uma Promise que resolve para um objeto Response.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d44",
+      title: "Assincronismo Robusto",
+      icon: "ShieldAlert",
+      description: "Tratando falhas em requisições assíncronas",
+      difficultyLevel: "INTERMEDIATE",
+      lesson: { title: "Erros de Rede", practiceXP: 45, practiceExercises: 2 },
+      practice: { title: "Promises Seguras", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Onde tratamos um erro com async/await?", options: ["No catch de um try/catch", "No setTimeout", "No map", "No JSON.parse"], correctAnswer: 0, explanation: "try/catch captura rejeições de Promises aguardadas com await.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d45",
+      title: "NPM e Dependências",
+      icon: "Package",
+      description: "Reutilizando código do ecossistema",
+      difficultyLevel: "INTERMEDIATE",
+      lesson: { title: "Projetos com Pacotes", practiceXP: 40, practiceExercises: 2 },
+      practice: { title: "Dependências", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual arquivo descreve as dependências de um projeto JavaScript?", options: ["package.json", "index.js", "node_modules", "README.md"], correctAnswer: 0, explanation: "package.json registra scripts, metadados e dependências do projeto.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d46",
+      title: "Projeto: Dashboard de Dados",
+      icon: "ChartNoAxesCombined",
+      description: "Renderizando uma API em uma interface",
+      difficultyLevel: "INTERMEDIATE",
+      lesson: { title: "Construindo uma Experiência Completa", practiceXP: 55, practiceExercises: 3 },
+      practice: { title: "Revisão Intermediária", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Antes de chamar response.json(), é recomendável verificar:", options: ["response.ok", "response.color", "response.length", "response.node"], correctAnswer: 0, explanation: "response.ok indica se a resposta HTTP foi bem-sucedida.", order: 1 }] },
+    },
+
+    // ── AVANÇADO: produção, arquitetura e domínio ──
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d47",
+      title: "Módulos Dinâmicos",
+      icon: "Import",
+      description: "Carregando código somente quando necessário",
+      difficultyLevel: "ADVANCED",
+      lesson: { title: "Code Splitting", practiceXP: 70, practiceExercises: 2 },
+      practice: { title: "Carregamento Sob Demanda", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual sintaxe importa um módulo de forma dinâmica?", options: ["import()", "require.now()", "load()", "include()"], correctAnswer: 0, explanation: "import() devolve uma Promise com o módulo carregado dinamicamente.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d48",
+      title: "Performance e Profiling",
+      icon: "Gauge",
+      description: "Medindo antes de otimizar",
+      difficultyLevel: "ADVANCED",
+      lesson: { title: "Encontrando Gargalos", practiceXP: 70, practiceExercises: 2 },
+      practice: { title: "Medições", questions: [{ type: QuestionType.TRUE_FALSE, question: "Devemos medir um gargalo antes de tentar otimizá-lo.", options: ["Verdadeiro", "Falso"], correctAnswer: 0, explanation: "Medições evitam otimizações prematuras e mostram o impacto real.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d49",
+      title: "Segurança no Frontend",
+      icon: "Shield",
+      description: "Evitando vulnerabilidades comuns no navegador",
+      difficultyLevel: "ADVANCED",
+      lesson: { title: "Dados Confiáveis", practiceXP: 70, practiceExercises: 2 },
+      practice: { title: "Defesa no Browser", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Qual prática reduz risco de XSS ao inserir texto de usuário?", options: ["Usar textContent", "Usar innerHTML", "Desativar validação", "Concatenar scripts"], correctAnswer: 0, explanation: "textContent insere texto sem interpretá-lo como HTML.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d50",
+      title: "Node.js e Event Loop",
+      icon: "Server",
+      description: "Entendendo JavaScript fora do navegador",
+      difficultyLevel: "ADVANCED",
+      lesson: { title: "JavaScript no Servidor", practiceXP: 75, practiceExercises: 2 },
+      practice: { title: "Concorrência no Node", questions: [{ type: QuestionType.TRUE_FALSE, question: "Node.js usa um modelo orientado a eventos para lidar com operações de I/O.", options: ["Verdadeiro", "Falso"], correctAnswer: 0, explanation: "O event loop permite coordenar I/O sem bloquear a execução principal.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d51",
+      title: "Testes Automatizados",
+      icon: "TestTube2",
+      description: "Protegendo comportamentos com testes",
+      difficultyLevel: "ADVANCED",
+      lesson: { title: "Confiança para Mudar", practiceXP: 75, practiceExercises: 2 },
+      practice: { title: "Pensando em Testes", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Um teste unitário verifica, idealmente:", options: ["Uma pequena unidade de comportamento", "Todo o sistema externo", "Apenas a interface", "Somente a cobertura"], correctAnswer: 0, explanation: "Testes unitários isolam um comportamento pequeno e previsível.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d52",
+      title: "Arquitetura de Aplicações",
+      icon: "Network",
+      description: "Separando responsabilidades no código",
+      difficultyLevel: "ADVANCED",
+      lesson: { title: "Código que Cresce Bem", practiceXP: 80, practiceExercises: 2 },
+      practice: { title: "Decisões de Arquitetura", questions: [{ type: QuestionType.TRUE_FALSE, question: "Separar responsabilidades torna o código mais fácil de testar e evoluir.", options: ["Verdadeiro", "Falso"], correctAnswer: 0, explanation: "Responsabilidades claras reduzem acoplamento e facilitam mudanças.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d53",
+      title: "Desafio de Código",
+      icon: "Trophy",
+      description: "Resolvendo problemas com restrições reais",
+      difficultyLevel: "ADVANCED",
+      lesson: { title: "Raciocínio Algorítmico", practiceXP: 85, practiceExercises: 3 },
+      practice: { title: "Desafio Avançado", questions: [{ type: QuestionType.MULTIPLE_CHOICE, question: "Antes de implementar uma solução, a melhor primeira etapa é:", options: ["Entender entradas, saídas e restrições", "Escrever código aleatório", "Otimizar tudo", "Instalar bibliotecas"], correctAnswer: 0, explanation: "Definir o problema evita soluções para a coisa errada.", order: 1 }] },
+    },
+    {
+      _id: "018f5e7c-4a3d-7b2e-9d1c-5f6a7b8c9d54",
+      title: "Projeto: Aplicação Completa",
+      icon: "Rocket",
+      description: "Unindo arquitetura, API, testes e performance",
+      difficultyLevel: "ADVANCED",
+      lesson: { title: "Da Ideia à Entrega", practiceXP: 100, practiceExercises: 3 },
+      practice: { title: "Marco de Domínio", questions: [{ type: QuestionType.TRUE_FALSE, question: "Um projeto completo deve ser iterado, medido e melhorado após a primeira entrega.", options: ["Verdadeiro", "Falso"], correctAnswer: 0, explanation: "Entrega é o início do ciclo de feedback e evolução do produto.", order: 1 }] },
+    },
+  ];
+  const courseData = [...mockData, ...expansionData];
+
   const previousUnitIdPerDifficulty: Record<string, string | null> = {
     BEGINNER: null,
     INTERMEDIATE: null,
     ADVANCED: null,
   };
 
-  for (let i = 0; i < mockData.length; i++) {
-    const data = mockData[i];
+  for (let i = 0; i < courseData.length; i++) {
+    const data = courseData[i];
 
     const unit = {
       title: data.title,
