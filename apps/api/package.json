@@ -33,6 +33,7 @@
     "seed:leagues": "bun run --env-file=.env.develop src/scripts/seed-leagues.ts",
     "seed:rankings": "bun run --env-file=.env.develop src/scripts/seed-ranking-buckets.ts",
     "seed:units-mock": "bun run --env-file=.env.develop src/scripts/seed-units-mock.ts",
+    "seed:notify-new-units": "bun run --env-file=.env.develop src/scripts/seed-notify-new-units.ts",
     "seed:store": "bun run --env-file=.env.develop src/scripts/seed-store.ts",
     "seed:store-themes": "bun run --env-file=.env.develop src/scripts/seed-store-themes.ts",
     "seed:achievements": "bun run --env-file=.env.develop src/scripts/seed-achievements.ts",
