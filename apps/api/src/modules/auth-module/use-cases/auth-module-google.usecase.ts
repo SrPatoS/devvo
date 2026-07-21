@@ -18,20 +18,29 @@ export class AuthModuleGoogleUseCase {
   }
 
   async handle(
-    token: string,
+    credentials: { token?: string; accessToken?: string },
     ip: string,
     userAgent: string,
     device?: { model?: string; os?: string; osVersion?: string }
   ): Promise<ApiResponse> {
-    const client = new OAuth2Client(
-      `${environment.googleAuthWebId}.apps.googleusercontent.com`
-    );
+    const clientId = `${environment.googleAuthWebId}.apps.googleusercontent.com`;
+    const client = new OAuth2Client(clientId);
+    let payload: { email?: string; name?: string } | undefined;
 
-    const ticket = await client.verifyIdToken({
-      idToken: token,
-    });
-
-    const payload = ticket.getPayload();
+    if (credentials.token) {
+      const ticket = await client.verifyIdToken({ idToken: credentials.token, audience: clientId });
+      payload = ticket.getPayload();
+    } else if (credentials.accessToken) {
+      const tokenInfo = await client.getTokenInfo(credentials.accessToken);
+      if (tokenInfo.aud !== clientId) {
+        return { success: false, message: "Token do Google inválido", data: {} };
+      }
+      const response = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { Authorization: `Bearer ${credentials.accessToken}` },
+      });
+      if (!response.ok) return { success: false, message: "Não foi possível validar a conta Google", data: {} };
+      payload = await response.json() as { email?: string; name?: string };
+    }
 
     if (!payload) {
       return {

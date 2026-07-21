@@ -48,7 +48,7 @@ export class AuthModuleController {
     const ip = getIpFromContext(context);
 
     const result = await useCase.handle(
-      body.token,
+      { token: body.token, accessToken: body.accessToken },
       ip,
       context.req.header("user-agent") || "unknown",
       body.device

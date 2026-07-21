@@ -25,6 +25,8 @@ export const UpdateProfileValidationSchema = z.object({
   username: z.string().min(3).optional(),
   bio: z.string().optional(),
   dailyGoal: z.number().min(10).max(1000).optional(),
+  interestedLanguages: z.array(z.string()).optional(),
+  difficultyLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]).optional(),
   profilePicture: z.string().optional(),
 });
 

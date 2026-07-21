@@ -18,8 +18,11 @@ export const AuthRefreshValidationSchema = z.object({
 });
 
 export const GoogleAuthValidationSchema = z.object({
-  token: z.string(),
+  token: z.string().optional(),
+  accessToken: z.string().optional(),
   device: DeviceInfoSchema,
+}).refine((data) => Boolean(data.token || data.accessToken), {
+  message: "É necessário informar um token do Google",
 });
 
 export const AuthLogoutValidationSchema = z.object({
