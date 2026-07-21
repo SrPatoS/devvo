@@ -28,7 +28,7 @@ export class AuthModuleGoogleUseCase {
     let payload: { email?: string; name?: string } | undefined;
 
     if (credentials.token) {
-      const ticket = await client.verifyIdToken({ idToken: credentials.token, audience: clientId });
+      const ticket = await client.verifyIdToken({ idToken: credentials.token });
       payload = ticket.getPayload();
     } else if (credentials.accessToken) {
       const tokenInfo = await client.getTokenInfo(credentials.accessToken);
