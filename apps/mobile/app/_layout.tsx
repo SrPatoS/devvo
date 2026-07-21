@@ -35,6 +35,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 
 import { usePushNotifications, requestNotificationPermissionsEarly } from "@/hooks/use-push-notifications";
 import { useSession } from "@/hooks/use-session";
+import { useInAppUpdates } from "@/hooks/use-in-app-updates";
 
 export { ErrorBoundary } from "expo-router";
 
@@ -94,6 +95,7 @@ function RootLayoutNav() {
   const router = useRouter();
 
   usePushNotifications(isAuthenticated);
+  useInAppUpdates();
 
   const pathname = usePathname();
   const { data: userProfile } = useUserProfile();
