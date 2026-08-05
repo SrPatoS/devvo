@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CheckCircle2, Code2, Download, Flame, Layers3, MessageCircle, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Code2, Download, Flame, Layers3, LockKeyhole, MessageCircle, Users } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { faqItems, PublicFooter, PublicHeader } from "../public/public-pages";
@@ -40,23 +40,102 @@ const topics = [
   ["06", "Módulos e erros", "Divida o projeto e trate falhas para escrever código mais previsível."],
 ];
 
-const productScreens = [
-  {
-    src: "/screenshots/3dae3d68-fa9e-4f70-a7d9-88e2b18f9735.jpg",
-    alt: "Tela do Devvo com a trilha de JavaScript e o progresso de aprendizado.",
-    label: "Mapa de aprendizado",
-  },
-  {
-    src: "/screenshots/ae36c111-ad2f-484e-8d7b-af19b482e521.jpg",
-    alt: "Tela do Devvo apresentando uma lição sobre parâmetros e retorno.",
-    label: "Lição guiada",
-  },
-  {
-    src: "/screenshots/da36b56f-9b85-4558-88e4-c937b409e29f.jpg",
-    alt: "Tela do Devvo com uma pergunta sobre parâmetros em uma função JavaScript.",
-    label: "Prática com feedback",
-  },
+const mapUnits = [
+  { number: "01", section: "CONTROLE DE FLUXO", title: "Tomando decisões", detail: "if, else e intenção", state: "done" },
+  { number: "02", section: "CONTROLE DE FLUXO", title: "Laços de repetição", detail: "Faça uma tarefa continuar", state: "done" },
+  { number: "03", section: "FUNÇÕES", title: "Blocos reutilizáveis", detail: "Código que pode ser chamado", state: "current" },
+  { number: "04", section: "FUNÇÕES", title: "Parâmetros e retorno", detail: "Receba e devolva dados", state: "locked" },
 ];
+
+function LearningMap({ compact = false }) {
+  return <div className={"learning-map" + (compact ? " is-compact" : "")} aria-label="Mapa da trilha de JavaScript">
+    {mapUnits.map((unit) => <div className={"map-unit is-" + unit.state} key={unit.number}>
+      <span className="map-node" aria-hidden="true">
+        {unit.state === "done" && <CheckCircle2 size={compact ? 15 : 18} strokeWidth={3} />}
+        {unit.state === "current" && <Code2 size={compact ? 15 : 18} strokeWidth={2.5} />}
+        {unit.state === "locked" && <LockKeyhole size={compact ? 14 : 17} />}
+      </span>
+      <span className="map-unit-copy">
+        <small>{unit.number} / {unit.section}</small>
+        <strong>{unit.title}</strong>
+        <em>{unit.detail}</em>
+      </span>
+    </div>)}
+  </div>;
+}
+
+function ProductMapPreview() {
+  return <div className="product-map-preview" role="img" aria-label="Prévia em código do mapa de aprendizado de JavaScript do Devvo">
+    <div className="hero-map-topbar">
+      <div>
+        <span>TRILHA DE ESTUDO</span>
+        <strong>JavaScript</strong>
+      </div>
+      <b>26%</b>
+    </div>
+    <div className="hero-map-progress" aria-hidden="true"><span /></div>
+    <div className="hero-map-grid">
+      <div className="hero-map-context">
+        <span className="hero-map-index">TRILHA / 01</span>
+        <h3>Controle de fluxo</h3>
+        <p>Do primeiro if ao laço que repete uma tarefa.</p>
+        <div className="hero-map-status"><CheckCircle2 size={15} /><span><strong>2 de 6</strong> unidades concluídas</span></div>
+      </div>
+      <LearningMap />
+    </div>
+    <div className="hero-map-footer">
+      <div><span>MAPA DE APRENDIZADO</span><strong>O próximo conceito fica visível.</strong></div>
+      <span aria-hidden="true">↗</span>
+    </div>
+  </div>;
+}
+
+function ProductExperiencePreview() {
+  return <div className="product-experience" role="img" aria-label="Prévia em código do fluxo de mapa, lição e feedback do Devvo">
+    <div className="experience-topbar">
+      <span className="experience-brand">devvo</span>
+      <span>TRILHA / JAVASCRIPT / PROGRESSO</span>
+      <b><i /> sincronizado</b>
+    </div>
+    <div className="experience-shell">
+      <aside className="experience-sidebar">
+        <span className="experience-sidebar-label">SEU ESTUDO</span>
+        <div className="experience-profile"><span>V</span><div><strong>Devvo</strong><small>Nível 2 · iniciante</small></div></div>
+        <nav aria-label="Prévia da navegação do produto">
+          <strong className="is-active">Mapa de aprendizado</strong>
+          <span>Prática rápida</span>
+          <span>Conquistas</span>
+        </nav>
+        <div className="experience-sidebar-progress"><span>PROGRESSO DA TRILHA</span><strong>26%</strong><div><i /></div><small>2 de 6 unidades</small></div>
+      </aside>
+      <div className="experience-main">
+        <div className="experience-heading"><div><span>BOA NOITE, VINÍCIUS</span><h3>Continue pelo ponto em que parou.</h3></div><b>2.7 <em>★</em></b></div>
+        <div className="experience-panels">
+          <section className="experience-map-panel">
+            <div className="experience-panel-heading"><div><span>TRILHA DE JAVASCRIPT</span><strong>Mapa de aprendizado</strong></div><b>04 UNIDADES</b></div>
+            <LearningMap compact />
+          </section>
+          <div className="experience-study-stack">
+            <section className="experience-lesson-panel">
+              <div className="experience-panel-heading"><span>LIÇÃO 03 / FUNÇÕES</span><b>12 MIN</b></div>
+              <h4>Recebendo dados</h4>
+              <p>Parâmetros deixam uma função receber informações diferentes sem reescrever sua lógica.</p>
+              <div className="experience-code"><span>function saudar</span><b>(nome) {"{"}</b><small>return <em>Olá, nome</em></small><b>{"}"}</b></div>
+            </section>
+            <section className="experience-feedback-panel">
+              <div className="experience-panel-heading"><span>PRATIQUE COM FEEDBACK</span><CheckCircle2 size={15} /></div>
+              <h4>O que são parâmetros?</h4>
+              <div className="experience-answer is-selected"><span>A</span><strong>Dados que entram na função</strong><CheckCircle2 size={15} /></div>
+              <div className="experience-answer"><span>B</span><strong>O resultado final do programa</strong></div>
+              <div className="experience-feedback"><CheckCircle2 size={15} /><span>Exatamente. Agora veja como o valor chega até o bloco.</span></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div className="experience-caption"><span>01 / MAPA <i>→</i> LIÇÃO <i>→</i> FEEDBACK</span><strong>Um fluxo que você consegue enxergar.</strong></div>
+  </div>;
+}
 
 export function LandingPage() {
   return <main className="landing-page">
@@ -72,9 +151,8 @@ export function LandingPage() {
       </div>
 
       <div className="landing-hero-visual" aria-label="Prévia da experiência do Devvo">
-        <div className="hero-visual-label"><span>01 / PRODUTO</span><span>TRILHA DE JAVASCRIPT</span></div>
-        <figure className="hero-screenshot-frame"><img src="/screenshots/d41e2b88-f993-4e0d-b349-d3da2b675597.jpg" alt="Tela real do Devvo mostrando o mapa da trilha de JavaScript." /><figcaption><span>MAPA DE APRENDIZADO</span><strong>O próximo conceito fica visível.</strong></figcaption></figure>
-        <div className="hero-visual-note"><span>WEB + APP</span><strong>mesma conta,<br />mesmo progresso</strong></div>
+        <div className="hero-visual-meta"><span className="hero-visual-index">01 / PRODUTO</span><span>TRILHA DE JAVASCRIPT</span></div>
+        <ProductMapPreview />
       </div>
     </section>
 
@@ -100,7 +178,7 @@ export function LandingPage() {
 
     <section className="landing-section landing-product public-container">
       <div className="product-story"><p className="eyebrow">VEJA COMO FUNCIONA</p><h2>Não é só uma lista de tópicos.</h2><p>Você enxerga o mapa, entra em uma lição, responde perguntas e recebe uma explicação para continuar. O produto usa elementos de jogo para dar ritmo ao estudo sem esconder o conteúdo.</p><ul><li><Layers3 size={18} /><span><strong>Mapa visual</strong> para saber o que vem antes e depois.</span></li><li><MessageCircle size={18} /><span><strong>Explicações após a resposta</strong> para transformar dúvida em aprendizado.</span></li><li><Users size={18} /><span><strong>Recursos sociais opcionais</strong> como ranking, perfil e conquistas.</span></li></ul><Link className="text-link" to="/sobre">Conheça a proposta do Devvo <ArrowRight size={16} /></Link></div>
-      <div className="product-gallery">{productScreens.map((screen, index) => <figure className={"product-shot product-shot-" + (index + 1)} key={screen.src}><img src={screen.src} alt={screen.alt} loading={index === 0 ? "eager" : "lazy"} /><figcaption>{screen.label}</figcaption></figure>)}</div>
+      <ProductExperiencePreview />
     </section>
 
     <section className="landing-section landing-learning public-container">
