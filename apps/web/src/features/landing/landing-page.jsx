@@ -1,37 +1,33 @@
-import { ArrowRight, BookOpen, CheckCircle2, Code2, Download, Flame, Gamepad2, Layers3, MessageCircle, Sparkles, Target, Trophy, Users } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Code2, Download, Flame, Layers3, MessageCircle, Sparkles, Users } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { faqItems, PublicFooter, PublicHeader } from "../public/public-pages";
 import "./landing.css";
 
-const methodItems = [
+const methodSteps = [
   {
-    icon: <BookOpen size={21} />,
-    kicker: "ENTENDA",
-    title: "Lições que vão direto ao ponto",
-    text: "Cada unidade apresenta uma ideia por vez, com exemplos que ajudam a ligar a sintaxe ao problema que ela resolve.",
-    tone: "purple",
+    number: "01",
+    kicker: "CONCEITO",
+    title: "Veja a ideia em contexto",
+    text: "Variáveis, condições e funções aparecem em uma explicação curta, acompanhada por um exemplo de JavaScript.",
   },
   {
-    icon: <Target size={21} />,
-    kicker: "PRATIQUE",
-    title: "Perguntas para testar o raciocínio",
-    text: "Você escolhe uma resposta, recebe feedback e pode voltar ao conceito quando ainda não estiver claro.",
-    tone: "yellow",
+    number: "02",
+    kicker: "TENTATIVA",
+    title: "Responda antes de ver a solução",
+    text: "A pergunta pede que você leia o código ou compare alternativas antes de escolher uma resposta.",
   },
   {
-    icon: <Flame size={21} />,
-    kicker: "CONTINUE",
-    title: "Um ritmo que cabe na rotina",
-    text: "Meta diária, progresso e ofensiva tornam mais fácil voltar amanhã sem precisar recomeçar do zero.",
-    tone: "green",
+    number: "03",
+    kicker: "FEEDBACK",
+    title: "Entenda o resultado",
+    text: "A explicação mostra por que uma alternativa funciona — e onde o raciocínio saiu do caminho.",
   },
   {
-    icon: <Trophy size={21} />,
-    kicker: "EVOLUA",
-    title: "Conquistas que mostram o caminho",
-    text: "XP, níveis e conquistas dão contexto para o avanço, mas o objetivo principal continua sendo dominar os fundamentos.",
-    tone: "orange",
+    number: "04",
+    kicker: "CONTINUIDADE",
+    title: "Retome pelo mapa",
+    text: "O progresso guarda a sequência para você continuar amanhã, no celular ou na web.",
   },
 ];
 
@@ -76,15 +72,9 @@ export function LandingPage() {
       </div>
 
       <div className="landing-hero-visual" aria-label="Prévia da experiência do Devvo">
-        <div className="hero-orbit hero-orbit-one" /><div className="hero-orbit hero-orbit-two" />
-        <div className="hero-device">
-          <div className="hero-device-top"><span>MINHA JORNADA</span><b>JavaScript</b><i>26%</i></div>
-          <div className="hero-progress"><span /></div>
-          <div className="hero-path"><span className="path-line" /><div className="path-node done"><CheckCircle2 size={20} /></div><div className="path-node current"><Code2 size={20} /></div><div className="path-node locked"><span>•••</span></div></div>
-          <div className="hero-device-card"><small>PRÓXIMO DESAFIO</small><strong>Funções: parâmetros e retorno</strong><span>Aprenda com uma lição curta e pratique em seguida.</span></div>
-        </div>
-        <div className="hero-float-card hero-float-card-top"><Gamepad2 size={18} /><span><b>Prática ativa</b><small>Você aprende fazendo</small></span></div>
-        <div className="hero-float-card hero-float-card-bottom"><Sparkles size={18} /><span><b>+25 XP</b><small>Unidade concluída</small></span></div>
+        <div className="hero-visual-label"><span>01 / PRODUTO</span><span>TRILHA DE JAVASCRIPT</span></div>
+        <figure className="hero-screenshot-frame"><img src="/screenshots/d41e2b88-f993-4e0d-b349-d3da2b675597.jpg" alt="Tela real do Devvo mostrando o mapa da trilha de JavaScript." /><figcaption><span>MAPA DE APRENDIZADO</span><strong>O próximo conceito fica visível.</strong></figcaption></figure>
+        <div className="hero-visual-note"><span>WEB + APP</span><strong>mesma conta,<br />mesmo progresso</strong></div>
       </div>
     </section>
 
@@ -95,9 +85,9 @@ export function LandingPage() {
       <div><CheckCircle2 size={18} /><span>Conteúdo em evolução</span><small>Fundamentos que continuam</small></div>
     </section>
 
-    <section className="landing-section public-container" id="metodo">
-      <div className="landing-section-heading"><div><p className="eyebrow">O MÉTODO DEVVO</p><h2>Uma ideia. Uma tentativa.<br /><em>Um próximo passo.</em></h2></div><p>Aprender programação fica menos abstrato quando você alterna explicação e prática. O Devvo foi organizado para esse ciclo acontecer em cada unidade.</p></div>
-      <div className="method-grid">{methodItems.map((item) => <article className="method-card" key={item.title}><span className={"public-icon " + item.tone}>{item.icon}</span><p className="card-kicker">{item.kicker}</p><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
+    <section className="landing-section method-section public-container" id="metodo">
+      <div className="method-intro"><p className="eyebrow">O MÉTODO DEVVO / 01</p><h2>O conteúdo não termina quando você <em>lê.</em></h2><p className="method-dek">Cada unidade segue um roteiro simples: primeiro você encontra a ideia; depois tenta responder; por fim lê uma explicação que conecta o erro ao conceito.</p><div className="method-quote"><span className="method-quote-mark" aria-hidden="true">“</span><p>O erro não fecha a unidade. Ele indica o que revisar.</p></div></div>
+      <ol className="method-rail" aria-label="Etapas de uma unidade do Devvo">{methodSteps.map((step) => <li className="method-step" key={step.number}><span className="method-step-number">{step.number}</span><div><p className="method-step-kicker">{step.kicker}</p><h3>{step.title}</h3><p>{step.text}</p></div><span className="method-step-mark" aria-hidden="true">↗</span></li>)}</ol>
     </section>
 
     <section className="landing-section landing-curriculum public-container" id="trilhas">
