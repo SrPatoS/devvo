@@ -16,6 +16,7 @@ import { LearningPage } from "./features/learning/learning-page";
 import { AccountPage, AchievementsPage, FriendsPage, HistoryPage, StorePage } from "./features/extended/extended-pages";
 import { PrivacyPage } from "./features/privacy/privacy-page";
 import { ProfilePage, RankingPage } from "./features/secondary/secondary-pages";
+import { AboutPage, ContactPage, CookiesPage, FaqPage, GuidePage, TermsPage } from "./features/public/public-pages";
 
 const rootRoute = createRootRoute({ component: Outlet });
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: LandingPage });
@@ -24,6 +25,12 @@ const registerRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cri
 const privacyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/main/privacy", component: PrivacyPage });
 const privacyAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/privacy", component: PrivacyPage });
 const privacyTermsAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/privacy-terms", component: PrivacyPage });
+const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: "/sobre", component: AboutPage });
+const contactRoute = createRoute({ getParentRoute: () => rootRoute, path: "/contato", component: ContactPage });
+const faqRoute = createRoute({ getParentRoute: () => rootRoute, path: "/faq", component: FaqPage });
+const guideRoute = createRoute({ getParentRoute: () => rootRoute, path: "/guias/javascript", component: GuidePage });
+const termsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/termos", component: TermsPage });
+const cookiesRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cookies", component: CookiesPage });
 
 function ProtectedAppRoute() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -48,7 +55,7 @@ const storeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/app/lo
 const historyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/app/historico", component: () => <ProtectedScreen><HistoryPage /></ProtectedScreen> });
 const accountRoute = createRoute({ getParentRoute: () => rootRoute, path: "/app/configuracoes", component: () => <ProtectedScreen><AccountPage /></ProtectedScreen> });
 const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: "/app/perfil", component: () => <ProtectedScreen><ProfilePage /></ProtectedScreen> });
-const routeTree = rootRoute.addChildren([indexRoute, loginRoute, registerRoute, privacyRoute, privacyAliasRoute, privacyTermsAliasRoute, appRoute, rankingRoute, learningRoute, achievementsRoute, friendsRoute, storeRoute, historyRoute, accountRoute, profileRoute]);
+const routeTree = rootRoute.addChildren([indexRoute, loginRoute, registerRoute, privacyRoute, privacyAliasRoute, privacyTermsAliasRoute, aboutRoute, contactRoute, faqRoute, guideRoute, termsRoute, cookiesRoute, appRoute, rankingRoute, learningRoute, achievementsRoute, friendsRoute, storeRoute, historyRoute, accountRoute, profileRoute]);
 const router = createRouter({ routeTree, defaultNotFoundComponent: () => <Navigate to="/" /> });
 
 export default function App() {

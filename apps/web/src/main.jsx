@@ -9,18 +9,18 @@ import { queryClient } from './lib/query-client'
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
-if (!googleClientId) {
-  throw new Error("VITE_GOOGLE_CLIENT_ID não foi configurado.")
-}
+const application = (
+  <QueryClientProvider client={queryClient}>
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  </QueryClientProvider>
+)
+
+const rootContent = googleClientId ? (
+  <GoogleOAuthProvider clientId={googleClientId}>{application}</GoogleOAuthProvider>
+) : application
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <GoogleOAuthProvider clientId={googleClientId}>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </QueryClientProvider>
-    </GoogleOAuthProvider>
-  </StrictMode>,
+  <StrictMode>{rootContent}</StrictMode>,
 )
