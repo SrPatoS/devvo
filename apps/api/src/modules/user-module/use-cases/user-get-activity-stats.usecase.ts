@@ -1,10 +1,11 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 
 export class UserGetActivityStatsUseCase {
   constructor() {}
 
-  async handle(userId: string) {
+  async handle(userId: string): Promise<ApiResponse> {
     const now = new Date();
     const user = await UserModuleModel.findById(userId);
     const dailyGoal = user?.dailyGoal || 100;
@@ -75,6 +76,6 @@ export class UserGetActivityStatsUseCase {
       weeklyActivity,
     };
 
-    return result;
+    return { success: true, data: result };
   }
 }

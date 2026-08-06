@@ -53,6 +53,9 @@ export class StoreModuleController {
     const useCase = new SetUserThemeUseCase();
     
     const result = await useCase.handle(userId, themeId);
-    return context.json(result);
+    return context.json({
+      success: result.success,
+      theme: result.data?.theme,
+    });
   }
 }

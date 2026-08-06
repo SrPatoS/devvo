@@ -7,7 +7,7 @@ export class LeagueBucketModuleController {
     const userId = c.get("userId") as string;
     const result = await new LeagueBucketGetLeaderboardUseCase().handle(userId);
 
-    if (!result) {
+    if (!result.data) {
       return c.json({
         success: true,
         data: {
@@ -23,9 +23,6 @@ export class LeagueBucketModuleController {
       });
     }
 
-    return c.json({
-      success: true,
-      data: result,
-    });
+    return c.json(result);
   }
 }

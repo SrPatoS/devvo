@@ -1,8 +1,13 @@
 import { HashHelper } from "../../../application/helper/hash.helper.ts";
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 
 export class UserChangePasswordUseCase {
-  async handle(userId: string, currentPassword: string, newPassword: string) {
+  async handle(
+    userId: string,
+    currentPassword: string,
+    newPassword: string
+  ): Promise<ApiResponse> {
     const user = await UserModuleModel.findById(userId).select("+password");
 
     if (!user) {

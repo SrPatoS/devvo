@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 import { UserLevelModuleModel } from "../../user-level-module/user-level-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
@@ -6,7 +7,7 @@ import { StoreModuleModel } from "../../store-module/store-module.schema.ts";
 export class UserGetProfileUseCase {
   constructor() {}
 
-  async handle(userId: string) {
+  async handle(userId: string): Promise<ApiResponse> {
     // If not in cache, fetch from database
     const user = await UserModuleModel.findById(userId);
 
@@ -54,6 +55,6 @@ export class UserGetProfileUseCase {
       nextLevelXp: nextLevel ? nextLevel.xpRequired : null
     };
 
-    return result;
+    return { success: true, data: result };
   }
 }

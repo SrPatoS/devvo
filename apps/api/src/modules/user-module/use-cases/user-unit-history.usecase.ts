@@ -1,8 +1,13 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
 import { UnitModuleModel } from "../../unit-module/unit-module.schema.ts";
 
 export class UserUnitHistoryUseCase {
-  async handle(userId: string, page: number = 1, limit: number = 10) {
+  async handle(
+    userId: string,
+    page: number = 1,
+    limit: number = 10
+  ): Promise<ApiResponse> {
     const skip = (page - 1) * limit;
 
     // 1. Find all completed practice results for the user
@@ -50,12 +55,15 @@ export class UserUnitHistoryUseCase {
     }).filter((item: any) => item.title); // Filter out any units that might have been deleted
 
     return {
-      data: history,
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
+      success: true,
+      data: {
+        data: history,
+        meta: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit),
+        },
       },
     };
   }

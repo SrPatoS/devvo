@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { UserModuleCache } from "../user-module.cache.ts";
@@ -18,7 +19,10 @@ export class UserUpdateOnboardingPreferencesUseCase {
     this.unitModuleCache = new UnitModuleCache();
   }
 
-  async handle(userId: string, data: OnboardingPreferencesData) {
+  async handle(
+    userId: string,
+    data: OnboardingPreferencesData
+  ): Promise<ApiResponse> {
     const user = await UserModuleModel.findById(userId);
 
     if (!user) {

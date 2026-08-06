@@ -6,10 +6,6 @@ export class AchievementModuleController {
     const userId = context.get("userId") as string;
     const useCase = new AchievementModuleReadUseCase();
     const result = await useCase.handle(userId);
-    return context.json({
-      success: true,
-      message: "Achievements fetched successfully",
-      data: result,
-    });
+    return context.json(result);
   }
 }

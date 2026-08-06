@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { FriendshipModuleModel, FriendshipStatus } from "../friendship-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { FriendshipModuleCache } from "../friendship-module.cache.ts";
@@ -10,12 +11,12 @@ export class FriendshipPendingListUseCase {
     this.friendshipModuleCache = new FriendshipModuleCache();
   }
 
-  async handle(userId: string) {
+  async handle(userId: string): Promise<ApiResponse> {
     const cacheKey = `pending:${userId}`;
 
     // Try cache first
     const cached = await this.friendshipModuleCache.get(cacheKey);
-    if (cached) return cached;
+    if (cached) return { success: true, data: cached };
 
     // Get pending requests where current user is the receiver
     const pendingRequests = await FriendshipModuleModel.find({
@@ -48,6 +49,6 @@ export class FriendshipPendingListUseCase {
     // Cache for 2 minutes (short because it's dynamic)
     await this.friendshipModuleCache.set(cacheKey, result, CacheTTL.SHORT);
 
-    return result;
+    return { success: true, data: result };
   }
 }

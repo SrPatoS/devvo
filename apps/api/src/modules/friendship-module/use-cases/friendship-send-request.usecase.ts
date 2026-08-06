@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { FriendshipModuleModel, FriendshipStatus } from "../friendship-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
@@ -13,7 +14,7 @@ export class FriendshipSendRequestUseCase {
     this.notificationProvider = new NotificationProvider();
   }
 
-  async handle(userId: string, friendId: string) {
+  async handle(userId: string, friendId: string): Promise<ApiResponse> {
     // Can't send request to yourself
     if (userId === friendId) {
       throw new BadRequestError({ message: "Você não pode adicionar a si mesmo." });
@@ -63,7 +64,7 @@ export class FriendshipSendRequestUseCase {
           );
         }
 
-        return { message: "Solicitação enviada com sucesso!" };
+        return { success: true, message: "Solicitação enviada com sucesso!" };
       }
     }
 
@@ -88,7 +89,7 @@ export class FriendshipSendRequestUseCase {
       );
     }
 
-    return { message: "Solicitação enviada com sucesso!" };
+    return { success: true, message: "Solicitação enviada com sucesso!" };
   }
 
   private async invalidateCache(userId: string, friendId: string) {

@@ -1,23 +1,30 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { PrivacyTermsModel } from "../privacy-terms.schema.ts";
 
 export class PrivacyTermsGetUseCase {
-  async handle() {
+  async handle(): Promise<ApiResponse> {
     // Get the active privacy terms
     const terms = await PrivacyTermsModel.findOne({ isActive: true }).sort({ effectiveDate: -1 });
 
     if (!terms) {
       // Return default terms if none exist
       return {
-        version: "1.0",
-        content: this.getDefaultContent(),
-        effectiveDate: new Date(),
+        success: true,
+        data: {
+          version: "1.0",
+          content: this.getDefaultContent(),
+          effectiveDate: new Date(),
+        },
       };
     }
 
     return {
-      version: terms.version,
-      content: terms.content,
-      effectiveDate: terms.effectiveDate,
+      success: true,
+      data: {
+        version: terms.version,
+        content: terms.content,
+        effectiveDate: terms.effectiveDate,
+      },
     };
   }
 

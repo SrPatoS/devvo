@@ -5,6 +5,6 @@ export class PrivacyTermsController {
   async getTerms(context: Context) {
     const useCase = new PrivacyTermsGetUseCase();
     const result = await useCase.handle();
-    return context.json({ success: true, data: result });
+    return context.json(result);
   }
 }

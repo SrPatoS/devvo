@@ -1,8 +1,9 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { FriendshipModuleModel, FriendshipStatus } from "../friendship-module.schema.ts";
 
 export class FriendshipSearchUsersUseCase {
-  async handle(userId: string, query: string) {
+  async handle(userId: string, query: string): Promise<ApiResponse> {
     // Search for users by name or username
     const users = await UserModuleModel.find({
       $and: [
@@ -70,6 +71,6 @@ export class FriendshipSearchUsersUseCase {
       };
     });
 
-    return result;
+    return { success: true, data: result };
   }
 }

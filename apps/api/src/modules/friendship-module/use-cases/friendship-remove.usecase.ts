@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { FriendshipModuleModel, FriendshipStatus } from "../friendship-module.schema.ts";
 import { BadRequestError, NotFoundError } from "../../../application/error/application.error.ts";
 import { FriendshipModuleCache } from "../friendship-module.cache.ts";
@@ -9,7 +10,7 @@ export class FriendshipRemoveUseCase {
     this.friendshipModuleCache = new FriendshipModuleCache();
   }
 
-  async handle(userId: string, friendId: string) {
+  async handle(userId: string, friendId: string): Promise<ApiResponse> {
     const friendship = await FriendshipModuleModel.findOne({
       $or: [
         { userId, friendId },
@@ -32,7 +33,7 @@ export class FriendshipRemoveUseCase {
     // Invalidate cache
     await this.invalidateCache(friendship.userId, friendship.friendId);
 
-    return { message: "Amigo removido com sucesso." };
+    return { success: true, message: "Amigo removido com sucesso." };
   }
 
   private async invalidateCache(userId: string, friendId: string) {

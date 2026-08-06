@@ -40,7 +40,7 @@ export class UserModuleController {
     const userId = context.get("userId") as string;
     const useCase = new UserGetProfileUseCase();
     const result = await useCase.handle(userId);
-    return context.json({ success: true, data: result });
+    return context.json(result);
   }
 
   async updateProfile(context: Context) {
@@ -48,14 +48,14 @@ export class UserModuleController {
     const body = await context.req.json();
     const useCase = new UserUpdateProfileUseCase();
     const result = await useCase.handle(userId, body);
-    return context.json({ success: true, data: result });
+    return context.json(result);
   }
 
   async getActivityStats(context: Context) {
     const userId = context.get("userId") as string;
     const useCase = new UserGetActivityStatsUseCase();
     const result = await useCase.handle(userId);
-    return context.json({ success: true, data: result });
+    return context.json(result);
   }
 
   async changePassword(context: Context) {
@@ -79,7 +79,7 @@ export class UserModuleController {
     const useCase = new UserRequestAccountDeletionUseCase();
     try {
       const result = await useCase.handle(userId);
-      return context.json({ success: true, data: result });
+      return context.json(result);
     } catch (error: any) {
       return context.json({ success: false, message: error.message }, 400);
     }
@@ -92,7 +92,7 @@ export class UserModuleController {
     const useCase = new UserUnitHistoryUseCase();
     const result = await useCase.handle(userId, page, limit);
 
-    return context.json({ success: true, ...result });
+    return context.json({ success: result.success, ...result.data });
   }
 
   async updateOnboardingPreferences(context: Context) {
@@ -127,13 +127,16 @@ export class UserModuleController {
     const userId = context.get("userId") as string;
     const useCase = new UserDeductHeartUseCase();
     const result = await useCase.handle(userId);
-    return context.json(result);
+    return context.json({
+      success: result.success,
+      hearts: result.data?.hearts,
+    });
   }
 
   async getGlobalRanking(context: Context) {
     const userId = context.get("userId") as string;
     const useCase = new UserGetGlobalRankingUseCase();
     const result = await useCase.handle(userId);
-    return context.json({ success: true, data: result });
+    return context.json(result);
   }
 }

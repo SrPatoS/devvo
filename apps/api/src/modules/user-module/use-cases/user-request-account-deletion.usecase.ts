@@ -1,10 +1,11 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { RabbitmqProvider } from "../../../providers/rabbitmq/rabbitmq.provider.ts";
 import { QueueName } from "../../../queue-name.enum.ts";
 
 export class UserRequestAccountDeletionUseCase {
-  async handle(userId: string) {
+  async handle(userId: string): Promise<ApiResponse> {
     const user = await UserModuleModel.findById(userId);
 
     if (!user) {
@@ -26,8 +27,11 @@ export class UserRequestAccountDeletionUseCase {
     await RabbitmqProvider.addQueue(QueueName.USER_ACCOUNT_DELETION_REQUEST, { userId });
 
     return {
-      message: "Account scheduled for deletion.",
-      deletionScheduledAt: deletionDate,
+      success: true,
+      data: {
+        message: "Account scheduled for deletion.",
+        deletionScheduledAt: deletionDate,
+      },
     };
   }
 }

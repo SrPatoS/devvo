@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { FriendshipModuleModel, FriendshipStatus } from "../friendship-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { FriendshipModuleCache } from "../friendship-module.cache.ts";
@@ -10,12 +11,12 @@ export class FriendshipListUseCase {
     this.friendshipModuleCache = new FriendshipModuleCache();
   }
 
-  async handle(userId: string) {
+  async handle(userId: string): Promise<ApiResponse> {
     const cacheKey = `list:${userId}`;
 
     // Try cache first
     const cached = await this.friendshipModuleCache.get(cacheKey);
-    if (cached) return cached;
+    if (cached) return { success: true, data: cached };
 
     // Get all accepted friendships where user is either sender or receiver
     const friendships = await FriendshipModuleModel.find({
@@ -50,6 +51,6 @@ export class FriendshipListUseCase {
     // Cache for 5 minutes
     await this.friendshipModuleCache.set(cacheKey, result, CacheTTL.MEDIUM);
 
-    return result;
+    return { success: true, data: result };
   }
 }

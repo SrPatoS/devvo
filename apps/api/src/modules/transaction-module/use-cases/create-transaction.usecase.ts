@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { UserModuleCache } from "../../user-module/user-module.cache.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
@@ -16,7 +17,7 @@ export class CreateTransactionUseCase {
     this.userModuleCache = new UserModuleCache();
   }
 
-  async handle(userId: string, data: TransactionCreateValidation) {
+  async handle(userId: string, data: TransactionCreateValidation): Promise<ApiResponse> {
     const user = await UserModuleModel.findById(userId);
 
     if (!user) {

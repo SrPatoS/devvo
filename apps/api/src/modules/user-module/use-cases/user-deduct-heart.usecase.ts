@@ -1,17 +1,18 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 
 export class UserDeductHeartUseCase {
   constructor() {}
 
-  async handle(userId: string) {
+  async handle(userId: string): Promise<ApiResponse> {
     const user = await UserModuleModel.findById(userId);
     if (!user) {
       throw new BadRequestError({ message: "Usuário não encontrado." });
     }
 
     if (user.hearts <= 0) {
-      return { success: true, hearts: 0 }; // Already at zero, keep it there
+      return { success: true, data: { hearts: 0 } }; // Already at zero, keep it there
     }
 
     const newHearts = user.hearts - 1;
@@ -27,9 +28,6 @@ export class UserDeductHeartUseCase {
       }
     );
 
-    return { 
-      success: true, 
-      hearts: newHearts 
-    };
+    return { success: true, data: { hearts: newHearts } };
   }
 }

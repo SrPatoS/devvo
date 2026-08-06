@@ -1,8 +1,9 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 import { NotFoundError } from "../../../application/error/application.error.ts";
 
 export class UserUpdatePushTokenUseCase {
-  async handle(userId: string, pushToken: string) {
+  async handle(userId: string, pushToken: string): Promise<ApiResponse> {
     const user = await UserModuleModel.findById(userId);
 
     if (!user) {
@@ -12,6 +13,9 @@ export class UserUpdatePushTokenUseCase {
     user.pushToken = pushToken;
     await user.save();
 
-    return { message: "Token de notificação atualizado com sucesso." };
+    return {
+      success: true,
+      message: "Token de notificação atualizado com sucesso.",
+    };
   }
 }

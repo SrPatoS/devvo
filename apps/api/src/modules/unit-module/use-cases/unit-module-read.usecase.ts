@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { NotFoundError } from "../../../application/error/application.error.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { UnitModuleModel } from "../unit-module.schema.ts";
@@ -7,7 +8,7 @@ export class UnitModuleReadUseCase {
   private progressionService = new UserProgressionService();
   constructor() {}
 
-  async handle(userId: string, languageId?: string) {
+  async handle(userId: string, languageId?: string): Promise<ApiResponse> {
     // Auto-check progression to keep level in sync
     await this.progressionService.checkAndUpgradeLevel(userId);
 
@@ -104,6 +105,6 @@ export class UnitModuleReadUseCase {
       }
     }
 
-    return units;
+    return { success: true, data: units };
   }
 }

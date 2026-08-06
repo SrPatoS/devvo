@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { CacheTTL } from "../../../providers/dragonflydb/dragonflydb.base.ts";
 import { LeagueBucketModuleCache } from "../league-bucket-module.cache.ts";
@@ -13,13 +14,13 @@ export class LeagueBucketGetLeaderboardUseCase {
     this.leagueBucketModuleCache = new LeagueBucketModuleCache();
   }
 
-  async handle(userId: string) {
+  async handle(userId: string): Promise<ApiResponse> {
     const cacheKey = userId;
 
     // Try to get from cache first
     const cachedData = await this.leagueBucketModuleCache.get(cacheKey);
     if (cachedData) {
-      return cachedData;
+      return { success: true, data: cachedData };
     }
 
     // If not in cache, fetch from database
@@ -37,7 +38,7 @@ export class LeagueBucketGetLeaderboardUseCase {
     });
 
     if (!bucket) {
-      return null;
+      return { success: true, data: null };
     }
 
     const sortedUsers = bucket.users.sort((a, b) => b.xp - a.xp);
@@ -92,6 +93,6 @@ export class LeagueBucketGetLeaderboardUseCase {
     // Store in cache with SHORT TTL (1 minute) - leaderboard changes frequently
     await this.leagueBucketModuleCache.set(cacheKey, result, CacheTTL.SHORT);
 
-    return result;
+    return { success: true, data: result };
   }
 }

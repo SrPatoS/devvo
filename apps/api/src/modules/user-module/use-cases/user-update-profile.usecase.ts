@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { LeagueBucketModuleCache } from "../../league-bucket-module/league-bucket-module.cache.ts";
 import { LeagueBucketModuleModel } from "../../league-bucket-module/league-bucket-module.schema.ts";
@@ -23,7 +24,10 @@ export class UserUpdateProfileUseCase {
     this.leagueBucketModuleCache = new LeagueBucketModuleCache();
   }
 
-  async handle(userId: string, data: UpdateProfileData) {
+  async handle(
+    userId: string,
+    data: UpdateProfileData
+  ): Promise<ApiResponse> {
     const user = await UserModuleModel.findById(userId);
 
     if (!user) {
@@ -117,27 +121,30 @@ export class UserUpdateProfileUseCase {
     const nextLevel = await UserLevelModuleModel.findOne({ level: user.level + 1 });
 
     return {
-      id: user._id.toString(),
-      name: user.name,
-      username: user.username || null,
-      email: user.email,
-      bio: user.bio || null,
-      interestedLanguages: user.interestedLanguages || [],
-      dailyGoal: user.dailyGoal,
-      difficultyLevel: user.difficultyLevel,
-      profilePicture: avatarUrl,
-      level: user.level,
-      xp: user.xp,
-      stars: user.stars,
-      levelTitle: user.levelTitle,
-      leagueTitle: user.leagueTitle,
-      auth: user.auth,
-      currentTheme: user.currentTheme || "default",
-      themeMetadata: themeMetadata,
-      points: user.points || 0,
-      hearts: user.hearts ?? 0,
-      maxHearts: user.maxHearts ?? 5,
-      nextLevelXp: nextLevel ? nextLevel.xpRequired : null
+      success: true,
+      data: {
+        id: user._id.toString(),
+        name: user.name,
+        username: user.username || null,
+        email: user.email,
+        bio: user.bio || null,
+        interestedLanguages: user.interestedLanguages || [],
+        dailyGoal: user.dailyGoal,
+        difficultyLevel: user.difficultyLevel,
+        profilePicture: avatarUrl,
+        level: user.level,
+        xp: user.xp,
+        stars: user.stars,
+        levelTitle: user.levelTitle,
+        leagueTitle: user.leagueTitle,
+        auth: user.auth,
+        currentTheme: user.currentTheme || "default",
+        themeMetadata: themeMetadata,
+        points: user.points || 0,
+        hearts: user.hearts ?? 0,
+        maxHearts: user.maxHearts ?? 5,
+        nextLevelXp: nextLevel ? nextLevel.xpRequired : null,
+      },
     };
   }
 }

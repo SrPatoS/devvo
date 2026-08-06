@@ -9,7 +9,7 @@ export class UnitModuleController {
     const userId = context.get("userId") as string;
     const language = context.req.query("language") ?? "";
     const result = await useCase.handle(userId, language);
-    return context.json(result);
+    return context.json(result.data);
   }
 
   async getLessonByUnit(context: Context) {

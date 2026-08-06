@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { FriendshipModuleModel, FriendshipStatus } from "../friendship-module.schema.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
 import { PracticeResultModuleModel } from "../../practice-result-module/practice-result-module.schema.ts";
@@ -5,7 +6,7 @@ import { NotFoundError } from "../../../application/error/application.error.ts";
 import { QueryHelper } from "../../../application/helper/query.helper.ts";
 
 export class FriendshipGetFriendProfileUseCase {
-  async handle(userId: string, friendId: string) {
+  async handle(userId: string, friendId: string): Promise<ApiResponse> {
     // Check friendship status
     const friendship = await FriendshipModuleModel.findOne({
       $or: [
@@ -75,28 +76,31 @@ export class FriendshipGetFriendProfileUseCase {
       `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(friend.name)}&backgroundColor=7F5AF0`;
 
     return {
-      id: friend._id.toString(),
-      name: friend.name,
-      username: friend.username || null,
-      bio: friend.bio || null,
-      profilePicture: avatarUrl,
-      level: friend.level,
-      xp: friend.xp,
-      stars: friend.stars,
-      points: friend.points || 0,
-      levelTitle: friend.levelTitle,
-      leagueTitle: friend.leagueTitle,
-      interestedLanguages: friend.interestedLanguages || [],
-      dailyGoal: friend.dailyGoal || 100,
-      friendshipStatus,
-      activityStats: {
-        dailyXp,
+      success: true,
+      data: {
+        id: friend._id.toString(),
+        name: friend.name,
+        username: friend.username || null,
+        bio: friend.bio || null,
+        profilePicture: avatarUrl,
+        level: friend.level,
+        xp: friend.xp,
+        stars: friend.stars,
+        points: friend.points || 0,
+        levelTitle: friend.levelTitle,
+        leagueTitle: friend.leagueTitle,
+        interestedLanguages: friend.interestedLanguages || [],
         dailyGoal: friend.dailyGoal || 100,
-        dailyChallenge: {
-          completed: completedPracticesToday,
-          goal: 3,
+        friendshipStatus,
+        activityStats: {
+          dailyXp,
+          dailyGoal: friend.dailyGoal || 100,
+          dailyChallenge: {
+            completed: completedPracticesToday,
+            goal: 3,
+          },
+          weeklyActivity,
         },
-        weeklyActivity,
       },
     };
   }

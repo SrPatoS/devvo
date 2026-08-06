@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { R2Provider } from "../../../providers/r2/r2.provider.ts";
 
 export class UserGetUploadAvatarUrlUseCase {
@@ -7,7 +8,7 @@ export class UserGetUploadAvatarUrlUseCase {
     this.r2Provider = new R2Provider();
   }
 
-  async handle(userId: string, contentType: string) {
+  async handle(userId: string, contentType: string): Promise<ApiResponse> {
     const extension = contentType.split("/")[1] || "jpg";
     const key = `avatars/${userId}-${Date.now()}.${extension}`;
     
@@ -15,9 +16,12 @@ export class UserGetUploadAvatarUrlUseCase {
     const publicUrl = this.r2Provider.getPublicUrl(key);
 
     return {
-      uploadUrl,
-      publicUrl,
-      key
+      success: true,
+      data: {
+        uploadUrl,
+        publicUrl,
+        key,
+      },
     };
   }
 }

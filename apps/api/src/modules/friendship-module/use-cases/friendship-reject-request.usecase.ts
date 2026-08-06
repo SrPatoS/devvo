@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { FriendshipModuleModel, FriendshipStatus } from "../friendship-module.schema.ts";
 import { BadRequestError, NotFoundError } from "../../../application/error/application.error.ts";
 import { FriendshipModuleCache } from "../friendship-module.cache.ts";
@@ -9,7 +10,7 @@ export class FriendshipRejectRequestUseCase {
     this.friendshipModuleCache = new FriendshipModuleCache();
   }
 
-  async handle(userId: string, friendshipId: string) {
+  async handle(userId: string, friendshipId: string): Promise<ApiResponse> {
     const friendship = await FriendshipModuleModel.findById(friendshipId);
 
     if (!friendship) {
@@ -33,7 +34,7 @@ export class FriendshipRejectRequestUseCase {
     // Invalidate cache
     await this.invalidateCache(friendship.userId, friendship.friendId);
 
-    return { message: "Solicitação rejeitada." };
+    return { success: true, message: "Solicitação rejeitada." };
   }
 
   private async invalidateCache(userId: string, friendId: string) {

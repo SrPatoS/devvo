@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { CreateTransactionUseCase } from "../../transaction-module/use-cases/create-transaction.usecase.ts";
 import { TransactionType } from "../../transaction-module/transaction-module.schema.ts";
@@ -12,7 +13,7 @@ export class PurchaseStoreItemUseCase {
     this.createTransactionUseCase = new CreateTransactionUseCase();
   }
 
-  async handle(userId: string, itemId: string) {
+  async handle(userId: string, itemId: string): Promise<ApiResponse> {
     const item = await StoreModuleModel.findById(itemId);
 
     if (!item || !item.isActive) {

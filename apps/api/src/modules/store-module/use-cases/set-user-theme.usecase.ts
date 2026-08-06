@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { BadRequestError } from "../../../application/error/application.error.ts";
 import { UserModuleCache } from "../../user-module/user-module.cache.ts";
 import { UserModuleModel } from "../../user-module/user-module.schema.ts";
@@ -11,12 +12,12 @@ export class SetUserThemeUseCase {
     this.userModuleCache = new UserModuleCache();
   }
 
-  async handle(userId: string, themeId: string) {
+  async handle(userId: string, themeId: string): Promise<ApiResponse> {
     // If it's the "default" theme, allow it anytime
     if (themeId === "default") {
       await UserModuleModel.updateOne({ _id: userId }, { $set: { currentTheme: "default" } });
       await this.userModuleCache.delete(`profile:${userId}`);
-      return { success: true, theme: "default" };
+      return { success: true, data: { theme: "default" } };
     }
 
     // Verify item exists and is a theme
@@ -44,6 +45,6 @@ export class SetUserThemeUseCase {
        console.error("Error invalidating profile cache:", error);
     }
 
-    return { success: true, theme: item.title };
+    return { success: true, data: { theme: item.title } };
   }
 }

@@ -1,3 +1,4 @@
+import type { ApiResponse } from "../../../application/api/application.api.ts";
 import { UserModuleModel } from "../user-module.schema.ts";
 
 export interface GlobalLeaderboardEntry {
@@ -11,7 +12,9 @@ export interface GlobalLeaderboardEntry {
 }
 
 export class UserGetGlobalRankingUseCase {
-  public async handle(currentUserId: string): Promise<GlobalLeaderboardEntry[]> {
+  public async handle(
+    currentUserId: string
+  ): Promise<ApiResponse<GlobalLeaderboardEntry[]>> {
     // Busca até os top 100 usuários ordenados de forma global por Level e na sequência por XP
     const topUsers = await UserModuleModel.find({ isActive: true })
       .select("_id name profilePicture level xp")
@@ -65,6 +68,6 @@ export class UserGetGlobalRankingUseCase {
       }
     }
 
-    return ranking;
+    return { success: true, data: ranking };
   }
 }
