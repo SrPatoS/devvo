@@ -1,11 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
 import api from "@/libs/axios";
+import { ApiResponseType } from "@/types/api-response.type";
 
 async function changePassword(data: {
   currentPassword: string;
   newPassword: string;
-}): Promise<{ success: boolean; message: string }> {
-  const response = await api.post("/user/change-password", data);
+}): Promise<ApiResponseType<null>> {
+  const response = await api.post<ApiResponseType<null>>(
+    "/user/change-password",
+    data,
+  );
   return response.data;
 }
 

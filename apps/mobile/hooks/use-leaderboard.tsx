@@ -2,6 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 
 import { environment } from "@/environment/environment";
 import api from "@/libs/axios";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export interface LeaderboardEntry {
   userId: string;
@@ -24,8 +28,10 @@ export interface LeaderboardResponse {
 }
 
 async function fetchLeaderboard(): Promise<LeaderboardResponse> {
-  const response = await api.get("/league/leaderboard");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<LeaderboardResponse>>(
+    "/league/leaderboard",
+  );
+  return unwrapApiResponse(response.data);
 }
 
 export function useLeaderboard() {

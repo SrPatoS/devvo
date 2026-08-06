@@ -1,5 +1,8 @@
 import { environment } from "@/environment/environment";
-import { ApiResponseType } from "@/types/api-response.type";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
@@ -104,7 +107,9 @@ api.interceptors.response.use(
         { headers: { "x-api-key": environment.apiKey } }, // sem Authorization
       );
 
-      const { accessToken, refreshToken: newRefresh } = resp.data.data;
+      const { accessToken, refreshToken: newRefresh } = unwrapApiResponse(
+        resp.data,
+      );
 
       await SecureStore.setItemAsync("token", accessToken);
       await SecureStore.setItemAsync("refreshToken", newRefresh);

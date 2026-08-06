@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "@/libs/axios";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 // Types
 export interface Friend {
@@ -61,28 +65,38 @@ export interface FriendProfile extends Friend {
 
 // API Functions
 async function fetchFriends(): Promise<Friend[]> {
-  const response = await api.get("/friendship/list");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<Friend[]>>(
+    "/friendship/list",
+  );
+  return unwrapApiResponse(response.data);
 }
 
 async function fetchPendingRequests(): Promise<PendingRequest[]> {
-  const response = await api.get("/friendship/pending");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<PendingRequest[]>>(
+    "/friendship/pending",
+  );
+  return unwrapApiResponse(response.data);
 }
 
 async function searchUsers(query: string): Promise<SearchUser[]> {
-  const response = await api.get(`/friendship/search?query=${encodeURIComponent(query)}`);
-  return response.data.data;
+  const response = await api.get<ApiResponseType<SearchUser[]>>(
+    `/friendship/search?query=${encodeURIComponent(query)}`,
+  );
+  return unwrapApiResponse(response.data);
 }
 
 async function fetchFriendsRanking(): Promise<FriendRanking[]> {
-  const response = await api.get("/friendship/ranking");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<FriendRanking[]>>(
+    "/friendship/ranking",
+  );
+  return unwrapApiResponse(response.data);
 }
 
 async function fetchFriendProfile(friendId: string): Promise<FriendProfile> {
-  const response = await api.get(`/friendship/profile/${friendId}`);
-  return response.data.data;
+  const response = await api.get<ApiResponseType<FriendProfile>>(
+    `/friendship/profile/${friendId}`,
+  );
+  return unwrapApiResponse(response.data);
 }
 
 async function sendFriendRequest(friendId: string): Promise<void> {

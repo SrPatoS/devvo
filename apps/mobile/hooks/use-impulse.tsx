@@ -1,5 +1,9 @@
 import api from "@/libs/axios";
 import { useQuery } from "@tanstack/react-query";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export interface ImpulseStats {
   currentStreak: number;
@@ -9,8 +13,10 @@ export interface ImpulseStats {
 }
 
 async function fetchImpulseStats(): Promise<ImpulseStats> {
-  const response = await api.get("/user/impulse");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<ImpulseStats>>(
+    "/user/impulse",
+  );
+  return unwrapApiResponse(response.data);
 }
 
 export function useImpulse() {

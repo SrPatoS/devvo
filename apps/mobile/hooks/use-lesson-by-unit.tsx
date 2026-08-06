@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
-import { ApiResponseType } from "@/types/api-response.type";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 import { PracticeItem } from "@/hooks/use-practice-by-lesson";
 
@@ -22,7 +25,7 @@ export function useLessonByUnit(unitId: string) {
       const response = await api.get<ApiResponseType<Lesson>>(
         `/lesson/by-unit/${unitId}`,
       );
-      return response.data.data;
+      return unwrapApiResponse(response.data);
     },
     staleTime: 1000 * 60 * 5, // 5 minutes - lesson content rarely changes
   });

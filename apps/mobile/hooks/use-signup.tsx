@@ -2,7 +2,11 @@ import { useMutation } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
 import { Analytics } from "@/libs/analytics";
-import { ApiErrorResponse, ApiResponseType } from "@/types/api-response.type";
+import {
+  ApiErrorResponse,
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 import * as SecureStore from "expo-secure-store";
 
 type DeviceInfo = {
@@ -29,7 +33,7 @@ export function useSignup() {
         ApiResponseType<{ token: string; refreshToken: string }>
       >("/user", credentials);
 
-      const { token, refreshToken } = response.data.data;
+      const { token, refreshToken } = unwrapApiResponse(response.data);
 
       if (token && refreshToken) {
         await SecureStore.setItemAsync("token", token);

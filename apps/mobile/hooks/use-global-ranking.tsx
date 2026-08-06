@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { environment } from "@/environment/environment";
 import api from "@/libs/axios";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export interface GlobalLeaderboardEntry {
   userId: string;
@@ -13,8 +17,10 @@ export interface GlobalLeaderboardEntry {
 }
 
 async function fetchGlobalRanking(): Promise<GlobalLeaderboardEntry[]> {
-  const response = await api.get("/user/global-ranking");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<GlobalLeaderboardEntry[]>>(
+    "/user/global-ranking",
+  );
+  return unwrapApiResponse(response.data);
 }
 
 export function useGlobalRanking() {

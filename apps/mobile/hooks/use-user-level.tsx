@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
-import { ApiResponseType } from "@/types/api-response.type";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export type UserLevel = {
   xp: number;
@@ -16,7 +19,7 @@ export function useUserLevel() {
     queryFn: async (): Promise<UserLevel> => {
       const response =
         await api.get<ApiResponseType<UserLevel>>("/user-level/level");
-      return response.data.data;
+      return unwrapApiResponse(response.data);
     },
     staleTime: 1000 * 60 * 5, // 5 minutes - level thresholds are static
   });

@@ -10,12 +10,12 @@ interface OnboardingPreferences {
 
 export function useUpdateOnboardingPreferences() {
   return useMutation<
-    ApiResponseType<any>,
+    ApiResponseType<null>,
     ApiErrorResponse,
     OnboardingPreferences
   >({
     mutationFn: async (preferences: OnboardingPreferences) => {
-      const response = await api.patch<ApiResponseType<any>>(
+      const response = await api.patch<ApiResponseType<null>>(
         "/user/onboarding-preferences",
         preferences
       );

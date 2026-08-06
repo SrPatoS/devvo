@@ -2,7 +2,11 @@ import { useMutation } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
 import { Analytics } from "@/libs/analytics";
-import { ApiErrorResponse } from "@/types/api-response.type";
+import {
+  ApiErrorResponse,
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 import * as SecureStore from "expo-secure-store";
 
 type DeviceInfo = {
@@ -39,8 +43,11 @@ export function useLogin(authOption: UserAuthOption = UserAuthOption.DEFAULT) {
         authOption === UserAuthOption.GOOGLE
           ? "/auth/google-auth"
           : "/auth/login";
-      const response = await api.post(endpoint, credentials);
-      const data = response.data.data;
+      const response = await api.post<ApiResponseType<LoginResponse>>(
+        endpoint,
+        credentials,
+      );
+      const data = unwrapApiResponse(response.data);
 
       await SecureStore.setItemAsync("token", data.token);
       await SecureStore.setItemAsync("refreshToken", data.refreshToken);

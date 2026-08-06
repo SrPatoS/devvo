@@ -1,5 +1,9 @@
 import api from "@/libs/axios";
 import { useQuery } from "@tanstack/react-query";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export interface Achievement {
   id: string;
@@ -10,8 +14,10 @@ export interface Achievement {
 }
 
 async function fetchUserAchievements(): Promise<Achievement[]> {
-  const response = await api.get("/user-achievements");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<Achievement[]>>(
+    "/user-achievements",
+  );
+  return unwrapApiResponse(response.data);
 }
 
 export function useUserAchievements(enabled: boolean = true) {

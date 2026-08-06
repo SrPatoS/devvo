@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export interface AppBanner {
   id: string;
@@ -18,8 +22,8 @@ export interface AppBanner {
 }
 
 async function fetchBanners(): Promise<AppBanner[]> {
-  const response = await api.get("/banner");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<AppBanner[]>>("/banner");
+  return unwrapApiResponse(response.data);
 }
 
 export function useBanners() {
@@ -35,7 +39,9 @@ export function useCompleteBanner() {
 
   return useMutation({
     mutationFn: async (bannerId: string) => {
-      const response = await api.post("/banner/complete", { bannerId });
+      const response = await api.post<
+        ApiResponseType<{ xpReward: number; achievementId: string | null }>
+      >("/banner/complete", { bannerId });
       return response.data;
     },
     onSuccess: () => {

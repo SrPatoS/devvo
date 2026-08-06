@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Analytics } from "@/libs/analytics";
 import api from "@/libs/axios";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export interface UserProfile {
   id: string;
@@ -41,8 +45,10 @@ export interface UserProfile {
 }
 
 async function fetchUserProfile(): Promise<UserProfile> {
-  const response = await api.get("/user/profile");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<UserProfile>>(
+    "/user/profile",
+  );
+  return unwrapApiResponse(response.data);
 }
 
 async function updateUserProfile(data: {
@@ -54,8 +60,11 @@ async function updateUserProfile(data: {
   dailyGoal?: number;
   profilePicture?: string;
 }): Promise<UserProfile> {
-  const response = await api.put("/user/profile", data);
-  return response.data.data;
+  const response = await api.put<ApiResponseType<UserProfile>>(
+    "/user/profile",
+    data,
+  );
+  return unwrapApiResponse(response.data);
 }
 
 export function useUserProfile() {
@@ -69,8 +78,11 @@ export function useUserProfile() {
 export function useUpdatePushToken() {
   return useMutation({
     mutationFn: async (pushToken: string) => {
-      const { data } = await api.patch("/user/push-token", { pushToken });
-      return data;
+      const response = await api.patch<ApiResponseType<null>>(
+        "/user/push-token",
+        { pushToken },
+      );
+      return response.data;
     },
     onSuccess: () => {
       // No need to invalidate profile for this

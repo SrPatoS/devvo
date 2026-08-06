@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
-import { ApiResponseType } from "@/types/api-response.type";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export type TodayCompletedPractices = {
   current: number;
@@ -21,7 +24,7 @@ export function useDashboardIndicators() {
       const response = await api.get<ApiResponseType<DashboardIndicators>>(
         `/practice-result/indicators`,
       );
-      return response.data.data!;
+      return unwrapApiResponse(response.data);
     },
     staleTime: 1000 * 60, // 1 minute - indicators updated frequently
   });

@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import api from "@/libs/axios";
-import { ApiResponseType } from "@/types/api-response.type";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export enum QuestionType {
   MULTIPLE_CHOICE = "MULTIPLE_CHOICE",
@@ -32,7 +35,7 @@ export function usePracticeByLesson(lessonId: string) {
       const response = await api.get<ApiResponseType<PracticeItem>>(
         `/practice/by-lesson/${lessonId}`,
       );
-      return response.data.data;
+      return unwrapApiResponse(response.data);
     },
     staleTime: 1000 * 60 * 5, // 5 minutes - practice questions rarely change
   });

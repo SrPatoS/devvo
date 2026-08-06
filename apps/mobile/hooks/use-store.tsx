@@ -1,6 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/libs/axios";
-import { ApiErrorResponse } from "@/types/api-response.type";
+import {
+  ApiErrorResponse,
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export type StoreItemType = "theme" | "consumable" | "avatar";
 
@@ -22,6 +26,11 @@ export interface InventoryItem {
   purchasedAt: string;
 }
 
+interface LegacySetThemeResponse {
+  success: boolean;
+  theme?: string;
+}
+
 export function useStore() {
   const queryClient = useQueryClient();
 
@@ -29,8 +38,10 @@ export function useStore() {
   const itemsQuery = useQuery({
     queryKey: ["store-items"],
     queryFn: async () => {
-      const { data } = await api.get<{ success: boolean; data: StoreItem[] }>("/store/items");
-      return data.data;
+      const response = await api.get<ApiResponseType<StoreItem[]>>(
+        "/store/items",
+      );
+      return unwrapApiResponse(response.data);
     },
   });
 
@@ -38,16 +49,21 @@ export function useStore() {
   const inventoryQuery = useQuery({
     queryKey: ["user-inventory"],
     queryFn: async () => {
-      const { data } = await api.get<{ success: boolean; data: InventoryItem[] }>("/store/inventory");
-      return data.data;
+      const response = await api.get<ApiResponseType<InventoryItem[]>>(
+        "/store/inventory",
+      );
+      return unwrapApiResponse(response.data);
     },
   });
 
   // Purchase item mutation
   const purchaseMutation = useMutation<any, ApiErrorResponse, string>({
     mutationFn: async (itemId: string) => {
-      const { data } = await api.post("/store/purchase", { itemId });
-      return data;
+      const response = await api.post<ApiResponseType<InventoryItem>>(
+        "/store/purchase",
+        { itemId },
+      );
+      return response.data;
     },
     onSuccess: () => {
       // Invalidate relevant queries to update balance and inventory
@@ -59,8 +75,12 @@ export function useStore() {
   // Set theme mutation
   const setThemeMutation = useMutation<any, ApiErrorResponse, string>({
     mutationFn: async (themeId: string) => {
-      const { data } = await api.post("/store/set-theme", { themeId });
-      return data;
+      // This endpoint keeps its legacy response shape for older app versions.
+      const response = await api.post<LegacySetThemeResponse>(
+        "/store/set-theme",
+        { themeId },
+      );
+      return response.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });

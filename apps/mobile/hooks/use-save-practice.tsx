@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import api from "@/libs/axios";
 import { Analytics } from "@/libs/analytics";
-import { ApiErrorResponse } from "@/types/api-response.type";
+import {
+  ApiErrorResponse,
+  ApiResponseType,
+} from "@/types/api-response.type";
 
 import { useCustomMutation } from "@/hooks/use-custom-mutation";
 import { addToOfflinePracticeQueue, getOfflinePracticeQueue, removeFromOfflinePracticeQueue } from "@/libs/mmkv";
@@ -26,9 +29,7 @@ export interface PracticeResultPayload {
   date: Date;
 }
 
-interface SavePracticeResponse {
-  message: string;
-}
+type SavePracticeResponse = ApiResponseType<null>;
 
 // Background sync function
 export const syncOfflinePractices = async (queryClient?: any) => {
@@ -100,7 +101,10 @@ export function useSavePractice() {
       });
 
       try {
-        const { data } = await api.post("/practice-result/complete", payload);
+        const response = await api.post<SavePracticeResponse>(
+          "/practice-result/complete",
+          payload,
+        );
 
         // 3. Se API deu certo, remove da fila
         const currentQueue = getOfflinePracticeQueue();
@@ -110,7 +114,7 @@ export function useSavePractice() {
         if (queuedItem) {
           removeFromOfflinePracticeQueue(queuedItem.id);
         }
-        return data;
+        return response.data;
       } catch (error) {
         // Deixa estourar, a fila offline cuidará do sync depois
         throw error;

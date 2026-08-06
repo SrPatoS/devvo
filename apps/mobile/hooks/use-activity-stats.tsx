@@ -1,5 +1,9 @@
 import api from "@/libs/axios";
 import { useQuery } from "@tanstack/react-query";
+import {
+  ApiResponseType,
+  unwrapApiResponse,
+} from "@/types/api-response.type";
 
 export interface WeeklyActivity {
   day: string;
@@ -17,8 +21,10 @@ export interface ActivityStats {
 }
 
 async function fetchActivityStats(): Promise<ActivityStats> {
-  const response = await api.get("/user/activity-stats");
-  return response.data.data;
+  const response = await api.get<ApiResponseType<ActivityStats>>(
+    "/user/activity-stats",
+  );
+  return unwrapApiResponse(response.data);
 }
 
 export function useActivityStats() {
