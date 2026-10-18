@@ -1,4 +1,4 @@
-import { Check, Code2, LockKeyhole, Play } from "lucide-react";
+import { Check, LockKeyhole, Play } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 function PathMarker({ state }) {
@@ -80,10 +80,7 @@ export function ProgressPath({
               {unit.detail && <em>{unit.detail}</em>}
             </span>
             {unit.state === "current" && interactive && (
-              <span className="devvo-path__callout">COMEÇAR</span>
-            )}
-            {unit.state === "complete" && interactive && (
-              <span className="devvo-path__status">Concluída</span>
+              <span className="devvo-path__callout">Começar →</span>
             )}
           </li>
         );

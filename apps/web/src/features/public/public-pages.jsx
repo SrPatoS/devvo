@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Code2, Mail, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { DevvoBrand } from "../../design-system";
@@ -81,20 +81,19 @@ export function PublicPage({ children, className = "" }) {
   );
 }
 
-function PublicHero({ label, title, children }) {
+function PublicHero({ title, children }) {
   return (
     <section className="public-hero public-container">
-      {label && <span className="public-page-tag">{label}</span>}
       <h1>{title}</h1>
       {children}
     </section>
   );
 }
 
-function DocumentPage({ label, title, intro, children }) {
+function DocumentPage({ title, intro, children }) {
   return (
     <PublicPage className="document-page">
-      <PublicHero label={label} title={title}>
+      <PublicHero title={title}>
         <p>{intro}</p>
       </PublicHero>
       <article className="public-document public-container">{children}</article>
@@ -105,7 +104,7 @@ function DocumentPage({ label, title, intro, children }) {
 export function AboutPage() {
   return (
     <PublicPage className="about-page">
-      <PublicHero label="Sobre o projeto" title="Prática constante para quem quer dominar lógica e código.">
+      <PublicHero title="Prática constante para dominar lógica e código.">
         <p>
           O Devvo nasceu para resolver uma dificuldade comum de quem estuda programação: assistir a horas de aulas
           teóricas, mas travar na hora de ler um trecho de código ou estruturar uma função simples.
@@ -121,52 +120,41 @@ export function AboutPage() {
       </PublicHero>
 
       <section className="public-container public-section">
-        <div className="about-principles-grid">
-          <article className="about-card">
-            <span className="about-card-num">01</span>
+        <div className="about-open-columns">
+          <div className="about-col">
+            <span className="about-col-num">01</span>
             <h2>Explicações diretas ao ponto</h2>
             <p>
               Sem rodeios acadêmicos. Cada módulo introduz um conceito de forma objetiva e mostra imediatamente como ele
               se comporta no código real.
             </p>
-          </article>
-          <article className="about-card">
-            <span className="about-card-num">02</span>
+          </div>
+          <div className="about-col">
+            <span className="about-col-num">02</span>
             <h2>Exercícios com justificativa</h2>
             <p>
               Saber qual alternativa está certa não basta. Nossos exercícios explicam passo a passo como o interpretador
               avalia a expressão ou função.
             </p>
-          </article>
-          <article className="about-card">
-            <span className="about-card-num">03</span>
+          </div>
+          <div className="about-col">
+            <span className="about-col-num">03</span>
             <h2>Hábito diário sustentável</h2>
             <p>
               Quinze minutos bem aproveitados todos os dias constroem mais base do que maratonas esporádicas. A ofensiva
               e as metas diárias ajudam a manter a constância.
             </p>
-          </article>
+          </div>
         </div>
       </section>
 
-      <section className="public-container public-section about-platform-box">
-        <div>
-          <h2>Na web ou no aplicativo Android</h2>
-          <p>
-            A trilha de JavaScript conta com 50 módulos progressivos. Além das lições e práticas, você conta com
-            histórico completo de estudo, sistema de ligas semanais, lista de amigos, conquistas e personalização de
-            perfil.
-          </p>
-          <div className="about-platform-badges">
-            <span>
-              <Code2 size={16} /> 50 módulos de JavaScript
-            </span>
-            <span>
-              <Smartphone size={16} /> Sincronizado com o app Android
-            </span>
-          </div>
-        </div>
-        <div className="about-platform-action">
+      <section className="public-container public-section about-platform-section">
+        <h2>Na web ou no aplicativo Android</h2>
+        <p>
+          A trilha de JavaScript conta com 50 módulos progressivos. Além das lições e práticas, você conta com histórico
+          completo de estudo, sistema de ligas semanais, lista de amigos, conquistas e personalização de perfil.
+        </p>
+        <div className="public-hero-actions">
           <Link className="primary-button" to="/criar-conta">
             Criar minha conta <ArrowRight size={18} />
           </Link>
@@ -179,47 +167,40 @@ export function AboutPage() {
 export function ContactPage() {
   return (
     <PublicPage className="contact-page">
-      <PublicHero label="Suporte e contato" title="Como podemos ajudar você?">
+      <PublicHero title="Como podemos ajudar você?">
         <p>
           Se você encontrou algum erro em uma questão, teve problemas de acesso na conta ou quer sugerir melhorias para
           a plataforma, fale diretamente com a nossa equipe.
         </p>
       </PublicHero>
 
-      <section className="public-container public-section contact-grid">
-        <article className="contact-card">
-          <span className="public-icon green">
-            <Mail size={20} />
-          </span>
-          <h2>Suporte geral e sugestões</h2>
-          <p>
-            Dúvidas sobre funcionamento das trilhas, sincronização de progresso entre web e app, relato de bugs ou
-            feedback sobre exercícios.
-          </p>
-          <a className="secondary-button" href={"mailto:" + supportEmail}>
-            {supportEmail} <ArrowRight size={16} />
-          </a>
-        </article>
+      <section className="public-container public-section">
+        <div className="contact-open-columns">
+          <div className="contact-col">
+            <h2>Suporte geral e sugestões</h2>
+            <p>
+              Dúvidas sobre funcionamento das trilhas, sincronização de progresso entre web e app, relato de bugs ou
+              feedback sobre exercícios.
+            </p>
+            <a className="text-link" href={"mailto:" + supportEmail}>
+              {supportEmail} <ArrowRight size={16} />
+            </a>
+          </div>
 
-        <article className="contact-card">
-          <span className="public-icon purple">
-            <ShieldCheck size={20} />
-          </span>
-          <h2>Privacidade e dados da conta</h2>
-          <p>
-            Solicitações relacionadas à LGPD, esclarecimentos sobre dados armazenados, alteração cadastral ou pedidos de
-            exclusão definitiva de conta.
-          </p>
-          <a className="secondary-button" href={"mailto:" + supportEmail + "?subject=Privacidade%20-%20Devvo"}>
-            Solicitar atendimento <ArrowRight size={16} />
-          </a>
-        </article>
-      </section>
+          <div className="contact-col">
+            <h2>Privacidade e dados da conta</h2>
+            <p>
+              Solicitações relacionadas à LGPD, esclarecimentos sobre dados armazenados, alteração cadastral ou pedidos
+              de exclusão definitiva de conta.
+            </p>
+            <a className="text-link" href={"mailto:" + supportEmail + "?subject=Privacidade%20-%20Devvo"}>
+              Solicitar atendimento sobre dados <ArrowRight size={16} />
+            </a>
+          </div>
+        </div>
 
-      <section className="public-container contact-note">
-        <CheckCircle2 size={20} />
-        <p>
-          Dica: ao relatar um problema técnico, informe o e-mail da sua conta e se o erro ocorreu no navegador ou no
+        <p className="contact-plain-note">
+          Ao relatar um problema técnico, informe o e-mail da sua conta e se o erro ocorreu no navegador ou no
           aplicativo Android. Nunca envie sua senha por e-mail.
         </p>
       </section>
@@ -230,7 +211,7 @@ export function ContactPage() {
 export function FaqPage() {
   return (
     <PublicPage className="faq-page">
-      <PublicHero label="Central de dúvidas" title="Perguntas frequentes">
+      <PublicHero title="Perguntas frequentes">
         <p>Tire suas dúvidas sobre a trilha de JavaScript, a sincronização com o aplicativo e o funcionamento da conta.</p>
       </PublicHero>
 
@@ -246,14 +227,14 @@ export function FaqPage() {
         ))}
       </section>
 
-      <section className="public-container public-cta">
-        <div>
-          <h2>Não encontrou o que procurava?</h2>
-          <p>Envie uma mensagem para nossa equipe de suporte e responderemos o mais rápido possível.</p>
+      <section className="public-container public-section">
+        <h2>Não encontrou o que procurava?</h2>
+        <p className="public-cta-text">Envie uma mensagem para nossa equipe de suporte e responderemos o mais rápido possível.</p>
+        <div className="public-hero-actions">
+          <a className="primary-button" href={"mailto:" + supportEmail}>
+            Enviar e-mail <Mail size={17} />
+          </a>
         </div>
-        <a className="primary-button" href={"mailto:" + supportEmail}>
-          Enviar e-mail <Mail size={17} />
-        </a>
       </section>
     </PublicPage>
   );
@@ -262,7 +243,7 @@ export function FaqPage() {
 export function GuidePage() {
   return (
     <PublicPage className="guide-page">
-      <PublicHero label="Material de estudo aberto" title="Guia prático de fundamentos de JavaScript">
+      <PublicHero title="Guia prático de fundamentos de JavaScript">
         <p>
           Uma leitura direta para você entender variáveis, estruturas de decisão e funções antes de partir para os
           exercícios práticos.
@@ -271,23 +252,22 @@ export function GuidePage() {
 
       <article className="guide-document public-container">
         <aside className="guide-summary">
-          <strong>Capítulos do guia</strong>
-          <a href="#variaveis">1. Dados e variáveis</a>
-          <a href="#decisoes">2. Condições (if / else)</a>
-          <a href="#funcoes">3. Funções e retorno</a>
-          <a href="#proximo-passo">4. Praticar na trilha</a>
+          <strong>Capítulos</strong>
+          <a href="#variaveis">01. Dados e variáveis</a>
+          <a href="#decisoes">02. Condições (if / else)</a>
+          <a href="#funcoes">03. Funções e retorno</a>
+          <a href="#proximo-passo">04. Praticar na trilha</a>
         </aside>
 
         <div className="guide-body">
           <p>
             Programar consiste em receber informações, aplicar regras lógicas e devolver um resultado. Em JavaScript,
-            toda aplicação — da mais simples à mais complexa — apoia-se em três pilares iniciais: armazenar dados,
-            tomar decisões e organizar tarefas em funções.
+            toda aplicação apoia-se em três pilares iniciais: armazenar dados, tomar decisões e organizar tarefas em
+            funções.
           </p>
 
           <section id="variaveis">
-            <span className="guide-step-tag">Capítulo 01</span>
-            <h2>Dados e variáveis</h2>
+            <h2>1. Dados e variáveis</h2>
             <p>
               Uma variável serve para dar um nome legível a um valor na memória. Em JavaScript moderno, usamos{" "}
               <code>const</code> para valores que não serão reatribuídos e <code>let</code> quando o valor precisa mudar
@@ -303,8 +283,7 @@ export function GuidePage() {
           </section>
 
           <section id="decisoes">
-            <span className="guide-step-tag">Capítulo 02</span>
-            <h2>Decisões com condições</h2>
+            <h2>2. Decisões com condições</h2>
             <p>
               Para que um programa reaja a diferentes situações, usamos estruturas condicionais como <code>if</code> e{" "}
               <code>else</code>. Elas avaliam se uma comparação é verdadeira (<code>true</code>) ou falsa (
@@ -320,8 +299,7 @@ export function GuidePage() {
           </section>
 
           <section id="funcoes">
-            <span className="guide-step-tag">Capítulo 03</span>
-            <h2>Funções, parâmetros e retorno</h2>
+            <h2>3. Funções, parâmetros e retorno</h2>
             <p>
               Funções agrupam um conjunto de instruções para que você possa reutilizá-lo quantas vezes quiser sem
               duplicar código. Os <strong>parâmetros</strong> funcionam como variáveis de entrada, e o comando{" "}
@@ -336,13 +314,13 @@ export function GuidePage() {
             </p>
           </section>
 
-          <section id="proximo-passo" className="guide-callout">
-            <div>
-              <h2>Coloque esses conceitos em prática</h2>
-              <p>
-                No Devvo, você resolve questões interativas sobre cada um desses temas e acompanha sua evolução módulo a
-                módulo.
-              </p>
+          <section id="proximo-passo">
+            <h2>Coloque esses conceitos em prática</h2>
+            <p>
+              No Devvo, você resolve questões interativas sobre cada um desses temas e acompanha sua evolução módulo a
+              módulo.
+            </p>
+            <div className="public-hero-actions">
               <Link className="primary-button" to="/criar-conta">
                 Começar exercícios gratuitos <ArrowRight size={17} />
               </Link>
@@ -357,7 +335,6 @@ export function GuidePage() {
 export function TermsPage() {
   return (
     <DocumentPage
-      label="Documentação legal"
       title="Termos de Uso"
       intro="Regras e condições para utilização da plataforma web e do aplicativo Devvo."
     >
@@ -400,7 +377,6 @@ export function TermsPage() {
 export function CookiesPage() {
   return (
     <DocumentPage
-      label="Documentação legal"
       title="Política de Cookies"
       intro="Como utilizamos armazenamento local e cookies para autenticação, segurança e melhoria da plataforma."
     >
@@ -445,7 +421,6 @@ export function CookiesPage() {
 export function PrivacyPage() {
   return (
     <DocumentPage
-      label="Documentação legal"
       title="Política de Privacidade"
       intro="Transparência sobre quais dados coletamos, por que precisamos deles e como você controla suas informações."
     >

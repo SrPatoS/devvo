@@ -1,6 +1,5 @@
-import { createElement, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Award, Clock3, ShoppingBag, UserRound, Users } from "lucide-react";
 import api from "../../lib/api-client";
 import { getAvatarUrl } from "../../lib/avatar";
 
@@ -9,10 +8,9 @@ const query = async (url) => {
   return data.data ?? data;
 };
 
-const Shell = ({ icon, title, subtitle, children }) => (
+const Shell = ({ title, subtitle, children }) => (
   <section className="secondary-page">
     <header className="secondary-page-header">
-      <span className="secondary-header-icon">{createElement(icon, { size: 22 })}</span>
       <div>
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
@@ -25,13 +23,15 @@ const Shell = ({ icon, title, subtitle, children }) => (
 export function AchievementsPage() {
   const achievements = useQuery({ queryKey: ["user-achievements"], queryFn: () => query("/user-achievements") });
   return (
-    <Shell icon={Award} title="Suas Conquistas" subtitle="Insígnias desbloqueadas ao concluir módulos e desafios.">
+    <Shell title="Suas Conquistas" subtitle="Insígnias desbloqueadas ao concluir módulos e desafios.">
       <div className="achievement-grid">
         {(achievements.data ?? []).map((item) => (
           <article className={item.unlocked ? "unlocked" : ""} key={item.id}>
             <span className="achievement-badge">{item.icon}</span>
-            <strong>{item.name}</strong>
-            <small>{item.unlocked ? "Desbloqueada" : "Bloqueada"}</small>
+            <div>
+              <strong>{item.name}</strong>
+              <small>{item.unlocked ? "Desbloqueada" : "Bloqueada"}</small>
+            </div>
           </article>
         ))}
       </div>
@@ -50,13 +50,15 @@ export function StorePage() {
   const owned = new Set((inventory.data ?? []).map((item) => item.itemId?._id ?? item.itemId));
 
   return (
-    <Shell icon={ShoppingBag} title="Loja" subtitle="Troque seus bits por itens e personalizações.">
+    <Shell title="Loja" subtitle="Troque seus bits por itens e personalizações.">
       <div className="store-grid">
         {(items.data ?? []).map((item) => (
           <article key={item._id}>
             <span className="achievement-badge">{item.icon}</span>
-            <h2>{item.title}</h2>
-            <p>{item.description}</p>
+            <div className="store-item-copy">
+              <h2>{item.title}</h2>
+              <p>{item.description}</p>
+            </div>
             <button
               className={owned.has(item._id) ? "secondary-button" : "purple-button"}
               disabled={owned.has(item._id) || buy.isPending}
@@ -89,8 +91,8 @@ export function FriendsPage() {
   const list = term ? results.data ?? [] : friends.data ?? [];
 
   return (
-    <Shell icon={Users} title="Social" subtitle="Conecte-se com outros devs e acompanhe a evolução dos seus amigos.">
-      <div className="secondary-card friends-card">
+    <Shell title="Social" subtitle="Conecte-se com outros devs e acompanhe a evolução dos seus amigos.">
+      <div className="friends-section">
         <div className="friends-search-wrap">
           <input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Buscar pessoas pelo nome…" />
         </div>
@@ -99,22 +101,24 @@ export function FriendsPage() {
             {term ? "Nenhum usuário encontrado para essa busca." : "Use o campo acima para buscar e adicionar amigos."}
           </p>
         )}
-        {list.map((user) => (
-          <article key={user.id}>
-            <img src={getAvatarUrl(user.profilePicture)} alt="" />
-            <div>
-              <strong>{user.name}</strong>
-              <span>
-                Nível {user.level ?? 1} · {user.xp ?? 0} XP
-              </span>
-            </div>
-            {term && user.canSendRequest && (
-              <button type="button" onClick={() => request.mutate(user.id)}>
-                Adicionar
-              </button>
-            )}
-          </article>
-        ))}
+        <div className="friends-list">
+          {list.map((user) => (
+            <article key={user.id}>
+              <img src={getAvatarUrl(user.profilePicture)} alt="" />
+              <div>
+                <strong>{user.name}</strong>
+                <span>
+                  Nível {user.level ?? 1} · {user.xp ?? 0} XP
+                </span>
+              </div>
+              {term && user.canSendRequest && (
+                <button type="button" onClick={() => request.mutate(user.id)}>
+                  Adicionar
+                </button>
+              )}
+            </article>
+          ))}
+        </div>
         {pending.data?.length > 0 && <p className="friends-pending">{pending.data.length} convite(s) pendente(s).</p>}
       </div>
     </Shell>
@@ -126,8 +130,8 @@ export function HistoryPage() {
   const list = history.data?.data ?? history.data ?? [];
 
   return (
-    <Shell icon={Clock3} title="Histórico de Unidades" subtitle="Todos os módulos que você já finalizou.">
-      <div className="secondary-card history-list">
+    <Shell title="Histórico de Unidades" subtitle="Todos os módulos que você já finalizou.">
+      <div className="history-list">
         {list.length === 0 && <p className="friends-empty">Você ainda não concluiu nenhuma unidade.</p>}
         {list.map((item) => (
           <article key={item._id}>
@@ -286,7 +290,7 @@ export function AccountPage() {
 
   if (profile.isPending) {
     return (
-      <Shell icon={UserRound} title="Editar Perfil">
+      <Shell title="Editar Perfil">
         <div className="ranking-loading">
           <span />
           <span />
@@ -297,7 +301,7 @@ export function AccountPage() {
   }
 
   return (
-    <Shell icon={UserRound} title="Editar Perfil" subtitle="Ajuste seus dados, meta diária e preferências de estudo.">
+    <Shell title="Editar Perfil" subtitle="Ajuste seus dados, meta diária e preferências de estudo.">
       <ProfileEditForm
         key={profile.data?.id}
         user={profile.data}

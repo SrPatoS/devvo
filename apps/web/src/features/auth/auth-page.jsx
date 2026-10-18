@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, Code2, Eye, EyeOff, Flame } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { getApiErrorMessage } from "../../lib/api-client";
@@ -28,16 +28,6 @@ function GoogleMark() {
     </svg>
   );
 }
-
-const weekDays = [
-  { label: "D", done: true },
-  { label: "S", done: true },
-  { label: "T", done: true },
-  { label: "Q", done: true },
-  { label: "Q", today: true },
-  { label: "S", done: false },
-  { label: "S", done: false },
-];
 
 export function AuthPage({ mode }) {
   const isRegister = mode === "register";
@@ -100,78 +90,33 @@ export function AuthPage({ mode }) {
         <div className="auth-pitch-copy">
           <h1>Pratique programação um módulo por dia.</h1>
           <p>
-            Acesse a trilha interativa de JavaScript, resolva exercícios de código comentados e mantenha seu progresso
+            Acesse a trilha de JavaScript, resolva exercícios de código comentados e mantenha seu progresso
             sincronizado entre o navegador e o aplicativo Android.
           </p>
-
-          <div className="auth-preview-widget" aria-hidden="true">
-            <div className="auth-widget-streak">
-              <div className="auth-streak-count">
-                <Flame size={20} fill="currentColor" />
-                <strong>4 dias de ofensiva</strong>
-              </div>
-              <div className="auth-streak-goal">
-                <span>Desafio diário</span>
-                <b>2/3 concluídos</b>
-              </div>
-            </div>
-
-            <div className="auth-widget-days">
-              {weekDays.map((day, idx) => (
-                <div
-                  key={idx}
-                  className={"auth-day-item" + (day.done ? " is-done" : "") + (day.today ? " is-today" : "")}
-                >
-                  <span>{day.done ? <Check size={12} strokeWidth={3} /> : null}</span>
-                  <small>{day.label}</small>
-                </div>
-              ))}
-            </div>
-
-            <div className="auth-widget-track">
-              <span className="auth-track-icon">
-                <Code2 size={18} />
-              </span>
-              <div>
-                <strong>JavaScript · Unidade 03</strong>
-                <small>Funções: Parâmetros e Retorno</small>
-              </div>
-              <b>26%</b>
-            </div>
-          </div>
         </div>
 
         <div className="auth-mini-stats">
           <span>50 módulos práticos</span>
           <span>·</span>
-          <span>Sincronizado com o app Android</span>
+          <span>Web + Android</span>
         </div>
       </section>
 
       <section className="auth-card-wrap">
-        <form className="auth-card auth-form" onSubmit={handleSubmit}>
-          <div className="auth-mode-tabs" role="navigation" aria-label="Alternar entre login e cadastro">
-            <Link to="/entrar" className={!isRegister ? "is-active" : ""}>
-              Entrar
-            </Link>
-            <Link to="/criar-conta" className={isRegister ? "is-active" : ""}>
-              Criar conta
-            </Link>
-          </div>
-
+        <form className="auth-form" onSubmit={handleSubmit}>
           <header className="auth-form-header">
-            <h2>{isRegister ? "Crie sua conta gratuita" : "Entre na sua conta"}</h2>
+            <h2>{isRegister ? "Criar conta" : "Entrar"}</h2>
             <p className="form-intro">
               {isRegister
-                ? "Comece sua trilha de JavaScript na web ou continue pelo aplicativo."
-                : "Retome sua trilha, ofensiva e desafios de onde parou."}
+                ? "Comece sua trilha de JavaScript na web ou no aplicativo."
+                : "Retome sua trilha e sua ofensiva de onde parou."}
             </p>
           </header>
 
           {isRegister && (
             <label>
-              Seu nome
-              <input required minLength="3" name="name" autoComplete="name" placeholder="Como podemos chamar você?" />
+              Nome
+              <input required minLength="3" name="name" autoComplete="name" placeholder="Seu nome" />
             </label>
           )}
 
@@ -208,12 +153,12 @@ export function AuthPage({ mode }) {
           )}
 
           <button className="primary-button" disabled={isLoading} type="submit">
-            {isLoading ? "Conectando…" : isRegister ? "Criar conta e começar" : "Entrar no Devvo"}
+            {isLoading ? "Conectando…" : isRegister ? "Criar conta e começar" : "Entrar"}
             <ArrowRight size={18} />
           </button>
 
           <div className="auth-divider">
-            <span>ou continue com</span>
+            <span>ou</span>
           </div>
 
           <div className="google-login" aria-label="Entrar com Google">
@@ -225,7 +170,7 @@ export function AuthPage({ mode }) {
 
           <p className="auth-switch">
             {isRegister ? "Já possui uma conta?" : "Ainda não tem uma conta?"}{" "}
-            <Link to={isRegister ? "/entrar" : "/criar-conta"}>{isRegister ? "Fazer login" : "Cadastre-se grátis"}</Link>
+            <Link to={isRegister ? "/entrar" : "/criar-conta"}>{isRegister ? "Entrar" : "Criar conta grátis"}</Link>
           </p>
         </form>
       </section>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Award, CheckCircle2, Clock3, Coins, Flame, ShoppingBag, Star, Trophy, Users } from "lucide-react";
+import { Award, CheckCircle2, ChevronRight, Clock3, Coins, Flame, ShoppingBag, Star, Trophy, Users } from "lucide-react";
 import api from "../../lib/api-client";
 import { getAvatarUrl } from "../../lib/avatar";
 
@@ -50,30 +50,21 @@ export function RankingPage() {
       <header className="ranking-header">
         <div>
           <h1>Ranking</h1>
-          <p>Compare seu desempenho semanal na liga ou no placar geral.</p>
+          <p>
+            {mode === "league" && meta?.league
+              ? `Liga ${meta.league} · Temporada semanal ativa`
+              : "Compare seu desempenho semanal na liga ou no placar geral."}
+          </p>
         </div>
         <div className="ranking-toggle" role="tablist" aria-label="Modo de ranking">
           <button type="button" className={mode === "league" ? "active" : ""} onClick={() => setMode("league")}>
-            <Trophy size={16} /> Liga
+            <Trophy size={15} /> Liga
           </button>
           <button type="button" className={mode === "global" ? "active" : ""} onClick={() => setMode("global")}>
-            <Users size={16} /> Global
+            <Users size={15} /> Global
           </button>
         </div>
       </header>
-
-      {mode === "league" && meta && (
-        <section className="ranking-league-banner">
-          <div>
-            <Trophy size={26} />
-            <span>
-              <small>Liga Atual</small>
-              <strong>{meta.league}</strong>
-            </span>
-          </div>
-          <p>Temporada ativa</p>
-        </section>
-      )}
 
       {isLoading && (
         <div className="ranking-loading" aria-label="Carregando ranking">
@@ -85,7 +76,6 @@ export function RankingPage() {
 
       {!isLoading && data.length === 0 && (
         <section className="ranking-empty">
-          <Trophy size={38} />
           <h2>{mode === "league" ? "Você ainda não entrou em uma liga" : "Nenhum participante encontrado"}</h2>
           <p>
             {mode === "league"
@@ -159,108 +149,110 @@ export function ProfilePage() {
 
   return (
     <section className="secondary-page profile-page">
-      <section className="profile-hero-card">
+      <header className="profile-hero-header">
         <UserAvatar picture={user?.profilePicture} name={user?.name} className="profile-avatar-lg" />
         <div className="profile-hero-info">
           <h1>{user?.name ?? "Carregando…"}</h1>
-          <div className="profile-hero-badges">
-            <span className="profile-league-pill">
-              <Trophy size={14} /> {user?.leagueTitle ?? "Sem Liga"}
-            </span>
-            <span className="profile-level-pill">Nível {user?.level ?? 1}</span>
-          </div>
+          <p className="profile-hero-meta">
+            <span>{user?.leagueTitle ?? "Sem Liga"}</span>
+            <span>·</span>
+            <span>Nível {user?.level ?? 1}</span>
+          </p>
           {user?.bio && <p className="profile-bio">{user.bio}</p>}
         </div>
         <button
-          className="purple-button profile-edit-btn"
+          className="secondary-button profile-edit-btn"
           type="button"
           onClick={() => navigate({ to: "/app/configuracoes" })}
         >
           Editar Perfil
         </button>
-      </section>
+      </header>
 
-      <section className="secondary-card profile-level-card">
-        <div className="profile-level-top">
-          <strong>Nível {user?.level ?? 1}</strong>
-          <span>
-            {currentXp} / {nextXp} XP
-          </span>
-        </div>
-        <div className="profile-progress-track">
-          <span style={{ width: `${pct}%` }} />
-        </div>
-        <small>Faltam {Math.max(0, nextXp - currentXp)} XP para o próximo nível</small>
-      </section>
-
-      <section className="profile-stat-grid">
+      <section className="profile-stat-strip" aria-label="Resumo de conquistas">
         <article>
-          <span className="stat-circle is-gold">
-            <Star size={20} />
+          <span>
+            <Star size={16} fill="currentColor" className="is-gold" /> Estrelas
           </span>
-          <span>Estrelas</span>
           <strong>{user?.stars ?? 0}</strong>
         </article>
         <article>
-          <span className="stat-circle is-orange">
-            <Flame size={20} />
+          <span>
+            <Flame size={16} fill="currentColor" className="is-orange" /> Ofensiva
           </span>
-          <span>Ofensiva</span>
-          <strong>{impulse.data?.currentStreak ?? 0}d</strong>
+          <strong>{impulse.data?.currentStreak ?? 0} dias</strong>
         </article>
         <article>
-          <span className="stat-circle is-purple">
-            <Coins size={20} />
+          <span>
+            <Coins size={16} className="is-purple" /> Bits
           </span>
-          <span>Bits</span>
           <strong>{user?.coins ?? user?.bits ?? 0}</strong>
         </article>
       </section>
 
-      <section className="secondary-card profile-daily-card">
-        <div className="profile-level-top">
-          <strong>Meta Diária</strong>
-          <span>
-            {dailyXp} / {dailyGoal} XP hoje
-          </span>
+      <section className="profile-progress-grid">
+        <div className="profile-progress-block">
+          <div className="profile-level-top">
+            <strong>Nível {user?.level ?? 1}</strong>
+            <span>
+              {currentXp} / {nextXp} XP
+            </span>
+          </div>
+          <div className="profile-progress-track">
+            <span style={{ width: `${pct}%` }} />
+          </div>
+          <small>Faltam {Math.max(0, nextXp - currentXp)} XP para o próximo nível</small>
         </div>
-        <div className="profile-progress-track is-purple">
-          <span style={{ width: `${dailyPct}%` }} />
+
+        <div className="profile-progress-block">
+          <div className="profile-level-top">
+            <strong>Meta Diária</strong>
+            <span>
+              {dailyXp} / {dailyGoal} XP hoje
+            </span>
+          </div>
+          <div className="profile-progress-track is-purple">
+            <span style={{ width: `${dailyPct}%` }} />
+          </div>
+          <small>Progresso acumulado nas lições de hoje</small>
         </div>
       </section>
 
-      <div className="profile-quick-links">
-        <Link to="/app/conquistas" className="secondary-card profile-quick-link">
-          <Award size={20} />
+      <nav className="profile-quick-links" aria-label="Atalhos do perfil">
+        <Link to="/app/conquistas" className="profile-quick-link">
+          <Award size={19} />
           <div>
             <strong>Suas Conquistas</strong>
             <span>Insígnias desbloqueadas</span>
           </div>
+          <ChevronRight size={17} />
         </Link>
-        <Link to="/app/historico" className="secondary-card profile-quick-link">
-          <Clock3 size={20} />
+        <Link to="/app/historico" className="profile-quick-link">
+          <Clock3 size={19} />
           <div>
             <strong>Histórico de Unidades</strong>
             <span>Módulos concluídos</span>
           </div>
+          <ChevronRight size={17} />
         </Link>
-        <Link to="/app/loja" className="secondary-card profile-quick-link">
-          <ShoppingBag size={20} />
+        <Link to="/app/loja" className="profile-quick-link">
+          <ShoppingBag size={19} />
           <div>
             <strong>Loja Devvo</strong>
             <span>Usar seus bits</span>
           </div>
+          <ChevronRight size={17} />
         </Link>
-      </div>
+      </nav>
 
       {(user?.interestedLanguages?.length ?? 0) > 0 && (
-        <section className="secondary-card profile-section">
+        <section className="profile-section">
           <h2>Trilhas ativas</h2>
           <div className="language-chips">
             {(user?.interestedLanguages ?? []).map((id) => {
               const lang = references.data?.languages?.find((item) => item.id === id);
               return (
-                <span key={id} style={{ borderColor: lang?.color, color: lang?.color }}>
+                <span key={id} style={{ color: lang?.color }}>
                   {lang?.name ?? id}
                 </span>
               );

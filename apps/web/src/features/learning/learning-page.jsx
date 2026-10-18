@@ -1,11 +1,9 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bot, Check, ChevronRight, Code2, Play, Star, Trophy, X, Zap } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Play, Star, Trophy, X, Zap } from "lucide-react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import Markdown from "react-markdown";
 import api from "../../lib/api-client";
-
-const optionLetters = ["A", "B", "C", "D", "E", "F"];
 
 function LearningSkeleton() {
   return (
@@ -23,7 +21,7 @@ export function LearningPage() {
   if (!unitId) {
     return (
       <section className="learning-page">
-        <div className="learning-empty-card">
+        <div className="learning-empty-state">
           <p>Selecione um módulo na sua trilha para começar os exercícios.</p>
           <Link className="primary-button" to="/app">
             Voltar para a trilha
@@ -84,7 +82,6 @@ function LearningExperience({ unitId }) {
   });
 
   const question = practice.data?.questions?.[index];
-  const unitColor = unit?.color ?? "#7c5cff";
 
   if (!started && (lesson.isPending || units.isPending)) return <LearningSkeleton />;
 
@@ -92,51 +89,33 @@ function LearningExperience({ unitId }) {
     const title = lesson.data?.title ?? unit?.title ?? "Unidade de estudo";
     return (
       <section className="learning-page lesson-intro">
-        <header className="lesson-colored-banner" style={{ "--unit-banner-color": unitColor }}>
+        <header className="lesson-intro-header">
           <Link to="/app" className="lesson-back-link">
-            <ArrowLeft size={18} /> Voltar
+            <ArrowLeft size={17} /> Voltar para a trilha
           </Link>
-          <div className="lesson-banner-body">
-            <span className="lesson-banner-icon">
-              <Code2 size={26} />
-            </span>
-            <div>
-              {unit?.order && <small>Módulo {String(unit.order).padStart(2, "0")}</small>}
-              <h1>{title}</h1>
-            </div>
-          </div>
+          {unit?.order && <small className="lesson-module-meta">Módulo {String(unit.order).padStart(2, "0")}</small>}
+          <h1>{title}</h1>
+          {unit?.description && <p className="lesson-intro-lead">{unit.description}</p>}
         </header>
 
-        <div className="lesson-mascot-stage">
-          <div className="lesson-mascot-orb" style={{ background: unitColor }}>
-            <Bot size={64} />
-          </div>
-          <div className="lesson-speech-bubble">
-            <strong>Olá! Vamos dominar {title} hoje?</strong>
-            {unit?.description && <p>{unit.description}</p>}
-          </div>
-        </div>
-
         {lesson.data?.practiceText && (
-          <article className="lesson-reading-card">
-            <div className="lesson-reading-head">
-              <Code2 size={17} />
-              <span>Resumo do conceito</span>
-            </div>
+          <article className="lesson-reading-section">
             <div className="lesson-markdown">
               <Markdown>{lesson.data.practiceText}</Markdown>
             </div>
           </article>
         )}
 
-        <button
-          className="purple-button lesson-start-btn"
-          type="button"
-          onClick={() => setStarted(true)}
-          disabled={!lesson.data}
-        >
-          <Play size={19} fill="currentColor" /> Começar Exercícios
-        </button>
+        <div className="lesson-intro-actions">
+          <button
+            className="purple-button lesson-start-btn"
+            type="button"
+            onClick={() => setStarted(true)}
+            disabled={!lesson.data}
+          >
+            <Play size={18} fill="currentColor" /> Começar Exercícios
+          </button>
+        </div>
       </section>
     );
   }
@@ -210,12 +189,12 @@ function LearningExperience({ unitId }) {
       <section className="learning-page completion-page">
         <header className="completion-header">
           <Link to="/app" aria-label="Voltar para a trilha">
-            <X size={22} />
+            <X size={20} />
           </Link>
         </header>
 
         <div className={`completion-orb ${passed ? "passed" : ""}`}>
-          {passed ? <Trophy size={54} /> : <Zap size={54} />}
+          {passed ? <Trophy size={48} /> : <Zap size={48} />}
         </div>
 
         <h1>{passed ? "Lição Concluída!" : "Quase lá!"}</h1>
@@ -227,15 +206,13 @@ function LearningExperience({ unitId }) {
 
         <div className="completion-stars" aria-label={`${stars} de 3 estrelas`}>
           {[1, 2, 3].map((star) => (
-            <Star key={star} size={42} fill={star <= stars ? "currentColor" : "transparent"} />
+            <Star key={star} size={38} fill={star <= stars ? "currentColor" : "transparent"} />
           ))}
         </div>
 
         <section className="completion-stats" aria-label="Resultado da prática">
           <div>
-            <span>
-              <Zap size={18} /> Precisão
-            </span>
+            <span>Precisão</span>
             <strong>{Math.round(score)}%</strong>
           </div>
           <div className="completion-xp">
@@ -307,13 +284,8 @@ function LearningExperience({ unitId }) {
         </span>
       </header>
 
-      <div className="practice-prompt-row">
-        <span className="practice-bot-avatar" style={{ background: unitColor }}>
-          <Bot size={28} />
-        </span>
-        <div className="practice-prompt-bubble">
-          <h1>{question.question}</h1>
-        </div>
+      <div className="practice-prompt">
+        <h1>{question.question}</h1>
       </div>
 
       {question.code && (
@@ -356,7 +328,6 @@ function LearningExperience({ unitId }) {
                 className={stateClass}
                 onClick={() => setAnswer(optionIndex)}
               >
-                <span className="answer-letter">{optionLetters[optionIndex] ?? optionIndex + 1}</span>
                 <span className="answer-text">{option}</span>
                 {result && optionIndex === question.correctAnswer && <Check size={18} strokeWidth={3} />}
                 {result && isSelected && !result.correct && <X size={18} strokeWidth={3} />}
@@ -369,8 +340,8 @@ function LearningExperience({ unitId }) {
       {result && (
         <div className={result.correct ? "answer-feedback correct" : "answer-feedback wrong"} role="status">
           <div className="feedback-title">
-            {result.correct ? <Check size={20} strokeWidth={3} /> : <X size={20} strokeWidth={3} />}
-            <strong>{result.correct ? "Correto! 🎉" : "Resposta incorreta"}</strong>
+            {result.correct ? <Check size={19} strokeWidth={3} /> : <X size={19} strokeWidth={3} />}
+            <strong>{result.correct ? "Correto!" : "Resposta incorreta"}</strong>
           </div>
           {question.explanation && <p>{question.explanation}</p>}
         </div>

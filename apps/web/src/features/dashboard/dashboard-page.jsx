@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronDown, ChevronRight, Code2, Coins, Flame, Heart, Play, Star, Target, Trophy } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Code2, Coins, Flame, Heart, Play, Star } from "lucide-react";
 
 import { ProgressPath } from "../../design-system";
 import api from "../../lib/api-client";
@@ -89,19 +89,19 @@ export function DashboardPage() {
 
         <div className="dashboard-stats-bar" aria-label="Indicadores da conta">
           <span className="stat-pill is-orange" title="Dias de ofensiva">
-            <Flame size={16} fill="currentColor" />
+            <Flame size={17} fill="currentColor" />
             {currentStreak}
           </span>
           <span className="stat-pill is-gold" title="Estrelas conquistadas">
-            <Star size={16} fill="currentColor" />
+            <Star size={17} fill="currentColor" />
             {profile.data?.stars ?? 0}
           </span>
           <span className="stat-pill is-red" title="Vidas">
-            <Heart size={16} fill="currentColor" />
+            <Heart size={17} fill="currentColor" />
             {profile.data?.hearts ?? 5}
           </span>
           <span className="stat-pill is-amber" title="Bits">
-            <Coins size={16} />
+            <Coins size={17} />
             {profile.data?.coins ?? profile.data?.bits ?? 0}
           </span>
         </div>
@@ -115,28 +115,22 @@ export function DashboardPage() {
               className="next-lesson-banner"
               onClick={() => navigate({ to: "/app/aprender", search: { unit: currentUnit.id } })}
             >
-              <span className="next-lesson-icon">
-                <Play size={20} fill="currentColor" />
-              </span>
+              <Play size={18} fill="currentColor" />
               <div className="next-lesson-copy">
                 <small>Continuar de onde parou</small>
                 <strong>{currentUnit.title}</strong>
               </div>
-              <span className="next-lesson-tag">Praticar</span>
-              <ChevronRight size={20} />
+              <span className="next-lesson-action">
+                Praticar <ChevronRight size={18} />
+              </span>
             </button>
           )}
 
           <section className="web-curriculum">
             <div className="curriculum-header-bar">
               <div className="curriculum-header-left">
-                <span className="curriculum-lang-badge">
-                  <Code2 size={18} />
-                </span>
-                <div>
-                  <small>Trilha de Estudo</small>
-                  <h2>{activeLanguage?.name ?? course[0]?.language ?? "JavaScript"}</h2>
-                </div>
+                <small>Trilha de Estudo</small>
+                <h2>{activeLanguage?.name ?? course[0]?.language ?? "JavaScript"}</h2>
               </div>
 
               <div className="curriculum-header-right">
@@ -171,7 +165,7 @@ export function DashboardPage() {
                     )}
                   </div>
                 )}
-                <span className="curriculum-pct-pill">{coursePct}%</span>
+                <span className="curriculum-pct-text">{coursePct}%</span>
               </div>
             </div>
 
@@ -181,9 +175,9 @@ export function DashboardPage() {
 
             <div className="curriculum-subbar">
               <span>
-                {completedCount}/{course.length} módulos finalizados
+                {completedCount} de {course.length} módulos concluídos
               </span>
-              <Link to="/app/historico">Ver histórico</Link>
+              <Link to="/app/historico">Ver histórico →</Link>
             </div>
 
             {units.isPending && <p className="web-data-message">Carregando módulos da trilha…</p>}
@@ -207,15 +201,15 @@ export function DashboardPage() {
         </main>
 
         <aside className="game-rail">
-          <article className="game-rail-card daily-challenge-card">
+          <section className="game-rail-section daily-challenge-card">
             <div className="daily-card-top">
               <div className="daily-streak-badge">
-                <Flame size={22} fill="currentColor" />
+                <Flame size={20} fill="currentColor" />
                 <strong>{currentStreak} dias</strong>
               </div>
               <div className="daily-goal-summary">
                 <div className="daily-goal-labels">
-                  <span>DESAFIO DIÁRIO</span>
+                  <span>Desafio diário</span>
                   <b>
                     {dailyCompleted}/{dailyGoal}
                   </b>
@@ -241,31 +235,34 @@ export function DashboardPage() {
                 );
               })}
             </div>
-          </article>
+          </section>
 
-          <article className="game-rail-card level-rail-card">
-            <div className="rail-card-head">
-              <Trophy size={19} />
-              <strong>Progresso de Nível</strong>
-            </div>
+          <section className="game-rail-section level-rail-card">
+            <span className="rail-section-label">Progresso de Nível</span>
             <p className="rail-level-title">{profile.data?.levelTitle ?? "Dev em evolução"}</p>
             <div className="rail-xp-meta">
               <span>{profile.data?.xp ?? 0} XP acumulados</span>
               <Link to="/app/ranking">Ver liga →</Link>
             </div>
-          </article>
+          </section>
 
-          <article className="game-rail-card">
-            <div className="rail-card-head">
-              <Target size={19} />
-              <strong>Atalhos rápidos</strong>
-            </div>
+          <section className="game-rail-section">
+            <span className="rail-section-label">Atalhos rápidos</span>
             <div className="rail-links">
-              <Link to="/app/conquistas">Suas Conquistas</Link>
-              <Link to="/app/historico">Histórico de Módulos</Link>
-              <Link to="/app/amigos">Encontrar Amigos</Link>
+              <Link to="/app/conquistas">
+                <span>Suas Conquistas</span>
+                <ChevronRight size={15} />
+              </Link>
+              <Link to="/app/historico">
+                <span>Histórico de Módulos</span>
+                <ChevronRight size={15} />
+              </Link>
+              <Link to="/app/amigos">
+                <span>Encontrar Amigos</span>
+                <ChevronRight size={15} />
+              </Link>
             </div>
-          </article>
+          </section>
         </aside>
       </div>
     </section>
