@@ -1,0 +1,249 @@
+.devvo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--devvo-ink);
+  font: 700 1.2rem/1 var(--devvo-font-display);
+  letter-spacing: -0.03em;
+}
+
+.devvo-brand .brand-word {
+  color: var(--devvo-ink);
+  white-space: nowrap;
+}
+
+.devvo-brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.devvo-signal {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--devvo-copy-muted);
+}
+
+.devvo-signal__mark {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  flex: 0 0 22px;
+  color: #062112;
+  border-radius: 6px;
+  background: var(--devvo-complete);
+}
+
+.devvo-signal__copy {
+  display: grid;
+  gap: 3px;
+}
+
+.devvo-signal__copy strong {
+  color: var(--devvo-ink);
+  font: 600 0.86rem/1.2 var(--devvo-font-display);
+}
+
+.devvo-signal__copy small {
+  color: var(--devvo-copy-muted);
+  font: 400 0.78rem/1.35 var(--devvo-font-body);
+}
+
+/* Tactile Learning Path */
+.devvo-path {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+}
+
+.devvo-path::before {
+  position: absolute;
+  top: 40px;
+  bottom: 40px;
+  left: 39px;
+  width: 6px;
+  content: "";
+  border-radius: 999px;
+  background: var(--devvo-line);
+}
+
+.devvo-path__unit {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--devvo-line);
+  border-radius: var(--devvo-radius-surface);
+  background: var(--devvo-surface-raised);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.devvo-path__unit.is-clickable {
+  cursor: pointer;
+}
+
+.devvo-path__unit.is-clickable:hover {
+  border-color: var(--devvo-line-strong);
+  background: var(--devvo-surface-hover);
+  transform: translateY(-1px);
+}
+
+.devvo-path__unit.is-current {
+  border-color: var(--devvo-purple);
+  background: rgba(124, 92, 255, 0.08);
+  box-shadow: 0 4px 0 rgba(85, 55, 204, 0.35);
+}
+
+.devvo-path__unit.is-locked {
+  background: var(--devvo-surface);
+  opacity: 0.72;
+}
+
+.devvo-path__marker,
+.devvo-path__marker-button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  padding: 0;
+  color: var(--devvo-copy-muted);
+  border: 1px solid var(--devvo-line-strong);
+  border-radius: 50%;
+  background: var(--devvo-surface);
+  box-shadow: 0 4px 0 #090a0d;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.devvo-path__marker-button {
+  cursor: pointer;
+}
+
+.devvo-path__marker-button:hover,
+.devvo-path__marker-button:focus-visible {
+  outline: 2px solid var(--devvo-purple);
+  outline-offset: 2px;
+}
+
+.devvo-path__unit.is-complete .devvo-path__marker,
+.devvo-path__unit.is-complete .devvo-path__marker-button {
+  color: #052010;
+  border-color: #2ee078;
+  background: var(--devvo-complete);
+  box-shadow: 0 4px 0 var(--devvo-primary-deep);
+}
+
+.devvo-path__unit.is-current .devvo-path__marker,
+.devvo-path__unit.is-current .devvo-path__marker-button {
+  color: #ffffff;
+  border-color: #967bff;
+  background: var(--devvo-path-unit-color, var(--devvo-purple));
+  box-shadow: 0 4px 0 var(--devvo-purple-deep);
+}
+
+.devvo-path__unit.is-locked .devvo-path__marker {
+  color: var(--devvo-locked);
+  border-color: var(--devvo-line);
+  background: #12141a;
+  box-shadow: 0 3px 0 #08090c;
+}
+
+.devvo-path__copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.devvo-path__copy small {
+  overflow: hidden;
+  color: var(--devvo-copy-faint);
+  font: 600 0.7rem/1.1 var(--devvo-font-meta);
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.devvo-path__copy strong {
+  overflow: hidden;
+  color: var(--devvo-ink);
+  font: 700 1rem/1.25 var(--devvo-font-display);
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.devvo-path__copy em {
+  overflow: hidden;
+  color: var(--devvo-copy-muted);
+  font: 400 0.84rem/1.35 var(--devvo-font-body);
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.devvo-path__unit.is-locked .devvo-path__copy strong,
+.devvo-path__unit.is-locked .devvo-path__copy em {
+  color: var(--devvo-copy-faint);
+}
+
+.devvo-path__callout {
+  align-self: center;
+  padding: 8px 12px;
+  color: #ffffff;
+  border-radius: var(--devvo-radius-small);
+  background: var(--devvo-retry);
+  box-shadow: 0 3px 0 var(--devvo-danger-deep);
+  font: 700 0.72rem/1 var(--devvo-font-display);
+  letter-spacing: 0.03em;
+}
+
+.devvo-path__status {
+  align-self: center;
+  padding: 6px 10px;
+  color: var(--devvo-complete);
+  border: 1px solid rgba(24, 201, 100, 0.3);
+  border-radius: var(--devvo-radius-small);
+  background: rgba(24, 201, 100, 0.1);
+  font: 600 0.74rem/1 var(--devvo-font-display);
+}
+
+.devvo-path__dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (max-width: 560px) {
+  .devvo-path::before {
+    left: 35px;
+  }
+
+  .devvo-path__unit {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .devvo-path__marker,
+  .devvo-path__marker-button {
+    width: 46px;
+    height: 46px;
+  }
+
+  .devvo-path__callout,
+  .devvo-path__status {
+    display: none;
+  }
+}

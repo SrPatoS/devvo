@@ -1,0 +1,524 @@
+.game-dashboard {
+  width: min(1080px, calc(100% - 64px));
+  margin: auto;
+  padding: 40px 0 84px;
+  font-family: var(--devvo-font-body);
+}
+
+/* Dashboard Topbar (matches real app header) */
+.dashboard-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--devvo-line);
+}
+
+.dashboard-topbar h1 {
+  margin: 0;
+  color: var(--devvo-ink);
+  font: 700 clamp(1.65rem, 2.8vw, 2.2rem)/1.12 var(--devvo-font-display);
+  letter-spacing: -0.025em;
+}
+
+.dashboard-topbar p {
+  margin: 4px 0 0;
+  color: var(--devvo-copy-muted);
+  font-size: 0.9rem;
+}
+
+.dashboard-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--devvo-line);
+  border-radius: var(--devvo-radius-control);
+  background: var(--devvo-surface);
+  font: 700 0.88rem/1 var(--devvo-font-display);
+}
+
+.stat-pill.is-orange {
+  color: var(--devvo-warning);
+}
+
+.stat-pill.is-gold {
+  color: var(--devvo-attention);
+}
+
+.stat-pill.is-red {
+  color: var(--devvo-retry);
+}
+
+.stat-pill.is-amber {
+  color: #f59e0b;
+}
+
+/* Main 2-column layout */
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Quick Launch Banner (matches purple 'Pratique Agora' button in app) */
+.next-lesson-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  color: #ffffff;
+  border: 1px solid #9378ff;
+  border-radius: var(--devvo-radius-panel);
+  background: var(--devvo-purple);
+  box-shadow: 0 4px 0 var(--devvo-purple-deep);
+  text-align: left;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.next-lesson-banner:hover {
+  background: #886aff;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--devvo-purple-deep);
+}
+
+.next-lesson-banner:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--devvo-purple-deep);
+}
+
+.next-lesson-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  color: #ffffff;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.next-lesson-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.next-lesson-copy small {
+  display: block;
+  color: rgba(255, 255, 255, 0.8);
+  font: 500 0.78rem/1.2 var(--devvo-font-body);
+}
+
+.next-lesson-copy strong {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  font: 700 1.05rem/1.25 var(--devvo-font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.next-lesson-tag {
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.14);
+  font: 700 0.72rem/1 var(--devvo-font-display);
+  text-transform: uppercase;
+}
+
+/* Curriculum Panel */
+.web-curriculum {
+  padding: 22px;
+  border: 1px solid var(--devvo-line);
+  border-radius: var(--devvo-radius-panel);
+  background: var(--devvo-surface);
+  box-shadow: var(--devvo-shadow-card);
+}
+
+.curriculum-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.curriculum-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.curriculum-lang-badge {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  color: var(--devvo-attention);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  border-radius: 12px;
+  background: rgba(250, 204, 21, 0.1);
+}
+
+.curriculum-header-left small {
+  display: block;
+  color: var(--devvo-copy-muted);
+  font: 600 0.74rem/1 var(--devvo-font-body);
+}
+
+.curriculum-header-left h2 {
+  margin: 4px 0 0;
+  color: var(--devvo-ink);
+  font: 700 1.35rem/1.15 var(--devvo-font-display);
+  letter-spacing: -0.02em;
+}
+
+.curriculum-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.curriculum-pct-pill {
+  padding: 6px 11px;
+  color: var(--devvo-purple-soft);
+  border: 1px solid rgba(124, 92, 255, 0.35);
+  border-radius: 9px;
+  background: rgba(124, 92, 255, 0.12);
+  font: 700 0.82rem/1 var(--devvo-font-display);
+}
+
+.curriculum-progress-bar {
+  height: 8px;
+  margin: 16px 0 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--devvo-ink-deep);
+}
+
+.curriculum-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--devvo-attention);
+  transition: width 0.25s ease;
+}
+
+.curriculum-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--devvo-line);
+  font-size: 0.82rem;
+}
+
+.curriculum-subbar span {
+  color: var(--devvo-copy-muted);
+}
+
+.curriculum-subbar a {
+  color: var(--devvo-purple-soft);
+  font-weight: 600;
+}
+
+.curriculum-subbar a:hover {
+  text-decoration: underline;
+}
+
+/* Language Picker */
+.game-language-picker {
+  position: relative;
+}
+
+.game-language-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  color: var(--devvo-copy);
+  border: 1px solid var(--devvo-line-strong);
+  border-radius: var(--devvo-radius-small);
+  background: var(--devvo-ink-deep);
+  font: 600 0.78rem/1 var(--devvo-font-display);
+}
+
+.game-language-select:hover {
+  border-color: var(--devvo-purple);
+}
+
+.game-language-menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  min-width: 180px;
+  overflow: hidden;
+  border: 1px solid var(--devvo-line-strong);
+  border-radius: var(--devvo-radius-control);
+  background: var(--devvo-surface-raised);
+  box-shadow: var(--devvo-shadow-panel);
+}
+
+.game-language-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  color: var(--devvo-copy);
+  border: 0;
+  background: transparent;
+  font: 600 0.82rem var(--devvo-font-body);
+  text-align: left;
+}
+
+.game-language-menu button:hover,
+.game-language-menu button.selected {
+  color: var(--devvo-ink);
+  background: var(--devvo-surface-active);
+}
+
+.web-data-message {
+  margin: 24px 0 8px;
+  padding: 24px;
+  color: var(--devvo-copy-muted);
+  border: 1px dashed var(--devvo-line-strong);
+  border-radius: var(--devvo-radius-surface);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* Right Rail Cards */
+.game-rail {
+  display: grid;
+  gap: 16px;
+}
+
+.game-rail-card {
+  padding: 20px;
+  border: 1px solid var(--devvo-line);
+  border-radius: var(--devvo-radius-panel);
+  background: var(--devvo-surface);
+  box-shadow: var(--devvo-shadow-card);
+}
+
+/* Authentic Daily Challenge & Streak Card */
+.daily-card-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--devvo-line);
+}
+
+.daily-streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--devvo-warning);
+  white-space: nowrap;
+}
+
+.daily-streak-badge strong {
+  font: 700 1.05rem/1 var(--devvo-font-display);
+}
+
+.daily-goal-summary {
+  display: grid;
+  gap: 7px;
+}
+
+.daily-goal-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.daily-goal-labels span {
+  color: var(--devvo-copy-muted);
+  font: 600 0.7rem/1 var(--devvo-font-meta);
+  letter-spacing: 0.04em;
+}
+
+.daily-goal-labels b {
+  color: var(--devvo-ink);
+  font: 700 0.78rem/1 var(--devvo-font-display);
+}
+
+.daily-goal-bar {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--devvo-ink-deep);
+}
+
+.daily-goal-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--devvo-warning);
+}
+
+.daily-week-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding-top: 14px;
+}
+
+.daily-week-day {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.daily-week-day span {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1.5px solid var(--devvo-line-strong);
+  border-radius: 50%;
+  background: var(--devvo-ink-deep);
+}
+
+.daily-week-day.is-today span {
+  border-color: var(--devvo-purple);
+}
+
+.daily-week-day.is-done span {
+  color: #090a0d;
+  border-color: var(--devvo-warning);
+  background: var(--devvo-warning);
+}
+
+.daily-week-day small {
+  color: var(--devvo-copy-faint);
+  font: 600 0.68rem/1 var(--devvo-font-meta);
+}
+
+.daily-week-day.is-today small {
+  color: var(--devvo-purple-soft);
+}
+
+/* Rail Level & Shortcuts */
+.rail-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--devvo-ink);
+  font: 700 0.96rem/1.2 var(--devvo-font-display);
+}
+
+.rail-card-head svg {
+  color: var(--devvo-attention);
+}
+
+.rail-level-title {
+  margin: 12px 0 6px;
+  color: var(--devvo-ink);
+  font: 700 1.2rem/1.2 var(--devvo-font-display);
+}
+
+.rail-xp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+.rail-xp-meta span {
+  color: var(--devvo-primary);
+  font-weight: 600;
+}
+
+.rail-xp-meta a {
+  color: var(--devvo-copy-muted);
+  font-weight: 600;
+}
+
+.rail-xp-meta a:hover {
+  color: var(--devvo-ink);
+}
+
+.rail-links {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.rail-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  color: var(--devvo-copy);
+  border: 1px solid var(--devvo-line);
+  border-radius: var(--devvo-radius-control);
+  background: var(--devvo-surface-raised);
+  font: 600 0.84rem/1 var(--devvo-font-body);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.rail-links a:hover {
+  color: var(--devvo-ink);
+  border-color: var(--devvo-purple);
+}
+
+@media (max-width: 980px) {
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .game-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .daily-challenge-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .game-dashboard {
+    width: calc(100% - 32px);
+    padding-top: 24px;
+  }
+
+  .dashboard-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .next-lesson-tag {
+    display: none;
+  }
+
+  .web-curriculum {
+    padding: 16px;
+  }
+
+  .game-rail {
+    grid-template-columns: 1fr;
+  }
+}

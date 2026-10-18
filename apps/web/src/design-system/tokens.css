@@ -1,0 +1,75 @@
+:root {
+  color-scheme: dark;
+
+  /* Matte carbon surfaces (aligned with Devvo mobile app) */
+  --devvo-canvas: #0d0e12;
+  --devvo-ink-deep: #08090c;
+  --devvo-surface: #15171e;
+  --devvo-surface-raised: #1c1f28;
+  --devvo-surface-hover: #222631;
+  --devvo-surface-active: rgba(124, 92, 255, 0.14);
+
+  /* Typography colors */
+  --devvo-ink: #ffffff;
+  --devvo-paper: #ffffff;
+  --devvo-copy: #f1f3f9;
+  --devvo-copy-muted: #9da4b8;
+  --devvo-copy-faint: #687086;
+
+  /* Crisp structural borders */
+  --devvo-line: #252834;
+  --devvo-line-strong: #343949;
+
+  /* Tactile product accents */
+  --devvo-primary: #18c964;
+  --devvo-primary-deep: #0e8a43;
+  --devvo-complete: #18c964;
+
+  --devvo-purple: #7c5cff;
+  --devvo-purple-deep: #5537cc;
+  --devvo-purple-soft: #947aff;
+
+  --devvo-attention: #facc15;
+  --devvo-attention-deep: #b88e05;
+  --devvo-warning: #ff9500;
+  --devvo-warning-deep: #b86600;
+  --devvo-retry: #ff5a65;
+  --devvo-danger: #ff5a65;
+  --devvo-danger-deep: #b8323c;
+  --devvo-locked: #52586a;
+
+  /* Font families */
+  --devvo-font-display: "Space Grotesk", Inter, system-ui, -apple-system, sans-serif;
+  --devvo-font-body: Inter, system-ui, -apple-system, sans-serif;
+  --devvo-font-meta: "Space Grotesk", Inter, system-ui, sans-serif;
+  --devvo-font-code: "JetBrains Mono", Consolas, monospace;
+
+  /* Radii */
+  --devvo-radius-panel: 16px;
+  --devvo-radius-surface: 14px;
+  --devvo-radius-control: 12px;
+  --devvo-radius-small: 9px;
+  --devvo-radius-round: 999px;
+
+  /* Tactile elevation (solid bottom lips, no muddy blurs) */
+  --devvo-shadow-panel: 0 4px 0 #07080b;
+  --devvo-shadow-card: 0 4px 0 #07080b;
+  --devvo-shadow-action: 0 4px 0 var(--devvo-primary-deep);
+  --devvo-shadow-purple: 0 4px 0 var(--devvo-purple-deep);
+  --devvo-focus-ring: 0 0 0 3px rgba(124, 92, 255, 0.32);
+
+  /* Spacing scale */
+  --devvo-space-1: 4px;
+  --devvo-space-2: 8px;
+  --devvo-space-3: 12px;
+  --devvo-space-4: 16px;
+  --devvo-space-5: 20px;
+  --devvo-space-6: 24px;
+  --devvo-space-8: 32px;
+  --devvo-space-10: 40px;
+  --devvo-space-12: 48px;
+  --devvo-space-16: 64px;
+  --devvo-space-20: 80px;
+
+  --devvo-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

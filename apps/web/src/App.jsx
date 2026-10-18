@@ -24,6 +24,7 @@ const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: "/entrar
 const registerRoute = createRoute({ getParentRoute: () => rootRoute, path: "/criar-conta", component: () => <AuthPage mode="register" /> });
 const privacyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/main/privacy", component: PrivacyPage });
 const privacyAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/privacy", component: PrivacyPage });
+const privacyPtAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/privacidade", component: PrivacyPage });
 const privacyTermsAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/privacy-terms", component: PrivacyPage });
 const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: "/sobre", component: AboutPage });
 const contactRoute = createRoute({ getParentRoute: () => rootRoute, path: "/contato", component: ContactPage });
@@ -34,14 +35,14 @@ const cookiesRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cook
 
 function ProtectedAppRoute() {
   const { isAuthenticated, isLoading } = useAuth();
-  if (isLoading) return <div className="page-loader">Carregando sua jornada…</div>;
+  if (isLoading) return <div className="page-loader">Carregando sua trilha…</div>;
   if (!isAuthenticated) return <Navigate to="/entrar" />;
   return <AppShell><DashboardPage /></AppShell>;
 }
 
 function ProtectedScreen({ children }) {
   const { isAuthenticated, isLoading } = useAuth();
-  if (isLoading) return <div className="page-loader">Carregando sua jornada…</div>;
+  if (isLoading) return <div className="page-loader">Carregando sua trilha…</div>;
   if (!isAuthenticated) return <Navigate to="/entrar" />;
   return <AppShell>{children}</AppShell>;
 }
@@ -55,7 +56,32 @@ const storeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/app/lo
 const historyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/app/historico", component: () => <ProtectedScreen><HistoryPage /></ProtectedScreen> });
 const accountRoute = createRoute({ getParentRoute: () => rootRoute, path: "/app/configuracoes", component: () => <ProtectedScreen><AccountPage /></ProtectedScreen> });
 const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: "/app/perfil", component: () => <ProtectedScreen><ProfilePage /></ProtectedScreen> });
-const routeTree = rootRoute.addChildren([indexRoute, loginRoute, registerRoute, privacyRoute, privacyAliasRoute, privacyTermsAliasRoute, aboutRoute, contactRoute, faqRoute, guideRoute, termsRoute, cookiesRoute, appRoute, rankingRoute, learningRoute, achievementsRoute, friendsRoute, storeRoute, historyRoute, accountRoute, profileRoute]);
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  loginRoute,
+  registerRoute,
+  privacyRoute,
+  privacyAliasRoute,
+  privacyPtAliasRoute,
+  privacyTermsAliasRoute,
+  aboutRoute,
+  contactRoute,
+  faqRoute,
+  guideRoute,
+  termsRoute,
+  cookiesRoute,
+  appRoute,
+  rankingRoute,
+  learningRoute,
+  achievementsRoute,
+  friendsRoute,
+  storeRoute,
+  historyRoute,
+  accountRoute,
+  profileRoute,
+]);
+
 const router = createRouter({ routeTree, defaultNotFoundComponent: () => <Navigate to="/" /> });
 
 export default function App() {

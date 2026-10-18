@@ -1,185 +1,504 @@
-import { ArrowRight, BookOpen, CheckCircle2, Code2, Mail, ShieldCheck, Sparkles, Target, Users } from "lucide-react";
+import { ArrowRight, CheckCircle2, Code2, Mail, ShieldCheck, Smartphone } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
+import { DevvoBrand } from "../../design-system";
+import { faqItems, supportEmail } from "./public-content";
 import "./public-pages.css";
 
-export const supportEmail = "devvosuporte@gmail.com";
-
-export const faqItems = [
-  {
-    question: "Para quem o Devvo foi criado?",
-    answer: "Para quem está começando em programação e para quem já conhece lógica, mas quer praticar com mais constância. Na criação da conta, você pode indicar seu nível e definir uma meta diária de XP.",
-  },
-  {
-    question: "O que eu estudo no Devvo?",
-    answer: "A trilha disponível hoje é focada em JavaScript, começando por variáveis, tipos, operadores e estruturas de controle. Depois, ela avança para funções, arrays, objetos, assincronismo, módulos e outros fundamentos importantes.",
-  },
-  {
-    question: "Como funciona uma unidade de aprendizado?",
-    answer: "Cada unidade apresenta um assunto, organiza a ideia principal em uma lição curta e termina com exercícios de múltipla escolha. Depois da resposta, você recebe uma explicação para entender o raciocínio, não apenas conferir o resultado.",
-  },
-  {
-    question: "Posso continuar no celular e na web?",
-    answer: "Sim. A conta é a mesma, então o progresso, as unidades concluídas, a ofensiva e as conquistas acompanham você entre o app e a versão web.",
-  },
-  {
-    question: "O Devvo substitui um curso ou uma graduação?",
-    answer: "Não. O Devvo é uma ferramenta de prática e revisão. Ele ajuda a criar hábito e consolidar fundamentos, mas projetos reais, documentação, cursos completos e formação profissional continuam sendo partes importantes da jornada.",
-  },
-  {
-    question: "Como falar com a equipe?",
-    answer: "Você pode enviar dúvidas, sugestões e solicitações para devvosuporte@gmail.com. Para assuntos relacionados a dados pessoais, use o mesmo endereço e escreva “Privacidade” no assunto.",
-  },
-];
-
-function Brand() {
-  return <Link className="brand" to="/" aria-label="Devvo, página inicial"><img src="/icon.png" alt="" /><span className="brand-word">Dev<em>vo</em></span></Link>;
-}
-
 export function PublicHeader() {
-  return <header className="public-header">
-    <Brand />
-    <nav className="public-nav" aria-label="Navegação principal">
-      <a href="/#metodo">Método</a>
-      <a href="/#trilhas">Trilhas</a>
-      <Link to="/guias/javascript">Guia JavaScript</Link>
-      <Link to="/faq">FAQ</Link>
-    </nav>
-    <div className="public-header-actions">
-      <Link className="public-login-link" to="/entrar">Entrar</Link>
-      <Link className="nav-cta" to="/criar-conta">Criar conta</Link>
-    </div>
-  </header>;
+  return (
+    <header className="public-header">
+      <div className="public-header-inner">
+        <DevvoBrand />
+        <nav className="public-nav" aria-label="Navegação principal">
+          <a href="/#metodo">Como funciona</a>
+          <a href="/#trilhas">Currículo</a>
+          <Link to="/guias/javascript">Guia JavaScript</Link>
+          <Link to="/sobre">Sobre</Link>
+          <Link to="/faq">FAQ</Link>
+        </nav>
+        <div className="public-header-actions">
+          <Link className="public-login-link" to="/entrar">
+            Entrar
+          </Link>
+          <Link className="primary-button nav-cta-button" to="/criar-conta">
+            Criar conta
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
 }
 
 export function PublicFooter() {
-  return <footer className="public-footer">
-    <div className="public-footer-main">
-      <div className="public-footer-brand">
-        <Brand />
-        <p>Prática guiada de programação para transformar curiosidade em repertório.</p>
+  return (
+    <footer className="public-footer">
+      <div className="public-footer-inner">
+        <div className="public-footer-main">
+          <div className="public-footer-brand">
+            <DevvoBrand />
+            <p>Aprendizado prático de programação com trilhas diretas, exercícios interativos e progresso sincronizado.</p>
+          </div>
+          <div className="public-footer-links">
+            <div>
+              <strong>Produto</strong>
+              <a href="/#metodo">Como funciona</a>
+              <a href="/#trilhas">Trilha JavaScript</a>
+              <Link to="/guias/javascript">Guia gratuito de JS</Link>
+              <Link to="/faq">Perguntas frequentes</Link>
+            </div>
+            <div>
+              <strong>Institucional</strong>
+              <Link to="/sobre">Sobre o Devvo</Link>
+              <Link to="/contato">Fale conosco</Link>
+              <Link to="/entrar">Entrar na conta</Link>
+              <Link to="/criar-conta">Criar conta grátis</Link>
+            </div>
+            <div>
+              <strong>Legal e Privacidade</strong>
+              <Link to="/privacy">Política de Privacidade</Link>
+              <Link to="/cookies">Cookies e anúncios</Link>
+              <Link to="/termos">Termos de uso</Link>
+            </div>
+          </div>
+        </div>
+        <div className="public-footer-bottom">
+          <span>© {new Date().getFullYear()} Devvo. Todos os direitos reservados.</span>
+          <a href={"mailto:" + supportEmail}>{supportEmail}</a>
+        </div>
       </div>
-      <div className="public-footer-links">
-        <div><strong>Aprendizado</strong><Link to="/guias/javascript">Guia de JavaScript</Link><a href="/#metodo">Como funciona</a><Link to="/faq">Perguntas frequentes</Link></div>
-        <div><strong>Devvo</strong><Link to="/sobre">Sobre o Devvo</Link><Link to="/contato">Contato</Link><Link to="/criar-conta">Criar conta</Link></div>
-        <div><strong>Transparência</strong><Link to="/privacidade">Privacidade</Link><Link to="/cookies">Cookies e anúncios</Link><Link to="/termos">Termos de uso</Link></div>
-      </div>
-    </div>
-    <div className="public-footer-bottom"><span>© {new Date().getFullYear()} Devvo. Conteúdo educativo independente.</span><a href={"mailto:" + supportEmail}>{supportEmail}</a></div>
-  </footer>;
+    </footer>
+  );
 }
 
 export function PublicPage({ children, className = "" }) {
-  return <main className={"public-page " + className}><PublicHeader />{children}<PublicFooter /></main>;
+  return (
+    <main className={"public-page" + (className ? " " + className : "")}>
+      <PublicHeader />
+      {children}
+      <PublicFooter />
+    </main>
+  );
 }
 
-function PublicHero({ eyebrow, title, children }) {
-  return <section className="public-hero public-container">
-    <p className="eyebrow">{eyebrow}</p>
-    <h1>{title}</h1>
-    {children}
-  </section>;
+function PublicHero({ label, title, children }) {
+  return (
+    <section className="public-hero public-container">
+      {label && <span className="public-page-tag">{label}</span>}
+      <h1>{title}</h1>
+      {children}
+    </section>
+  );
 }
 
-function DocumentPage({ eyebrow, title, intro, children }) {
-  return <PublicPage className="document-page">
-    <PublicHero eyebrow={eyebrow} title={title}><p>{intro}</p></PublicHero>
-    <article className="public-document public-container">{children}</article>
-  </PublicPage>;
+function DocumentPage({ label, title, intro, children }) {
+  return (
+    <PublicPage className="document-page">
+      <PublicHero label={label} title={title}>
+        <p>{intro}</p>
+      </PublicHero>
+      <article className="public-document public-container">{children}</article>
+    </PublicPage>
+  );
 }
 
 export function AboutPage() {
-  return <PublicPage className="about-page">
-    <PublicHero eyebrow="SOBRE O DEVVO" title={<>Programar fica mais claro quando você <em>pratica</em>.</>}>
-      <p>O Devvo é uma plataforma de aprendizado que organiza os fundamentos de programação em uma jornada curta, visual e interativa. A proposta é ajudar você a sair do “eu já vi isso” para o “eu consigo explicar e resolver”.</p>
-      <div className="public-hero-actions"><Link className="primary-button" to="/criar-conta">Conhecer a trilha <ArrowRight size={18} /></Link><a className="secondary-button" href="/#metodo">Ver o método</a></div>
-    </PublicHero>
-    <section className="public-container public-section">
-      <div className="section-heading-public"><p className="eyebrow">UMA PROPOSTA DIRETA</p><h2>Aprender não precisa ser uma sequência de abas abertas.</h2><p>O Devvo combina explicações curtas, exercícios e um mapa de progresso para que cada sessão tenha um próximo passo visível.</p></div>
-      <div className="public-card-grid three-columns">
-        <article className="public-card"><span className="public-icon purple"><BookOpen size={22} /></span><h3>Conteúdo em contexto</h3><p>Os conceitos aparecem ligados a perguntas e exemplos, com linguagem acessível para quem ainda está formando seu vocabulário técnico.</p></article>
-        <article className="public-card"><span className="public-icon yellow"><Target size={22} /></span><h3>Prática com feedback</h3><p>Ao responder, você descobre por que uma alternativa faz sentido. O erro vira uma pista para a próxima tentativa.</p></article>
-        <article className="public-card"><span className="public-icon green"><Sparkles size={22} /></span><h3>Ritmo sustentável</h3><p>Metas diárias, XP e conquistas ajudam a transformar alguns minutos de estudo em um hábito que cabe na rotina.</p></article>
-      </div>
-    </section>
-    <section className="public-container public-section public-story-grid">
-      <div><p className="eyebrow">O QUE JÁ EXISTE</p><h2>Uma trilha que começa no básico e cresce com você.</h2><p>A trilha de JavaScript percorre desde variáveis e tipos até funções, arrays, objetos, assincronismo, módulos e tratamento de erros. O mapa deixa claro o que já foi concluído e qual conceito vem a seguir.</p><p>O produto também reúne histórico de unidades, perfil, conquistas e ranking. Esses elementos são opcionais: servem para dar contexto e motivação, enquanto o centro continua sendo aprender e praticar.</p></div>
-      <div className="public-proof-card"><div className="proof-card-top"><Code2 size={18} /><span>TRILHA DE JAVASCRIPT</span><b>EXEMPLO</b></div><div className="proof-bar"><span /></div><strong>Um próximo passo visível</strong><small>O mapa ajuda você a estudar com continuidade.</small></div>
-    </section>
-  </PublicPage>;
+  return (
+    <PublicPage className="about-page">
+      <PublicHero label="Sobre o projeto" title="Prática constante para quem quer dominar lógica e código.">
+        <p>
+          O Devvo nasceu para resolver uma dificuldade comum de quem estuda programação: assistir a horas de aulas
+          teóricas, mas travar na hora de ler um trecho de código ou estruturar uma função simples.
+        </p>
+        <div className="public-hero-actions">
+          <Link className="primary-button" to="/criar-conta">
+            Começar a estudar <ArrowRight size={18} />
+          </Link>
+          <Link className="secondary-button" to="/guias/javascript">
+            Conhecer o Guia JavaScript
+          </Link>
+        </div>
+      </PublicHero>
+
+      <section className="public-container public-section">
+        <div className="about-principles-grid">
+          <article className="about-card">
+            <span className="about-card-num">01</span>
+            <h2>Explicações diretas ao ponto</h2>
+            <p>
+              Sem rodeios acadêmicos. Cada módulo introduz um conceito de forma objetiva e mostra imediatamente como ele
+              se comporta no código real.
+            </p>
+          </article>
+          <article className="about-card">
+            <span className="about-card-num">02</span>
+            <h2>Exercícios com justificativa</h2>
+            <p>
+              Saber qual alternativa está certa não basta. Nossos exercícios explicam passo a passo como o interpretador
+              avalia a expressão ou função.
+            </p>
+          </article>
+          <article className="about-card">
+            <span className="about-card-num">03</span>
+            <h2>Hábito diário sustentável</h2>
+            <p>
+              Quinze minutos bem aproveitados todos os dias constroem mais base do que maratonas esporádicas. A ofensiva
+              e as metas diárias ajudam a manter a constância.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section className="public-container public-section about-platform-box">
+        <div>
+          <h2>Na web ou no aplicativo Android</h2>
+          <p>
+            A trilha de JavaScript conta com 50 módulos progressivos. Além das lições e práticas, você conta com
+            histórico completo de estudo, sistema de ligas semanais, lista de amigos, conquistas e personalização de
+            perfil.
+          </p>
+          <div className="about-platform-badges">
+            <span>
+              <Code2 size={16} /> 50 módulos de JavaScript
+            </span>
+            <span>
+              <Smartphone size={16} /> Sincronizado com o app Android
+            </span>
+          </div>
+        </div>
+        <div className="about-platform-action">
+          <Link className="primary-button" to="/criar-conta">
+            Criar minha conta <ArrowRight size={18} />
+          </Link>
+        </div>
+      </section>
+    </PublicPage>
+  );
 }
 
 export function ContactPage() {
-  return <PublicPage className="contact-page">
-    <PublicHero eyebrow="FALE COM A EQUIPE" title="Encontrou um problema ou teve uma ideia?">
-      <p>O Devvo está em evolução. Relatos claros ajudam a corrigir a experiência, melhorar as explicações e priorizar o que realmente faz diferença para quem estuda.</p>
-    </PublicHero>
-    <section className="public-container public-section contact-grid">
-      <article className="contact-card"><span className="public-icon green"><Mail size={22} /></span><p className="eyebrow">SUPORTE GERAL</p><h2>Envie uma mensagem</h2><p>Use este canal para dúvidas sobre acesso, progresso, exercícios, sugestões ou problemas encontrados no app e na web.</p><a className="contact-link" href={"mailto:" + supportEmail}>{supportEmail} <ArrowRight size={16} /></a></article>
-      <article className="contact-card"><span className="public-icon purple"><ShieldCheck size={22} /></span><p className="eyebrow">DADOS E PRIVACIDADE</p><h2>Quer falar sobre seus dados?</h2><p>Escreva “Privacidade” no assunto. Você pode solicitar esclarecimentos, correção ou exclusão dos dados associados à sua conta.</p><a className="contact-link" href={"mailto:" + supportEmail + "?subject=Privacidade%20-%20Devvo"}>{supportEmail} <ArrowRight size={16} /></a></article>
-    </section>
-    <section className="public-container public-section contact-note"><CheckCircle2 size={20} /><p>Para agilizar o atendimento, conte o que aconteceu, em qual tela ocorreu e, se possível, inclua o dispositivo ou navegador usado. Não envie sua senha.</p></section>
-  </PublicPage>;
+  return (
+    <PublicPage className="contact-page">
+      <PublicHero label="Suporte e contato" title="Como podemos ajudar você?">
+        <p>
+          Se você encontrou algum erro em uma questão, teve problemas de acesso na conta ou quer sugerir melhorias para
+          a plataforma, fale diretamente com a nossa equipe.
+        </p>
+      </PublicHero>
+
+      <section className="public-container public-section contact-grid">
+        <article className="contact-card">
+          <span className="public-icon green">
+            <Mail size={20} />
+          </span>
+          <h2>Suporte geral e sugestões</h2>
+          <p>
+            Dúvidas sobre funcionamento das trilhas, sincronização de progresso entre web e app, relato de bugs ou
+            feedback sobre exercícios.
+          </p>
+          <a className="secondary-button" href={"mailto:" + supportEmail}>
+            {supportEmail} <ArrowRight size={16} />
+          </a>
+        </article>
+
+        <article className="contact-card">
+          <span className="public-icon purple">
+            <ShieldCheck size={20} />
+          </span>
+          <h2>Privacidade e dados da conta</h2>
+          <p>
+            Solicitações relacionadas à LGPD, esclarecimentos sobre dados armazenados, alteração cadastral ou pedidos de
+            exclusão definitiva de conta.
+          </p>
+          <a className="secondary-button" href={"mailto:" + supportEmail + "?subject=Privacidade%20-%20Devvo"}>
+            Solicitar atendimento <ArrowRight size={16} />
+          </a>
+        </article>
+      </section>
+
+      <section className="public-container contact-note">
+        <CheckCircle2 size={20} />
+        <p>
+          Dica: ao relatar um problema técnico, informe o e-mail da sua conta e se o erro ocorreu no navegador ou no
+          aplicativo Android. Nunca envie sua senha por e-mail.
+        </p>
+      </section>
+    </PublicPage>
+  );
 }
 
 export function FaqPage() {
-  return <PublicPage className="faq-page">
-    <PublicHero eyebrow="PERGUNTAS FREQUENTES" title="Antes de começar, tire suas dúvidas."><p>Reunimos as respostas mais importantes sobre a proposta, o conteúdo e o funcionamento do Devvo.</p></PublicHero>
-    <section className="public-container public-section faq-list">{faqItems.map((item) => <details key={item.question}><summary>{item.question}<span>+</span></summary><p>{item.answer}</p></details>)}</section>
-    <section className="public-container public-cta"><div><p className="eyebrow">AINDA TEM UMA PERGUNTA?</p><h2>Fale com a equipe.</h2><p>Se a sua dúvida não apareceu aqui, escreva para nós e vamos ajudar.</p></div><a className="primary-button" href={"mailto:" + supportEmail}>Enviar e-mail <Mail size={17} /></a></section>
-  </PublicPage>;
+  return (
+    <PublicPage className="faq-page">
+      <PublicHero label="Central de dúvidas" title="Perguntas frequentes">
+        <p>Tire suas dúvidas sobre a trilha de JavaScript, a sincronização com o aplicativo e o funcionamento da conta.</p>
+      </PublicHero>
+
+      <section className="public-container faq-list">
+        {faqItems.map((item) => (
+          <details key={item.question}>
+            <summary>
+              <span>{item.question}</span>
+              <b aria-hidden="true">+</b>
+            </summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </section>
+
+      <section className="public-container public-cta">
+        <div>
+          <h2>Não encontrou o que procurava?</h2>
+          <p>Envie uma mensagem para nossa equipe de suporte e responderemos o mais rápido possível.</p>
+        </div>
+        <a className="primary-button" href={"mailto:" + supportEmail}>
+          Enviar e-mail <Mail size={17} />
+        </a>
+      </section>
+    </PublicPage>
+  );
 }
 
 export function GuidePage() {
-  return <PublicPage className="guide-page">
-    <PublicHero eyebrow="GUIA DE JAVASCRIPT · FUNDAMENTOS" title="Seu primeiro passo para entender JavaScript."><p>Um material introdutório, escrito para quem quer compreender a lógica por trás do código antes de decorar sintaxe.</p></PublicHero>
-    <article className="guide-document public-container">
-      <aside className="guide-summary"><strong>Neste guia</strong><a href="#variaveis">1. Dados e variáveis</a><a href="#decisoes">2. Decisões</a><a href="#funcoes">3. Funções</a><a href="#proximo-passo">Próximo passo</a></aside>
-      <div className="guide-body">
-        <p>Programar é descrever uma transformação: você recebe dados, aplica regras e produz um resultado. JavaScript é uma linguagem usada no navegador e em muitos outros ambientes, mas a ideia central começa bem antes de qualquer framework.</p>
-        <section id="variaveis"><p className="eyebrow">01 · ORGANIZE O QUE VOCÊ SABE</p><h2>Dados e variáveis</h2><p>Uma variável dá um nome a um valor para que você possa usá-lo novamente. O nome deve explicar a intenção do dado, porque código legível é mais fácil de revisar e corrigir.</p><pre><code>{'const nome = "Devvo";\nconst minutosDeEstudo = 15;\n\nconsole.log(nome, minutosDeEstudo);'}</code></pre><p>Nesse exemplo, <code>nome</code> guarda texto e <code>minutosDeEstudo</code> guarda um número. O <code>console.log</code> apenas mostra os valores para você observar o que está acontecendo.</p></section>
-        <section id="decisoes"><p className="eyebrow">02 · ESCOLHA UM CAMINHO</p><h2>Decisões com condições</h2><p>Programas raramente fazem a mesma coisa em todos os cenários. Uma condição permite que o código escolha um caminho com base em uma comparação.</p><pre><code>{'const minutos = 15;\n\nif (minutos >= 10) {\n  console.log("Sessão concluída");\n} else {\n  console.log("Mais cinco minutos");\n}'}</code></pre><p>Leia o código como uma pergunta: “minutos é maior ou igual a 10?”. Se a resposta for verdadeira, o primeiro bloco executa; caso contrário, o bloco <code>else</code> entra em ação.</p></section>
-        <section id="funcoes"><p className="eyebrow">03 · REUTILIZE UMA IDEIA</p><h2>Funções para dar nome ao raciocínio</h2><p>Uma função agrupa uma tarefa que pode ser chamada sempre que necessário. Parâmetros são os dados de entrada; o retorno é o resultado que sai da função.</p><pre><code>{'function dobro(numero) {\n  return numero * 2;\n}\n\nconst resultado = dobro(8);\nconsole.log(resultado); // 16'}</code></pre><p>Quando você entende entrada, transformação e saída, começa a enxergar padrões em problemas maiores. Esse é um dos motivos pelos quais funções aparecem tão cedo em uma trilha de fundamentos.</p></section>
-        <section id="proximo-passo" className="guide-callout"><Users size={22} /><div><h2>Pratique a ideia, não só a leitura.</h2><p>O Devvo transforma esses fundamentos em unidades com explicações, perguntas e feedback. Você pode começar pela trilha de JavaScript e avançar no seu ritmo.</p><Link className="primary-button" to="/criar-conta">Começar a praticar <ArrowRight size={17} /></Link></div></section>
-      </div>
-    </article>
-  </PublicPage>;
+  return (
+    <PublicPage className="guide-page">
+      <PublicHero label="Material de estudo aberto" title="Guia prático de fundamentos de JavaScript">
+        <p>
+          Uma leitura direta para você entender variáveis, estruturas de decisão e funções antes de partir para os
+          exercícios práticos.
+        </p>
+      </PublicHero>
+
+      <article className="guide-document public-container">
+        <aside className="guide-summary">
+          <strong>Capítulos do guia</strong>
+          <a href="#variaveis">1. Dados e variáveis</a>
+          <a href="#decisoes">2. Condições (if / else)</a>
+          <a href="#funcoes">3. Funções e retorno</a>
+          <a href="#proximo-passo">4. Praticar na trilha</a>
+        </aside>
+
+        <div className="guide-body">
+          <p>
+            Programar consiste em receber informações, aplicar regras lógicas e devolver um resultado. Em JavaScript,
+            toda aplicação — da mais simples à mais complexa — apoia-se em três pilares iniciais: armazenar dados,
+            tomar decisões e organizar tarefas em funções.
+          </p>
+
+          <section id="variaveis">
+            <span className="guide-step-tag">Capítulo 01</span>
+            <h2>Dados e variáveis</h2>
+            <p>
+              Uma variável serve para dar um nome legível a um valor na memória. Em JavaScript moderno, usamos{" "}
+              <code>const</code> para valores que não serão reatribuídos e <code>let</code> quando o valor precisa mudar
+              ao longo da execução.
+            </p>
+            <pre>
+              <code>{`const curso = "JavaScript";\nlet modulosConcluidos = 3;\n\nmodulosConcluidos = modulosConcluidos + 1;\nconsole.log(curso, modulosConcluidos); // "JavaScript" 4`}</code>
+            </pre>
+            <p>
+              Repare que textos (<em>strings</em>) ficam entre aspas, enquanto números são escritos diretamente para que
+              possam participar de cálculos matemáticos.
+            </p>
+          </section>
+
+          <section id="decisoes">
+            <span className="guide-step-tag">Capítulo 02</span>
+            <h2>Decisões com condições</h2>
+            <p>
+              Para que um programa reaja a diferentes situações, usamos estruturas condicionais como <code>if</code> e{" "}
+              <code>else</code>. Elas avaliam se uma comparação é verdadeira (<code>true</code>) ou falsa (
+              <code>false</code>).
+            </p>
+            <pre>
+              <code>{`const pontuacao = 85;\n\nif (pontuacao >= 70) {\n  console.log("Unidade aprovada!");\n} else {\n  console.log("Revise a lição e tente novamente.");\n}`}</code>
+            </pre>
+            <p>
+              Como <code>85 &gt;= 70</code> resulta em <code>true</code>, apenas o primeiro bloco dentro das chaves é
+              executado.
+            </p>
+          </section>
+
+          <section id="funcoes">
+            <span className="guide-step-tag">Capítulo 03</span>
+            <h2>Funções, parâmetros e retorno</h2>
+            <p>
+              Funções agrupam um conjunto de instruções para que você possa reutilizá-lo quantas vezes quiser sem
+              duplicar código. Os <strong>parâmetros</strong> funcionam como variáveis de entrada, e o comando{" "}
+              <code>return</code> define qual valor a função entrega de volta.
+            </p>
+            <pre>
+              <code>{`function calcularPorcentagem(concluidos, total) {\n  return (concluidos / total) * 100;\n}\n\nconst progresso = calcularPorcentagem(13, 50);\nconsole.log(progresso); // 26`}</code>
+            </pre>
+            <p>
+              Dominar a diferença entre apenas exibir algo no console (<code>console.log</code>) e efetivamente retornar
+              um valor (<code>return</code>) é um dos passos mais importantes para avançar na linguagem.
+            </p>
+          </section>
+
+          <section id="proximo-passo" className="guide-callout">
+            <div>
+              <h2>Coloque esses conceitos em prática</h2>
+              <p>
+                No Devvo, você resolve questões interativas sobre cada um desses temas e acompanha sua evolução módulo a
+                módulo.
+              </p>
+              <Link className="primary-button" to="/criar-conta">
+                Começar exercícios gratuitos <ArrowRight size={17} />
+              </Link>
+            </div>
+          </section>
+        </div>
+      </article>
+    </PublicPage>
+  );
 }
 
 export function TermsPage() {
-  return <DocumentPage eyebrow="TRANSPARÊNCIA" title="Termos de uso" intro="Regras simples para que o Devvo continue sendo um espaço seguro e útil para aprender.">
-    <p className="document-date">Última atualização: agosto de 2026</p>
-    <h2>1. O serviço</h2><p>O Devvo oferece conteúdo educativo e recursos de prática de programação na web e em aplicativo. O serviço pode receber melhorias, correções e novos conteúdos ao longo do tempo.</p>
-    <h2>2. Sua conta</h2><p>Você é responsável por fornecer informações verdadeiras, manter seus dados de acesso protegidos e avisar a equipe quando suspeitar de uso indevido da conta. A conta é pessoal e não deve ser compartilhada para burlar limites ou manipular rankings.</p>
-    <h2>3. Uso aceitável</h2><p>Não use o Devvo para tentar acessar contas de outras pessoas, automatizar requisições abusivas, interferir no funcionamento do serviço, publicar conteúdo ilegal ou infringir direitos de terceiros.</p>
-    <h2>4. Conteúdo e aprendizado</h2><p>As explicações e exercícios são materiais de apoio. Eles não constituem certificação profissional, aconselhamento de carreira ou garantia de emprego. O resultado de cada pessoa depende de prática, contexto e continuidade.</p>
-    <h2>5. Disponibilidade</h2><p>Trabalhamos para manter o serviço acessível, mas podem ocorrer pausas para manutenção, atualizações ou problemas fora do nosso controle. Quando possível, comunicaremos mudanças relevantes.</p>
-    <h2>6. Encerramento e contato</h2><p>Você pode solicitar a exclusão da conta e dos dados associados. Para dúvidas sobre estes termos, escreva para <a href={"mailto:" + supportEmail}>{supportEmail}</a>.</p>
-  </DocumentPage>;
+  return (
+    <DocumentPage
+      label="Documentação legal"
+      title="Termos de Uso"
+      intro="Regras e condições para utilização da plataforma web e do aplicativo Devvo."
+    >
+      <p className="document-date">Última atualização: agosto de 2026</p>
+      <h2>1. O serviço</h2>
+      <p>
+        O Devvo oferece conteúdo educativo e recursos de prática de programação na web e em aplicativo móvel. O serviço
+        pode receber melhorias, correções e novos conteúdos ao longo do tempo.
+      </p>
+      <h2>2. Sua conta</h2>
+      <p>
+        Você é responsável por fornecer informações verdadeiras, manter seus dados de acesso protegidos e avisar a
+        equipe quando suspeitar de uso indevido da conta. A conta é pessoal e não deve ser compartilhada para burlar
+        limites ou manipular rankings.
+      </p>
+      <h2>3. Uso aceitável</h2>
+      <p>
+        Não use o Devvo para tentar acessar contas de outras pessoas, automatizar requisições abusivas, interferir no
+        funcionamento do serviço, publicar conteúdo ilegal ou infringir direitos de terceiros.
+      </p>
+      <h2>4. Conteúdo e aprendizado</h2>
+      <p>
+        As explicações e exercícios são materiais de apoio educativo. Eles não constituem certificação formal ou
+        garantia de emprego. O progresso depende da dedicação e prática de cada estudante.
+      </p>
+      <h2>5. Disponibilidade</h2>
+      <p>
+        Trabalhamos para manter o serviço acessível de forma contínua, mas podem ocorrer pausas técnicas para manutenção
+        ou atualização de infraestrutura.
+      </p>
+      <h2>6. Encerramento e contato</h2>
+      <p>
+        Você pode solicitar a exclusão da sua conta e dos dados associados a qualquer momento. Para dúvidas sobre estes
+        termos, escreva para <a href={"mailto:" + supportEmail}>{supportEmail}</a>.
+      </p>
+    </DocumentPage>
+  );
 }
 
 export function CookiesPage() {
-  return <DocumentPage eyebrow="TRANSPARÊNCIA" title="Cookies e tecnologias semelhantes" intro="Explicamos quais tecnologias podem ser usadas para manter o serviço funcionando e medir sua experiência.">
-    <p className="document-date">Última atualização: agosto de 2026</p>
-    <h2>1. O que usamos hoje</h2><p>Na versão web, o Devvo utiliza o armazenamento local do navegador para manter tokens de autenticação e permitir que você continue conectado. Também usamos tecnologias técnicas necessárias para carregar a aplicação e preservar o estado da sessão.</p>
-    <h2>2. Medição e melhorias</h2><p>Podemos usar ferramentas de análise para entender quais telas carregam, onde surgem erros e quais partes do produto precisam melhorar. Essas informações devem ser tratadas de forma agregada ou com as proteções previstas na Política de Privacidade.</p>
-    <h2>3. Publicidade do Google</h2><p>Se anúncios do Google forem ativados no site, o Google e seus parceiros poderão usar cookies para veicular anúncios com base em visitas anteriores ao Devvo ou a outros sites. A publicidade personalizada pode ser desativada nas <a href="https://adssettings.google.com/" target="_blank" rel="noreferrer">Configurações de anúncios do Google</a>. Também é possível consultar <a href="https://www.aboutads.info/choices/" target="_blank" rel="noreferrer">aboutads.info</a> para opções de publicidade baseada em interesses.</p>
-    <h2>4. Suas escolhas</h2><p>Você pode apagar os dados armazenados pelo site nas configurações do navegador. Isso pode encerrar sua sessão e exigir um novo login. Quando houver ferramentas de consentimento para publicidade ou medição, elas serão apresentadas antes da ativação correspondente.</p>
-    <h2>5. Dúvidas</h2><p>Para falar sobre privacidade, cookies ou publicidade, entre em contato pelo e-mail <a href={"mailto:" + supportEmail}>{supportEmail}</a>.</p>
-  </DocumentPage>;
+  return (
+    <DocumentPage
+      label="Documentação legal"
+      title="Política de Cookies"
+      intro="Como utilizamos armazenamento local e cookies para autenticação, segurança e melhoria da plataforma."
+    >
+      <p className="document-date">Última atualização: agosto de 2026</p>
+      <h2>1. Armazenamento essencial</h2>
+      <p>
+        Na versão web, o Devvo utiliza o armazenamento local do navegador (Local Storage) para manter seus tokens de
+        sessão ativos e permitir que você navegue pela plataforma sem precisar fazer login a cada página.
+      </p>
+      <h2>2. Medição e desempenho</h2>
+      <p>
+        Podemos utilizar ferramentas de análise técnica para identificar erros de carregamento e entender quais módulos
+        precisam de melhorias, sempre respeitando as diretrizes da nossa Política de Privacidade.
+      </p>
+      <h2>3. Publicidade</h2>
+      <p>
+        Caso anúncios do Google sejam exibidos, o Google e seus parceiros poderão utilizar cookies para apresentar
+        anúncios com base em visitas anteriores. Você pode gerenciar ou desativar a personalização nas{" "}
+        <a href="https://adssettings.google.com/" target="_blank" rel="noreferrer">
+          Configurações de anúncios do Google
+        </a>{" "}
+        ou em{" "}
+        <a href="https://www.aboutads.info/choices/" target="_blank" rel="noreferrer">
+          aboutads.info
+        </a>
+        .
+      </p>
+      <h2>4. Gerenciamento pelo usuário</h2>
+      <p>
+        Você pode limpar os dados do site a qualquer momento nas configurações do seu navegador. Ao fazer isso, sua
+        sessão atual será encerrada e será necessário entrar novamente.
+      </p>
+      <h2>5. Dúvidas</h2>
+      <p>
+        Para questões sobre privacidade ou cookies, entre em contato pelo endereço{" "}
+        <a href={"mailto:" + supportEmail}>{supportEmail}</a>.
+      </p>
+    </DocumentPage>
+  );
 }
 
 export function PrivacyPage() {
-  return <DocumentPage eyebrow="TRANSPARÊNCIA" title="Política de Privacidade" intro="Como o Devvo coleta, usa, protege e permite que você gerencie informações relacionadas à sua conta.">
-    <p className="document-date">Última atualização: agosto de 2026</p>
-    <h2>1. Quem somos</h2><p>O Devvo é uma plataforma de aprendizado de programação disponível na web e em aplicativo. Para dúvidas sobre esta política ou sobre seus dados, fale com <a href={"mailto:" + supportEmail}>{supportEmail}</a>.</p>
-    <h2>2. Informações que podemos receber</h2><p>Quando você cria uma conta, podemos receber nome, e-mail, preferências de aprendizado e informações necessárias para autenticação. Enquanto você usa o produto, registramos progresso, unidades concluídas, respostas, conquistas e configurações da conta para manter a experiência funcionando.</p>
-    <h2>3. Como usamos essas informações</h2><p>Usamos os dados para autenticar sua conta, salvar seu progresso, personalizar a trilha, exibir recursos sociais escolhidos por você, responder a solicitações de suporte, proteger o serviço e entender como melhorar o produto.</p>
-    <h2>4. Compartilhamento</h2><p>Não vendemos informações pessoais. Podemos usar fornecedores que prestam serviços de infraestrutura, autenticação, comunicação ou monitoramento técnico, sempre conforme a necessidade do serviço. Quando você escolhe entrar com uma conta externa, o provedor correspondente pode processar dados de acordo com a própria política.</p>
-    <h2>5. Perfil e recursos sociais</h2><p>Alguns recursos, como nome de usuário, avatar, conquistas e ranking, podem ficar visíveis para outros participantes conforme o funcionamento do produto. Evite incluir informações sensíveis em campos públicos.</p>
-    <h2>6. Armazenamento e segurança</h2><p>Adotamos medidas técnicas e organizacionais razoáveis para proteger as informações. Nenhum serviço conectado à internet é completamente imune a riscos; por isso, mantenha sua senha em segredo e avise a equipe sobre qualquer atividade suspeita.</p>
-    <h2>7. Cookies, anúncios e escolhas</h2><p>O Devvo pode usar armazenamento local e tecnologias semelhantes para autenticação e funcionamento. Se exibirmos anúncios do Google, terceiros, incluindo o Google, poderão usar cookies de publicidade para veicular anúncios baseados em visitas anteriores ao Devvo ou a outros sites. Você poderá desativar a publicidade personalizada nas <a href="https://adssettings.google.com/" target="_blank" rel="noreferrer">Configurações de anúncios</a> ou consultar <a href="https://www.aboutads.info/choices/" target="_blank" rel="noreferrer">aboutads.info</a>.</p>
-    <h2>8. Seus direitos</h2><p>Você pode pedir acesso, correção ou exclusão das informações associadas à sua conta. Envie a solicitação para <a href={"mailto:" + supportEmail}>{supportEmail}</a>; podemos pedir informações mínimas para confirmar a identidade antes de atender ao pedido.</p>
-    <h2>9. Alterações</h2><p>Podemos atualizar esta política quando o produto ou as exigências legais mudarem. A data no início do documento indica a versão mais recente.</p>
-  </DocumentPage>;
+  return (
+    <DocumentPage
+      label="Documentação legal"
+      title="Política de Privacidade"
+      intro="Transparência sobre quais dados coletamos, por que precisamos deles e como você controla suas informações."
+    >
+      <p className="document-date">Última atualização: agosto de 2026</p>
+      <h2>1. Quem somos</h2>
+      <p>
+        O Devvo é uma plataforma de ensino prático de programação disponível na web e em aplicativo Android. Para tratar
+        de qualquer assunto referente aos seus dados pessoais, entre em contato pelo e-mail{" "}
+        <a href={"mailto:" + supportEmail}>{supportEmail}</a>.
+      </p>
+      <h2>2. Dados coletados</h2>
+      <p>
+        Ao criar uma conta, coletamos seu nome, endereço de e-mail, credenciais de autenticação e preferências iniciais
+        de estudo (como nível de experiência e meta diária). Durante o uso, registramos as unidades concluídas, XP,
+        ofensiva e conquistas para sincronizar seu progresso.
+      </p>
+      <h2>3. Finalidade do tratamento</h2>
+      <p>
+        Utilizamos suas informações exclusivamente para autenticar seu acesso, salvar seu histórico de aprendizado entre
+        dispositivos, exibir sua posição nos rankings e oferecer suporte técnico quando solicitado.
+      </p>
+      <h2>4. Compartilhamento de informações</h2>
+      <p>
+        Não comercializamos dados pessoais. Compartilhamos apenas o estritamente necessário com provedores de
+        infraestrutura em nuvem e autenticação (como Google OAuth, quando acionado pelo usuário) para operação do
+        serviço.
+      </p>
+      <h2>5. Perfil público e recursos sociais</h2>
+      <p>
+        Seu nome de exibição, foto ou iniciais de perfil, nível e pontuação de XP aparecem nas tabelas de classificação
+        (Ligas e Ranking Global) e na busca de amigos dentro da plataforma.
+      </p>
+      <h2>6. Segurança</h2>
+      <p>
+        Adotamos práticas modernas de criptografia de senhas e comunicação segura via HTTPS. Recomendamos que você
+        utilize uma senha exclusiva e nunca a compartilhe com terceiros.
+      </p>
+      <h2>7. Cookies e serviços de terceiros</h2>
+      <p>
+        Utilizamos armazenamento local para manter sua sessão autenticada. Quando houver exibição de anúncios via Google
+        AdSense, cookies de terceiros poderão ser utilizados conforme descrito em nossa Política de Cookies. Você pode
+        ajustar suas preferências nas{" "}
+        <a href="https://adssettings.google.com/" target="_blank" rel="noreferrer">
+          Configurações de anúncios
+        </a>
+        .
+      </p>
+      <h2>8. Seus direitos (LGPD)</h2>
+      <p>
+        Você tem direito de solicitar acesso, correção ou exclusão definitiva da sua conta e de todos os dados
+        associados. O pedido pode ser feito diretamente pelo aplicativo ou enviando um e-mail para{" "}
+        <a href={"mailto:" + supportEmail}>{supportEmail}</a>.
+      </p>
+    </DocumentPage>
+  );
 }
