@@ -101,7 +101,7 @@ O repositório documenta o projeto acadêmico e permite executá-lo em ambiente 
 
 ## Licença
 
-Projeto acadêmico desenvolvido na UFRA. A licença de distribuição do código ainda precisa ser definida pelos autores.
+O código do Devvo é distribuído sob a [licença MIT](LICENSE). Dependências e materiais de terceiros seguem suas respectivas licenças.
 
 ## Histórico
 
