@@ -1,0 +1,20 @@
+{
+  "name": "devvo",
+  "private": true,
+  "packageManager": "bun@1.3.11",
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "turbo run dev --filter=devvo-backend --filter=devvo-landing",
+    "dev:api": "turbo run dev --filter=devvo-backend",
+    "dev:web": "turbo run dev --filter=devvo-landing",
+    "dev:mobile": "turbo run start --filter=devvo-app",
+    "build:web": "turbo run build --filter=devvo-landing",
+    "test:web": "turbo run test --filter=devvo-landing",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "seed": "bun --filter devvo-backend seed:local"
+  },
+  "devDependencies": {
+    "turbo": "2.11.14"
+  }
+}

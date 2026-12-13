@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "lib": [
+      "ESNext"
+    ],
+    "target": "ESNext",
+    "module": "Preserve",
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "types": [
+      "bun"
+    ],
+    "noUnusedLocals": true,
+    "noUnusedParameters": false,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": false
+  },
+  "include": [
+    "global.d.ts",
+    "src/*.ts",
+    "src/application/**/*.ts",
+    "src/modules/**/*.ts",
+    "src/providers/**/*.ts",
+    "src/queues/**/*.ts",
+    "src/scheduled/**/*.ts",
+    "src/types/**/*.ts"
+  ],
+  "exclude": [
+    "build",
+    "node_modules",
+    "src/**/*.test.ts",
+    "src/scripts/**",
+    "src/seeds/**",
+    "src/test/**"
+  ]
+}

@@ -2,17 +2,62 @@
   <h1>Devvo</h1>
   <p>Repositório principal de apresentação do projeto <strong>Devvo</strong>, desenvolvido como Trabalho de Conclusão de Curso (TCC) para a <strong>Universidade Federal Rural da Amazônia (UFRA)</strong>.</p>
 
-  <a href="https://play.google.com/store/apps/details?id=com.avizdev.devvo" target="_blank">
-    <img alt="Disponível no Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/pt-br_badge_web_generic.png" height="60">
-  </a>
-  <br/>
 </div>
 
 ## Sobre o Projeto
 
 O Devvo é uma plataforma educacional gamificada com foco no ensino de programação e raciocínio lógico. A plataforma tem como objetivo aumentar o engajamento de estudantes de tecnologia através de mecânicas de jogos aplicadas ao aprendizado, reduzindo a evasão e a frustração comum nos estágios iniciais de aprendizado de código. 
 
-O projeto é dividido em uma aplicação móvel focada no usuário final (estudante).
+O código está organizado em um monorepo com Bun workspaces e Turborepo.
+
+| Pasta | Aplicação |
+| --- | --- |
+| [`apps/api`](apps/api) | API Hono em Bun, com MongoDB, Redis/Dragonfly e RabbitMQ |
+| [`apps/web`](apps/web) | Site e aplicação web em React e Vite |
+| [`apps/mobile`](apps/mobile) | Aplicação React Native com Expo |
+
+## Como rodar localmente
+
+Instale Bun 1.3.11, Node.js 22 e Docker com Compose v2. Execute os comandos na raiz do repositório.
+
+```sh
+bun install --frozen-lockfile
+```
+
+Crie os arquivos locais a partir dos exemplos, mantendo o mesmo valor de chave de API nos clientes e no backend.
+
+| Copie | Para |
+| --- | --- |
+| `apps/api/.env.example` | `apps/api/.env.develop` |
+| `apps/web/.env.example` | `apps/web/.env` |
+| `apps/mobile/.env.example` | `apps/mobile/.env`, se for rodar no celular |
+
+```sh
+bun run infra:up
+bun run seed
+bun run dev
+```
+
+Abra [localhost:5173](http://localhost:5173), crie uma conta e vá a **Perfil → Editar perfil**. Escolha um nível de dificuldade, marque JavaScript e salve para carregar a trilha de demonstração. A API escuta na porta 7777. Para conferir a conexão com os valores do exemplo:
+
+```sh
+curl -H 'x-api-key: devvo-local' http://localhost:7777/ping
+```
+
+Use `bun run dev:api` e `bun run dev:web` se preferir iniciar cada processo separadamente. `bun run build:web` gera o frontend em `apps/web/dist`. `bun run infra:down` para os contêineres locais e preserva o volume do MongoDB.
+
+### App mobile
+
+O app usa módulos nativos do Firebase e Google Sign-In. Para Android, configure um projeto Firebase próprio para o identificador definido em `apps/mobile/app.json` e coloque o `google-services.json` correspondente em `apps/mobile/`. Configure o SDK do Android e execute:
+
+```sh
+cd apps/mobile
+bun run android
+```
+
+Para iniciar o Metro com um development build já instalado, rode `bun run dev:mobile` na raiz. O emulador Android usa `10.0.2.2` para acessar a API. Em aparelho físico, use o IP da máquina na rede local em `EXPO_PUBLIC_API_BASE_URL`.
+
+Login Google requer um cliente OAuth próprio. Configure o ID completo nos clientes e o valor antes de `.apps.googleusercontent.com` em `GOOGLE_AUTH_ID` na API. Push remoto requer um projeto Expo/EAS próprio. O setup web com e-mail e senha usa as configurações locais e dispensa Firebase. Os valores dos exemplos são exclusivos para desenvolvimento local.
 
 ## Funcionalidades Principais
 
@@ -52,8 +97,12 @@ Abaixo o acompanhamento do cronograma e avaliação acadêmica:
 | **Pré-Projeto** | Concluído e Aprovado | **10,0** |
 | **TCC Final** | Concluído e Aprovado | **10,0** |
 
-Do ponto de vista tecnológico, a plataforma segue em desenvolvimento ativo, focada no nível de detalhes de interface e arquitetura escalável.
+O repositório documenta o projeto acadêmico e permite executá-lo em ambiente próprio.
 
 ## Licença
 
-Este projeto tem fins acadêmicos como requisito para conclusão de curso na UFRA.
+Projeto acadêmico desenvolvido na UFRA. A licença de distribuição do código ainda precisa ser definida pelos autores.
+
+## Histórico
+
+O histórico das branches de origem foi importado para `apps/mobile`, `apps/api` e `apps/web`. A filtragem removeu configurações e credenciais de infraestrutura e mudou os hashes dos commits. Para consultar a linhagem de uma aplicação, use, por exemplo, `git log --full-history -- apps/mobile`.

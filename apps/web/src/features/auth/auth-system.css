@@ -1,0 +1,237 @@
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+  min-height: 100vh;
+  color: var(--devvo-copy);
+  background: var(--devvo-canvas);
+}
+
+.auth-pitch {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px clamp(28px, 6vw, 88px);
+}
+
+.auth-pitch-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.auth-pitch-copy {
+  max-width: 480px;
+  margin: auto 0;
+}
+
+.auth-pitch h1 {
+  margin: 0;
+  color: var(--devvo-ink);
+  font: 700 clamp(2.2rem, 4vw, 3.3rem)/1.08 var(--devvo-font-display);
+  letter-spacing: -0.025em;
+}
+
+.auth-pitch-copy > p {
+  margin: 18px 0 0;
+  color: var(--devvo-copy-muted);
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.auth-mini-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--devvo-copy-faint);
+  font-size: 0.84rem;
+}
+
+/* Open Right Form Area (No outer card box) */
+.auth-card-wrap {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  padding: 48px clamp(24px, 5vw, 72px);
+  border-left: 1px solid var(--devvo-line);
+}
+
+.auth-form {
+  width: min(100%, 380px);
+}
+
+.auth-form-header {
+  margin-bottom: 28px;
+}
+
+.auth-form h2 {
+  margin: 0;
+  color: var(--devvo-ink);
+  font: 700 1.85rem/1.15 var(--devvo-font-display);
+  letter-spacing: -0.02em;
+}
+
+.auth-form .form-intro {
+  margin: 8px 0 0;
+  color: var(--devvo-copy-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.auth-form label {
+  display: block;
+  margin-top: 18px;
+  color: var(--devvo-copy);
+  font: 600 0.84rem/1.2 var(--devvo-font-display);
+}
+
+.auth-form input {
+  width: 100%;
+  height: 48px;
+  margin-top: 8px;
+  padding: 0 14px;
+  color: var(--devvo-ink);
+  border: 1px solid var(--devvo-line-strong);
+  border-radius: var(--devvo-radius-control);
+  outline: 0;
+  background: var(--devvo-surface);
+  font: 0.92rem var(--devvo-font-body);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-form input:focus {
+  border-color: var(--devvo-purple);
+  box-shadow: var(--devvo-focus-ring);
+}
+
+.auth-form input::placeholder {
+  color: var(--devvo-copy-faint);
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 46px;
+}
+
+.password-field button {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: var(--devvo-copy-muted);
+  border: 0;
+  background: transparent;
+}
+
+.password-field button:hover {
+  color: var(--devvo-ink);
+}
+
+.form-error {
+  margin: 14px 0 -6px;
+  color: var(--devvo-retry);
+  font-size: 0.84rem;
+}
+
+.auth-form .primary-button {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 24px;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 16px;
+  color: var(--devvo-copy-faint);
+  font-size: 0.78rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  height: 1px;
+  flex: 1;
+  content: "";
+  background: var(--devvo-line);
+}
+
+.google-login {
+  display: grid;
+  width: 100%;
+}
+
+.google-custom-button {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--devvo-copy);
+  border: 1px solid var(--devvo-line-strong);
+  border-radius: var(--devvo-radius-control);
+  background: var(--devvo-surface);
+  font: 600 0.9rem/1 var(--devvo-font-display);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.google-custom-button:hover:not(:disabled) {
+  color: var(--devvo-ink);
+  border-color: #4b5268;
+  background: var(--devvo-surface-raised);
+}
+
+.google-mark {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 5px;
+  background: #ffffff;
+}
+
+.auth-form .auth-switch {
+  margin: 24px 0 0;
+  color: var(--devvo-copy-muted);
+  text-align: center;
+  font-size: 0.86rem;
+}
+
+.auth-switch a {
+  color: var(--devvo-primary);
+  font-weight: 600;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 840px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-pitch {
+    padding: 24px 20px;
+  }
+
+  .auth-pitch-copy {
+    padding: 20px 0 0;
+  }
+
+  .auth-mini-stats {
+    display: none;
+  }
+
+  .auth-card-wrap {
+    padding: 32px 20px 56px;
+    border-top: 1px solid var(--devvo-line);
+    border-left: 0;
+  }
+}

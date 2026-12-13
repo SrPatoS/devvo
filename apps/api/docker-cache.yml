@@ -1,0 +1,11 @@
+services:
+  dragonfly:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
+    container_name: dragonfly
+    ports:
+      - "6379:6379"
+    command:
+      - --logtostderr
+      - --requirepass=${DRAGONFLY_PASSWORD}
+    volumes:
+      - ./cache:/data

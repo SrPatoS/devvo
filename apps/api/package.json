@@ -1,0 +1,56 @@
+{
+  "name": "devvo-backend",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@types/amqplib": "^0.10.8",
+    "@types/bun": "^1.3.14",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/luxon": "^3.7.2",
+    "@types/nodemailer": "^8.0.1",
+    "mongodb-memory-server": "^11.2.0",
+    "prettier": "^3.9.5",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "bun": ">=1.0.0"
+  },
+  "scripts": {
+    "dev": "bun run --env-file=.env.develop --watch src/main.ts",
+    "test:server": "bun run --env-file=.env.test --watch src/main.ts",
+    "database": "docker compose -f docker-database.yml up -d",
+    "cache": "docker compose -f docker-cache.yml up -d",
+    "queue": "docker compose -f docker-queue.yml up -d",
+    "up:database:dev": "bun run --env-file=.env.develop database",
+    "up:cache:dev": "bun run --env-file=.env.develop cache",
+    "up:queue:dev": "bun run --env-file=.env.develop queue",
+    "create:module": "bun run src/application/cli/module/module.cli.ts",
+    "create:admin:module": "bun run src/application/cli/module/admin-module.cli.ts",
+    "seed:local": "bun --env-file=.env.develop src/scripts/seed-local.ts",
+    "seed:units-mock": "bun run --env-file=.env.develop src/scripts/seed-units-mock.ts",
+    "seed:notify-new-units": "bun run --env-file=.env.develop src/scripts/seed-notify-new-units.ts",
+    "build": "bun --env-file=.env.prod build src/main.ts --compile --outfile build/api",
+    "deploy": "docker compose --env-file=.env.prod -f docker-compose.infra.yml up -d --build",
+    "test": "bun --env-file=.env.test test src/tests",
+    "test:integration": "bun --env-file=.env.test test src/tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1087.0",
+    "@aws-sdk/s3-request-presigner": "^3.1087.0",
+    "amqplib": "^2.0.1",
+    "google-auth-library": "^10.9.0",
+    "hono": "^4.12.30",
+    "ioredis": "^5.11.1",
+    "jsonwebtoken": "^9.0.3",
+    "luxon": "^3.7.2",
+    "mongoose": "^9.7.4",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^9.0.3",
+    "resend": "^6.17.2",
+    "uuid": "^14.0.1",
+    "zod": "^4.4.3"
+  }
+}

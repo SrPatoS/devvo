@@ -1,0 +1,17 @@
+node_modules/
+.turbo/
+.env
+.env.*
+!.env.example
+google.json
+google-services.json
+GoogleService-Info.plist
+service_account.json
+*.aab
+*.apk
+*.jks
+*.keystore
+*.pem
+*.p8
+*.p12
+*.key

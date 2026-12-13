@@ -1,0 +1,96 @@
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
+import z from "zod";
+import { pt } from "zod/v4/locales";
+import { apiKeyMiddleware } from "./application/middlewares/api-key.middleware.ts";
+import { errorMiddleware } from "./application/middlewares/error.middleware.ts";
+import { configureScheduled } from "./application/node-cron/node-cron.ts";
+import { environment } from "./environment.ts";
+import { logger } from "./logger.ts";
+import { rateLimitMiddleware } from "./application/middlewares/rate-limit.middleware.ts";
+import { providers } from "./providers/provider.ts";
+import { route } from "./route.ts";
+
+export const createApp = async () => {
+  z.config(pt());
+  const server = new Hono();
+
+  server.use(
+    "*",
+    cors({
+      origin: (origin) => {
+        if (
+          origin === environment.apiAdminFrontEnd ||
+          !environment.isProduction
+        ) {
+          return origin;
+        }
+        return null;
+      },
+      allowHeaders: [
+        "Content-Type",
+        "x-api-key",
+        "Authorization",
+        "x-xsrf-token",
+      ],
+      allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+      credentials: true,
+      maxAge: 600,
+    })
+  );
+
+  server.use(
+    secureHeaders({
+      referrerPolicy: "strict-origin-when-cross-origin",
+      xFrameOptions: "DENY",
+      xContentTypeOptions: "nosniff",
+      strictTransportSecurity: "max-age=63072000; includeSubDomains; preload",
+      contentSecurityPolicy: {
+        defaultSrc: ["'none'"],
+      },
+      xXssProtection: "1",
+      crossOriginResourcePolicy: "cross-origin",
+      crossOriginOpenerPolicy: "same-origin-allow-popups",
+    })
+  );
+
+  await Promise.all(
+    providers.map((provider) => {
+      return provider.awake();
+    })
+  );
+
+  errorMiddleware(server);
+  server.use("*", rateLimitMiddleware);
+  server.use(apiKeyMiddleware);
+
+  configureScheduled();
+
+  server.get("/ping", (c) => c.json({ success: true }));
+
+  server.route("/", route);
+
+  process.on("exit", async () => {
+    await Promise.all(
+      providers.map((provider) => {
+        return provider.destroy();
+      })
+    );
+  });
+
+  logger.info(
+    `Server running at http://${environment.host}:${environment.port} [${environment.nodeEnv}]`
+  );
+
+  return server;
+};
+
+if (import.meta.main) {
+  Bun.serve({
+    port: environment.port,
+    hostname: environment.host,
+    fetch: (await createApp()).fetch,
+    idleTimeout: environment.bunIdleTimeout,
+  });
+}
